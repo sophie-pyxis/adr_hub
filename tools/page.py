@@ -219,8 +219,9 @@ def render(page: Page) -> str:
     menu = "".join(f'<a href="#{name}">{_t(title)}</a>' for name, title, _ in sections)
     # All sections in one text.
     body = "".join(_section(*section) for section in sections)
+    # The file name is part of the link, because a folder opened from the disk shows only a list of files.
     # The switch leads to the same page in the other language and says so in that language.
-    other = ("../", "en-GB", "English") if portuguese else ("pt/", "pt-BR", "Português")
+    other = ("../index.html", "en-GB", "English") if portuguese else ("pt/index.html", "pt-BR", "Português")
     # A plain link needs no script and works from the keyboard.
     switch = f'<a id="language" href="{other[0]}" hreflang="{other[1]}" lang="{other[1]}">{other[2]}</a>'
     # The words of the motion switch travel with the button, because page.js speaks no language.

@@ -30,7 +30,9 @@ input[type="date"] { color-scheme: dark; }
 /* A wide drawing scrolls inside its own box, never the page. */
 .scroll { overflow-x: auto; }
 /* Below this width the names of the stars would be too small. */
-.scroll svg { display: block; width: 100%; min-width: 46rem; height: auto; }
+.scroll svg { display: block; width: 100%; min-width: 60rem; height: auto; }
+/* The switch stays in the corner, away from the reading path. */
+#language { float: right; }
 /* A star can be pressed. */
 #sky g { cursor: pointer; }
 /* The selected star has a ring that does not depend on colour. */

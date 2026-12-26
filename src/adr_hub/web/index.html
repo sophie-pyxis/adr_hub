@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- The live page. api.py serves it; app.js fills it. It holds no data and loads nothing from other sites. -->
+<!-- The live page. api.py serves it; app.js fills it. It holds no data and loads nothing from other sites.
+     Each text has its Portuguese form in data-pt; app.js exchanges the two when the person presses the switch. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -10,31 +11,32 @@
 </head>
 <body>
 <header>
-<h1>Which decision was in force?</h1>
-<p class="soft">Each star is a record. Yellow lines are replacements. A star with a halo counts on the chosen date.</p>
+<button id="language" type="button" lang="pt-BR">Português</button>
+<h1 data-pt="Qual decisão estava em vigor?">Which decision was in force?</h1>
+<p class="soft" data-pt="Cada estrela é um registro. As linhas amarelas são substituições. Uma estrela com halo vale na data escolhida.">Each star is a record. Yellow lines are replacements. A star with a halo counts on the chosen date.</p>
 </header>
 <main>
 <p id="message" role="status" aria-live="polite"></p>
 <form id="enter" class="panel">
-<label for="key">Access key, shown in the terminal on the first run</label><br>
+<label for="key" data-pt="Chave de acesso, mostrada no terminal na primeira execução">Access key, shown in the terminal on the first run</label><br>
 <input id="key" type="password" autocomplete="off" required size="48">
-<button>Open</button>
+<button data-pt="Abrir">Open</button>
 </form>
 <div id="hub" hidden>
 <div class="panel scroll" tabindex="0" role="group" aria-label="Decision graph over time"><svg id="sky" role="group" aria-label="Stars are records, lines are links"></svg></div>
 <div class="columns">
 <section class="panel">
 <h2 id="force-title">In force</h2>
-<p><label>On <input id="date" type="date"></label> <label>or when this went out <select id="release"></select></label></p>
+<p><label><span data-pt="Em">On</span> <input id="date" type="date"></label> <label><span data-pt="ou quando esta versão foi publicada">or when this went out</span> <select id="release"></select></label></p>
 <ul id="force"></ul>
 </section>
 <section class="panel">
 <h2 id="found-title">Found</h2>
-<form id="find"><p><label>Words, with or without accents <input id="text" maxlength="200"></label> <button>Search</button></p></form>
+<form id="find"><p><label><span data-pt="Palavras, com ou sem acento">Words, with or without accents</span> <input id="text" maxlength="200"></label> <button data-pt="Buscar">Search</button></p></form>
 <ul id="found"></ul>
 </section>
 </div>
-<section class="panel"><h2>Record</h2><pre id="record">Choose a star or a name.</pre></section>
+<section class="panel"><h2 data-pt="Registro">Record</h2><pre id="record" data-pt="Escolha uma estrela ou um nome.">Choose a star or a name.</pre></section>
 </div>
 </main>
 <script src="sky.js"></script>

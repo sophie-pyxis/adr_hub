@@ -11,6 +11,13 @@ const SKY_SIDE = 80;
 const SKY_LANE = 84;
 // One colour per status, the same as in the figures of the documentation.
 const SKY_COLOURS = { proposed: "#fb923c", accepted: "#6ee7b7", rejected: "#f87171", superseded: "#a1a1aa" };
+// The words of the database in Portuguese; the database itself keeps the English ones.
+const SKY_WORDS = {
+  // The four states of a record.
+  ...{ proposed: "proposto", accepted: "aceito", rejected: "rejeitado", superseded: "substituído" },
+  // The three relations between records.
+  ...{ supersedes: "substitui", supports: "sustenta", "relates to": "se relaciona com" },
+};
 // One shape per kind, because colour alone does not reach everybody.
 const SKY_SHAPES = {
   // A star with four points for a decision.
@@ -20,6 +27,12 @@ const SKY_SHAPES = {
   // A diamond for evidence.
   evidence: "M0-10L10 0L0 10L-10 0Z",
 };
+
+// Both languages stand side by side, so a change of one sentence shows the other one too.
+function say(english, portuguese) {
+  // The page itself says which language it speaks.
+  return document.documentElement.lang === "pt-BR" ? portuguese : english;
+}
 
 // The database compares moments as text, and this function does the same.
 function inForce(star, moment) {
@@ -78,7 +91,7 @@ function paintSky(svg, sky, choose) {
     // Dots mean "useful to read, without effect".
     if (!strong) line.setAttribute("stroke-dasharray", "2 6");
     // A pointer that rests on the line shows the sentence.
-    svgPart("title", {}, line).textContent = `${link.source} ${link.relation} ${link.target}`;
+    svgPart("title", {}, line).textContent = `${link.source} ${say(link.relation, SKY_WORDS[link.relation])} ${link.target}`;
   }
   // Keep each star with its group, for light() and select().
   const groups = sky.stars.map((star) => {
@@ -131,7 +144,7 @@ function paintSky(svg, sky, choose) {
         // The halo disappears completely.
         group.querySelector(".halo").setAttribute("visibility", on ? "visible" : "hidden");
         // A screen reader hears the same facts.
-        group.setAttribute("aria-label", `${star.number}, ${star.title}, ${star.status}${on ? ", in force" : ""}`);
+        group.setAttribute("aria-label", `${star.number}, ${star.title}, ${say(star.status, SKY_WORDS[star.status])}${on ? say(", in force", ", em vigor") : ""}`);
       }
     },
     // Marks the selected star for eyes and for screen readers.

@@ -600,10 +600,8 @@ def names(results: Any) -> set[str]:
     found = {name for line in SAME.split("\n") for name in line.split("|")}
     # Numbers of the records.
     found |= {star["number"] for star in results["sample"]["sky"]["stars"]}
-    # Every cell of the search table.
-    for case in results["accents"]["cases"]:
-        # What was typed and what both versions found.
-        found |= {case["query"], ", ".join(case["before"]), ", ".join(case["now"])}
+    # What was typed in the searches.
+    found |= {case["query"] for case in results["accents"]["cases"]}
     # Numbers given in the forced overlap, and names of releases.
     return found | {*results["overlap"]["sequence"], *(name for name, _ in results["sample"]["releases"])}
 
@@ -615,10 +613,10 @@ def page(results: Any) -> Page:
     rows = facts(results)
     # The command that gives every number.
     source = "python tasks.py demo"
-    # A zero says more than an empty cell.
+    # Counts are easier to compare than lists of numbers.
     searches = [
         # What was typed and what each version found.
-        [c["query"], ", ".join(c["before"]) or "0", ", ".join(c["now"]) or "0"]
+        [c["query"], str(len(c["before"])), str(len(c["now"]))]
         # One row per search, in the order of the demo.
         for c in results["accents"]["cases"]
     ]
@@ -645,7 +643,14 @@ def page(results: Any) -> Page:
         # The same rows as in the README.
         ("Measured by the demo", ["Measure", "Result"], rows),
         # Every search of the demo, also the ones that worked before.
-        ("The same words in both versions", ["Typed", "Version 2", "Version 3"], searches),
+        (
+            # Every search of the demo, also the ones that worked before.
+            "The same words in both versions",
+            # The two versions stand side by side.
+            ["Typed", "Records found, version 2", "Records found, version 3"],
+            # One row per word, from the results file.
+            searches,
+        ),
     ]
     # Links to the records of this repository.
     folder = "docs/pt-BR/adr" if words.current == "pt-BR" else "docs/adr"

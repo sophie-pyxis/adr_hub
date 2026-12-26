@@ -8,6 +8,8 @@ const $ = (id) => document.getElementById(id);
 let key = "";
 // The functions of the current drawing.
 let picture = null;
+// The last question about time, asked again after a change of language.
+let question = {};
 
 // Every request goes through here, so errors look the same everywhere.
 async function ask(path) {
@@ -15,14 +17,16 @@ async function ask(path) {
   const answer = await fetch(path, { headers: { "x-api-key": key } });
   // Errors are JSON too.
   const body = await answer.json();
-  // The server explains the problem in one sentence.
-  if (!answer.ok) throw new Error(typeof body.detail === "string" ? body.detail : "the request is not valid");
+  // The most common problem has a sentence of its own in both languages.
+  if (answer.status === 401) throw new Error(say("This key is not valid.", "Esta chave não é válida."));
+  // The server explains every other problem in one English sentence.
+  if (!answer.ok) throw new Error(say("The server says: ", "O servidor respondeu: ") + (typeof body.detail === "string" ? body.detail : answer.status));
   // The caller knows the shape.
   return body;
 }
 
 // Shows one sentence and reads it aloud on screen readers.
-function say(text) {
+function tell(text) {
   // The element is a live region.
   $("message").textContent = text;
 }
@@ -32,13 +36,13 @@ async function attempt(action) {
   // An error in a click would otherwise be invisible.
   try {
     // An old message would confuse the person.
-    say("");
+    tell("");
     // The action itself.
     await action();
   // Any failure of the action ends here.
   } catch (error) {
     // The sentence comes from the server or from the browser.
-    say(error.message);
+    tell(error.message);
   }
 }
 
@@ -63,12 +67,14 @@ function list(target, rows, words) {
 
 // Shows the decisions that counted at a moment or for a release.
 async function showForce(query) {
+  // Remember it for a change of language.
+  question = query;
   // The server calculates the answer; the page only shows it.
   const answer = await ask(`/in-force?${new URLSearchParams(query)}`);
   // Date and title of each decision.
-  list("force", answer.decisions, (row) => `${row.number}: ${row.title} (since ${row.effective_from.slice(0, 10)})`);
+  list("force", answer.decisions, (row) => `${row.number}: ${row.title} (${say("since", "desde")} ${row.effective_from.slice(0, 10)})`);
   // The heading says which day the list is about.
-  $("force-title").textContent = `In force on ${answer.at.slice(0, 10)}: ${answer.decisions.length}`;
+  $("force-title").textContent = `${say("In force on", "Em vigor em")} ${answer.at.slice(0, 10)}: ${answer.decisions.length}`;
   // The same day in the drawing.
   picture.light(answer.at);
 }
@@ -80,7 +86,9 @@ async function open(number) {
   // Markdown is plain text, so nothing in it can run.
   const answer = await fetch(`/records/${number}/markdown`, { headers: { "x-api-key": key } });
   // A replaced key fails here.
-  if (!answer.ok) throw new Error("this record cannot be read");
+  if (!answer.ok) throw new Error(say("This record cannot be read.", "Não foi possível ler este registro."));
+  // The hint is gone, so a change of language must not bring it back.
+  delete $("record").dataset.pt;
   // Shown with its line breaks.
   $("record").textContent = await answer.text();
 }
@@ -96,13 +104,15 @@ async function start() {
   // Draw once; later changes only move the light.
   picture = paintSky($("sky"), sky, (number) => attempt(() => open(number)));
   // The first option asks about a date and not about a release.
-  const options = [new Option("a date", ""), ...releases.map((row) => new Option(`${row.name} (${row.deployed_at.slice(0, 10)})`, row.name))];
+  const options = [new Option(say("a date", "uma data"), ""), ...releases.map((row) => new Option(`${row.name} (${row.deployed_at.slice(0, 10)})`, row.name))];
   // Old options would double after a second key.
   $("release").replaceChildren(...options);
+  // A new list starts at its first option, so the last choice is set again.
+  $("release").value = question.release ?? "";
   // An empty hub gets an invitation instead of an empty drawing.
-  if (!sky.stars.length) say("No records yet. Propose the first one with POST /records.");
-  // The first question is about today.
-  await showForce({});
+  if (!sky.stars.length) tell(say("No records yet. Propose the first one with POST /records.", "Ainda não há registros. Proponha o primeiro com POST /records."));
+  // The first question is about today; after a change of language it is the last one.
+  await showForce(question);
   // And the first list shows the newest records.
   await search();
 }
@@ -112,11 +122,26 @@ async function search() {
   // URLSearchParams escapes every sign.
   const rows = await ask(`/records?${new URLSearchParams({ text: $("text").value })}`);
   // Number, title and status.
-  list("found", rows, (row) => `${row.number}: ${row.title} (${row.status})`);
+  list("found", rows, (row) => `${row.number}: ${row.title} (${say(row.status, SKY_WORDS[row.status])})`);
   // Zero is an answer too.
-  $("found-title").textContent = `Found: ${rows.length}`;
+  $("found-title").textContent = `${say("Found", "Encontrados")}: ${rows.length}`;
 }
 
+// Exchanges every fixed text of the page with its other language.
+function translate() {
+  // The element <html> tells screen readers and say() which language is active.
+  document.documentElement.lang = say("pt-BR", "en-GB");
+  // Each text and its translation change places.
+  for (const part of document.querySelectorAll("[data-pt]")) [part.textContent, part.dataset.pt] = [part.dataset.pt, part.textContent];
+  // The switch names the language that the next press brings.
+  $("language").textContent = say("Português", "English");
+  // The name is read aloud in its own language.
+  $("language").lang = say("pt-BR", "en-GB");
+  // Lists and drawing are built again when the archive is open.
+  if (picture) attempt(start);
+}
+// One press changes the whole page.
+$("language").addEventListener("click", translate);
 // The form keeps the Enter key working.
 $("enter").addEventListener("submit", (event) => {
   // The browser must not reload the page.

@@ -18,8 +18,23 @@ import json
 # Attacks go straight to the database, around the API.
 import sqlite3
 
+# The middle value of several measures.
+import statistics
+
+# The word after the command chooses the measure.
+import sys
+
 # The measures use files that disappear afterwards.
 import tempfile
+
+# Clocks for the measure of volume.
+import time
+
+# Repeats one call and gives the times.
+import timeit
+
+# The type of the questions in the measure of volume.
+from collections.abc import Callable
 
 # Threads send proposals at the same time.
 from concurrent.futures import ThreadPoolExecutor
@@ -40,7 +55,7 @@ from pathlib import Path
 from .before import TABLES, counted_numbers, old_search
 
 # A record is needed to create work.
-from .domain import Kind
+from .domain import Kind, Status
 
 # The invented year.
 from .sample import day, seed
@@ -360,7 +375,44 @@ def main(path: Path = RESULTS) -> None:
     print(json.dumps(summary, indent=1))
 
 
+# Times depend on the computer, so they are printed and never written to the results file.
+def volume(records: int = 10_000) -> None:
+    """Fill a hub with many accepted decisions and print how long the questions take."""
+    # The same clean-up as in results().
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as name:
+        # A hub of its own.
+        hub = AdrHub(Store(Path(name) / "volume.db"))
+        # Different words, so the index has real work.
+        words = ["façade", "queue", "naïve", "branch", "Zürich", "ledger", "consent", "archive"]
+        # Time zero of the writing.
+        start = time.perf_counter()
+        # Each record is two transactions: proposal and acceptance.
+        for n in range(records):
+            # Two words per record give many combinations.
+            text = {"context": f"{words[n % 8]} {words[n // 8 % 8]}", "decision": f"choice {n}", "consequences": "e"}
+            # The author proposes.
+            number = hub.propose("ana", Kind.ADR, f"Decision about {words[n % 8]}", text, 1).number
+            # The second person accepts.
+            hub.decide("bia", number, Status.ACCEPTED, "ok")
+        # Time per complete decision.
+        print(f"{records} decisions written, {(time.perf_counter() - start) / records * 1000:.2f} ms each")
+        # The questions that people ask.
+        questions: dict[str, Callable[[], object]] = {
+            "search for two words": lambda: hub.search("facade zurich"),  # the index answers
+            "read one record": lambda: hub.read("ADR-L1-0042"),  # links and history included
+            "list what is in force": hub.in_force,  # every decision is in the answer
+        }
+        # One line per question.
+        for label, ask in questions.items():
+            # The middle of 21 runs ignores a slow moment of the computer.
+            print(f"{label}: {statistics.median(timeit.repeat(ask, number=1, repeat=21)) * 1000:.2f} ms")
+        # The audit reads everything.
+        with hub.store.transaction(write=False) as db:
+            # Two events per decision.
+            print(f"verify {2 * records} events: {timeit.timeit(lambda: broken_event(db), number=1):.2f} s")
+
+
 # Runs only as a command, never on import.
 if __name__ == "__main__":
-    # Always the same file.
-    main()
+    # python -m adr_hub.demo volume measures times; without a word the results file is written.
+    volume() if sys.argv[1:] == ["volume"] else main()
