@@ -1,0 +1,47 @@
+/* The look of the live page. Loaded by index.html; it returns nothing and depends on no other file. */
+/*   variables -> page -> panels -> drawing -> small screens */
+
+/* The same palette as the documentation. */
+:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; }
+/* Widths include the borders, so nothing sticks out. */
+* { box-sizing: border-box; }
+/* System fonts only, because the page loads nothing from outside. */
+body { margin: 0; padding: 1.5rem; color: var(--ink); background: var(--bg); font: 1.0625rem/1.6 "Segoe UI", Helvetica, Arial, sans-serif; }
+/* A readable width on large screens. */
+main, header { max-width: 72rem; margin-inline: auto; }
+/* The attribute must win over display settings below. */
+[hidden] { display: none !important; }
+/* A visible focus is the cursor of keyboard users. */
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+/* Titles stay close to their text. */
+h1, h2 { line-height: 1.2; margin: 0 0 .6rem; }
+/* Smaller than the title, larger than the text. */
+h2 { font-size: 1.2rem; }
+/* Blocks with a quiet border. */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; margin-bottom: 1.2rem; }
+/* Columns that become one on a phone. */
+.columns { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+/* Fields and buttons share one look. */
+input, select, button { font: inherit; color: var(--ink); background: #0f1315; border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .8rem; max-width: 100%; }
+/* The hand shows that it can be pressed. */
+button { cursor: pointer; text-align: left; }
+/* Light calendar signs on a dark field. */
+input[type="date"] { color-scheme: dark; }
+/* A wide drawing scrolls inside its own box, never the page. */
+.scroll { overflow-x: auto; }
+/* Below this width the names of the stars would be too small. */
+.scroll svg { display: block; width: 100%; min-width: 46rem; height: auto; }
+/* A star can be pressed. */
+#sky g { cursor: pointer; }
+/* The selected star has a ring that does not depend on colour. */
+#sky g[aria-pressed="true"] path { stroke: #ffffff; stroke-width: 2.5; }
+/* Lists of buttons need no bullets. */
+ul { list-style: none; padding: 0; margin: 0; }
+/* Air between the buttons, for fingers. */
+li { margin-bottom: .5rem; }
+/* The document keeps its line breaks and wraps long lines. */
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: .95rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
+/* Errors and hints stay visible above the content. */
+#message { color: #facc15; min-height: 1.6rem; }
+/* Help text is quieter than content. */
+.soft { color: var(--soft); }

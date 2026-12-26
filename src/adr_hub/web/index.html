@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- The live page. api.py serves it; app.js fills it. It holds no data and loads nothing from other sites. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADR Hub</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+<h1>Which decision was in force?</h1>
+<p class="soft">Each star is a record. Yellow lines are replacements. A star with a halo counts on the chosen date.</p>
+</header>
+<main>
+<p id="message" role="status" aria-live="polite"></p>
+<form id="enter" class="panel">
+<label for="key">Access key, shown in the terminal on the first run</label><br>
+<input id="key" type="password" autocomplete="off" required size="48">
+<button>Open</button>
+</form>
+<div id="hub" hidden>
+<div class="panel scroll" tabindex="0" role="group" aria-label="Decision graph over time"><svg id="sky" role="group" aria-label="Stars are records, lines are links"></svg></div>
+<div class="columns">
+<section class="panel">
+<h2 id="force-title">In force</h2>
+<p><label>On <input id="date" type="date"></label> <label>or when this went out <select id="release"></select></label></p>
+<ul id="force"></ul>
+</section>
+<section class="panel">
+<h2 id="found-title">Found</h2>
+<form id="find"><p><label>Words, with or without accents <input id="text" maxlength="200"></label> <button>Search</button></p></form>
+<ul id="found"></ul>
+</section>
+</div>
+<section class="panel"><h2>Record</h2><pre id="record">Choose a star or a name.</pre></section>
+</div>
+</main>
+<script src="sky.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

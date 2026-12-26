@@ -1,0 +1,310 @@
+[
+ {
+  "on": "2026-01-12",
+  "who": "ana",
+  "do": "propose",
+  "kind": "adr",
+  "level": 2,
+  "title": "Show an account as active after the web form",
+  "sections": {
+   "context": "Opening an account ends with a web form. Customers in São Paulo and Zürich expect an answer at once.",
+   "decision": "The app shows the account as active right after the form is sent.",
+   "consequences": "The core may refuse the account later. The branch in Málaga already receives complaints."
+  }
+ },
+ {
+  "on": "2026-01-19",
+  "who": "davi",
+  "do": "propose",
+  "kind": "adr",
+  "level": 3,
+  "title": "Send accounts to the core in a nightly file",
+  "sections": {
+   "context": "The core accepts files during the night.",
+   "decision": "The channel sends one file at two in the morning.",
+   "consequences": "The state of an account is up to one day late. The office in Kraków starts its day with old data.",
+   "options": "A message queue: refused, because the team does not run queues yet."
+  }
+ },
+ {
+  "on": "2026-01-26",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L3-0001",
+  "status": "accepted",
+  "effective_from": "2026-02-01",
+  "reason": "It uses what the core offers today"
+ },
+ {
+  "on": "2026-02-02",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L2-0001",
+  "status": "accepted",
+  "effective_from": "2026-02-09",
+  "reason": "The pilot needs a simple screen"
+ },
+ {
+  "on": "2026-02-10",
+  "who": "davi",
+  "do": "release",
+  "name": "app 1.4.0"
+ },
+ {
+  "on": "2026-03-02",
+  "who": "ana",
+  "do": "propose",
+  "kind": "rfc",
+  "title": "When can a customer use a new account?",
+  "sections": {
+   "context": "A ticket from São Paulo shows an account that is active on the screen and pending in the core. Which version counts?"
+  }
+ },
+ {
+  "on": "2026-03-09",
+  "who": "ana",
+  "do": "propose",
+  "kind": "adr",
+  "level": 2,
+  "title": "Show an account as active only after the core confirms",
+  "sections": {
+   "context": "The screen promises an account that the core has not created. The first rule was naïve.",
+   "decision": "An account is shown as active only after the core confirms it.",
+   "consequences": "Customers wait longer. The branch in Málaga stops correcting accounts by hand."
+  }
+ },
+ {
+  "on": "2026-03-09",
+  "who": "ana",
+  "do": "relate",
+  "number": "ADR-L2-0002",
+  "to": "RFC-0001"
+ },
+ {
+  "on": "2026-03-23",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L2-0002",
+  "status": "accepted",
+  "effective_from": "2026-04-13",
+  "reason": "The app needs three weeks to change"
+ },
+ {
+  "on": "2026-03-23",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L2-0001",
+  "status": "superseded",
+  "replaced_by": "ADR-L2-0002",
+  "reason": "The screen promised too much"
+ },
+ {
+  "on": "2026-03-30",
+  "who": "davi",
+  "do": "propose",
+  "kind": "evidence",
+  "title": "Restore test of the document store",
+  "sections": {
+   "context": "One thousand invented documents were restored in Zürich without an error, and only auditors could open them."
+  }
+ },
+ {
+  "on": "2026-04-02",
+  "who": "davi",
+  "do": "release",
+  "name": "app 1.5.0"
+ },
+ {
+  "on": "2026-04-06",
+  "who": "davi",
+  "do": "propose",
+  "kind": "adr",
+  "level": 4,
+  "title": "Keep customer documents in a restricted store",
+  "sections": {
+   "context": "Copies of documents sit in shared folders, from Córdoba to Malmö.",
+   "decision": "A restricted store keeps the documents and records every access.",
+   "consequences": "Teams ask for access by role and for a limited time.",
+   "options": "Encrypt the folders of today: refused, because the copies remain.",
+   "cost": "One more service to run.",
+   "privacy": "Personal data stays in one place, with a fixed retention time."
+  }
+ },
+ {
+  "on": "2026-04-06",
+  "who": "ana",
+  "do": "evidence",
+  "number": "ADR-L4-0001",
+  "to": "EVIDENCE-0001"
+ },
+ {
+  "on": "2026-04-14",
+  "who": "davi",
+  "do": "release",
+  "name": "app 1.6.0"
+ },
+ {
+  "on": "2026-04-20",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L4-0001",
+  "status": "accepted",
+  "effective_from": "2026-05-04",
+  "reason": "The restore test passed"
+ },
+ {
+  "on": "2026-04-27",
+  "who": "ana",
+  "do": "propose",
+  "kind": "adr",
+  "level": 2,
+  "title": "One shared table for all channels",
+  "sections": {
+   "context": "Each channel keeps the state of an account in its own way.",
+   "decision": "All channels write to one table.",
+   "consequences": "One change of a column would stop every channel at the same time."
+  }
+ },
+ {
+  "on": "2026-05-11",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L2-0003",
+  "status": "rejected",
+  "reason": "One change would stop every channel"
+ },
+ {
+  "on": "2026-05-18",
+  "who": "davi",
+  "do": "propose",
+  "kind": "adr",
+  "level": 3,
+  "title": "Publish account events instead of a nightly file",
+  "sections": {
+   "context": "The confirmation of the core must arrive in seconds.",
+   "decision": "The core publishes one event per account. A façade hides the old file during the migration.",
+   "consequences": "The team runs queues and handles repeated messages.",
+   "options": "A file every hour: refused, because the information is still late."
+  }
+ },
+ {
+  "on": "2026-05-25",
+  "who": "ana",
+  "do": "propose",
+  "kind": "evidence",
+  "title": "Load test of the event channel",
+  "sections": {
+   "context": "Ten times the volume of a normal day, with synthetic data and no lost message, measured in Kraków."
+  }
+ },
+ {
+  "on": "2026-05-25",
+  "who": "ana",
+  "do": "evidence",
+  "number": "ADR-L3-0002",
+  "to": "EVIDENCE-0002"
+ },
+ {
+  "on": "2026-06-08",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L3-0002",
+  "status": "accepted",
+  "effective_from": "2026-07-01",
+  "reason": "The load test passed"
+ },
+ {
+  "on": "2026-06-08",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L3-0001",
+  "status": "superseded",
+  "replaced_by": "ADR-L3-0002",
+  "reason": "The file is too slow"
+ },
+ {
+  "on": "2026-06-15",
+  "who": "ana",
+  "do": "propose",
+  "kind": "adr",
+  "level": 1,
+  "title": "Name events in the past tense",
+  "sections": {
+   "context": "Names of events mix requests and facts.",
+   "decision": "Every event tells something that has happened: account created, account refused.",
+   "consequences": "People who read the queue understand the story without opening the code."
+  }
+ },
+ {
+  "on": "2026-06-15",
+  "who": "ana",
+  "do": "relate",
+  "number": "ADR-L1-0001",
+  "to": "ADR-L3-0002"
+ },
+ {
+  "on": "2026-06-22",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L1-0001",
+  "status": "accepted",
+  "reason": "The team already writes this way"
+ },
+ {
+  "on": "2026-07-05",
+  "who": "davi",
+  "do": "release",
+  "name": "app 2.0.0"
+ },
+ {
+  "on": "2026-08-17",
+  "who": "davi",
+  "do": "propose",
+  "kind": "adr",
+  "level": 2,
+  "title": "Show 'in progress' while the core confirms",
+  "sections": {
+   "context": "Customers do not know if the request arrived. The question comes most often from São Paulo.",
+   "decision": "The screen shows 'in progress' until the core confirms.",
+   "consequences": "Support explains a third state."
+  }
+ },
+ {
+  "on": "2026-09-07",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L2-0004",
+  "status": "accepted",
+  "effective_from": "2026-09-21",
+  "reason": "Support asked for a clear message"
+ },
+ {
+  "on": "2026-09-07",
+  "who": "bia",
+  "do": "decide",
+  "number": "ADR-L2-0002",
+  "status": "superseded",
+  "replaced_by": "ADR-L2-0004",
+  "reason": "Waiting without a word confused people"
+ },
+ {
+  "on": "2026-09-14",
+  "who": "davi",
+  "do": "release",
+  "name": "app 2.1.0"
+ },
+ {
+  "on": "2026-10-26",
+  "who": "ana",
+  "do": "propose",
+  "kind": "adr",
+  "level": 3,
+  "title": "Ask for consent in the app before sharing data",
+  "sections": {
+   "context": "Partners ask for account data.",
+   "decision": "The app asks for consent before any sharing.",
+   "consequences": "Without consent there is no integration.",
+   "options": "Consent on paper: refused, because nobody can search it."
+  }
+ }
+]
