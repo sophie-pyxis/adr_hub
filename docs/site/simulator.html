@@ -1,0 +1,35 @@
+<style>
+.scroll > #sky { min-width: 60rem; }
+#sky g { cursor: pointer; }
+#sky g[aria-pressed="true"] path { stroke: #ffffff; stroke-width: 2.5; }
+.verdict { border: 1px solid var(--mint); border-radius: 1rem; padding: 1rem; margin: 1rem 0; }
+.verdict.trap { border-color: #facc15; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; margin-bottom: 1.2rem; }
+.box ul { padding-left: 1.2rem; margin: .4rem 0; }
+.box label { display: block; margin-bottom: .8rem; }
+.fresh { color: #facc15; }
+.quick button { margin: 0 .4rem .5rem 0; }
+</style>
+<p>A customer reports a problem. You know the day, or the release that was running. Which rule should the app have followed?</p>
+<div class="box">
+<label for="day">Day of the case: <output id="day-text"></output></label>
+<input id="day" type="range" min="0" max="364" value="91">
+<p><label for="release">Or the release in production <select id="release"></select></label></p>
+<div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+</div>
+<div class="box">
+<div class="scroll" tabindex="0" role="group" aria-label="Decisions over the year"><svg id="sky" role="group" aria-label="Stars are records, lines are links"></svg></div>
+<p>A halo marks a decision in force. Yellow lines are replacements. Dotted lines are evidence and relations. Choose a star to read its history.</p>
+<p><button type="button" id="replace">Replace the account rule from 16 November</button></p>
+<h3 id="history-title">History</h3>
+<ul id="history"></ul>
+<p id="proof" role="status" aria-live="polite"></p>
+</div>
+<div class="box">
+<label for="words">Search the texts of the archive with both versions <input id="words" value="façade" maxlength="80"></label>
+<p class="quick" id="quick"></p>
+<div class="panel">
+<div><h3>Version 2, with the accent bug</h3><p id="before" role="status"></p></div>
+<div><h3>Version 3</h3><p id="now" role="status"></p></div>
+</div>
+</div>

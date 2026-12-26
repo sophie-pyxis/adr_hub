@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 504" width="760" role="img" aria-labelledby="context-t context-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="context-t">Four callers ask one archive, and the archive never leaves the computer</title>
+<desc id="context-d">Author, approver, support and the release pipeline use ADR Hub, which keeps everything in one local file.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="504" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Four callers ask one archive, and the archive never leaves the computer</text>
+<g transform="translate(0 54)">
+<rect x="10" y="130" width="740" height="262" rx="16" fill="#a1a1aa" fill-opacity="0.05" stroke="#a1a1aa" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M102.5 84L102.5 108L233 108L233 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(233 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.24s" begin="-0.00s" repeatCount="indefinite" path="M102.5 84L102.5 108L233 108L233 180"/></circle>
+<path d="M287.5 84L287.5 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(287.5 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M287.5 84L287.5 180"/></circle>
+<path d="M472.5 84L472.5 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(472.5 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M472.5 84L472.5 180"/></circle>
+<path d="M657.5 84L657.5 108L527 108L527 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(527 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.24s" begin="-1.20s" repeatCount="indefinite" path="M657.5 84L657.5 108L527 108L527 180"/></circle>
+<path d="M380 258L380 306" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 306) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M380 258L380 306"/></circle>
+<text x="26" y="154" font-size="13.5" font-weight="700" fill="#a1a1aa" text-anchor="start">Your computer</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="20" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="20" y="10" width="165" height="74" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="26" y="20" width="4" height="54" rx="2" fill="#f472b6"/>
+</g>
+<text x="40" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Author</text>
+<text x="40" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">proposes and links</text>
+<path transform="translate(154 20) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="205" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="205" y="10" width="165" height="74" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="211" y="20" width="4" height="54" rx="2" fill="#f472b6"/>
+</g>
+<text x="225" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Approver</text>
+<text x="225" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">accepts or rejects</text>
+<path transform="translate(339 20) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="390" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="390" y="10" width="165" height="74" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="396" y="20" width="4" height="54" rx="2" fill="#f472b6"/>
+</g>
+<text x="410" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Support</text>
+<text x="410" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">asks about a day</text>
+<path transform="translate(524 20) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="575" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="575" y="10" width="165" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="581" y="20" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="595" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Pipeline</text>
+<text x="595" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">records a release</text>
+<path transform="translate(709 20) scale(.85)" d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="205" y="180" width="350" height="78" rx="12" fill="#14181b"/>
+<rect x="205" y="180" width="350" height="78" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="211" y="190" width="4" height="58" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="225" y="215" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ADR Hub</text>
+<text x="225" y="234" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">rules, history and the answer for a day</text>
+<path transform="translate(524 190) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="205" y="306" width="350" height="70" rx="12" fill="#14181b"/>
+<rect x="205" y="306" width="350" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="211" y="316" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="225" y="337" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">var/adr_hub.db</text>
+<text x="225" y="356" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">one private SQLite file</text>
+<path transform="translate(524 316) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="387" y="272" width="128.22" height="20" rx="6" fill="#0b0d0e"/>
+<text x="451.11" y="286.5" font-size="13" fill="#f2f4f3" text-anchor="middle">reads and appends</text>
+</g>
+<line x1="20" y1="468" x2="740" y2="468" stroke="#2a3036"/>
+<text x="20" y="488" font-size="13" fill="#b9c3ca">Context (C4 level 1). The frame is your computer. Arrows show who starts the conversation.</text>
+</svg>

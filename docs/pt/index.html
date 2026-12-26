@@ -1,0 +1,1503 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADR Hub: qual decisão estava em vigor?</title><meta name="description" content="Um incidente aponta para uma versão em produção, e o acervo guarda várias decisões sobre a mesma regra. O ADR Hub encontra a que valia naquele dia e mantém um histórico que a API não pode editar.">
+<style>/* Colours, once, with the same names as tools/figures.py. */
+:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; --sky: #8fd3ff; }
+/* Padding stays inside the width, so nothing grows by surprise. */
+* { box-sizing: border-box; }
+/* Smooth jumps from the menu, with room for the sticky bar. */
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; background: var(--bg); }
+/* Light text on dark needs a generous size and line height. */
+body { margin: 0; color: var(--ink); font: 1.0625rem/1.65 Inter, "Segoe UI", Helvetica, Arial, sans-serif; overflow-wrap: anywhere; }
+/* One readable column for all parts of the page. */
+header, main, footer { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+/* Links are told apart by colour and by the underline. */
+a { color: var(--sky); }
+/* A visible focus ring for keyboard users. */
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: .4rem; }
+/* The skip link is off the screen until it takes the focus. */
+.skip { position: absolute; left: -99rem; }
+/* When focused it comes back over everything else. */
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--panel); padding: .6rem 1rem; }
+/* The bar at the top shows how much of the page was read. */
+.progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--mint); z-index: 8; }
+/* The menu stays in sight and scrolls sideways on a phone. */
+nav { position: sticky; top: 0; z-index: 7; display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; padding: .7rem 1rem; background: rgb(11 13 14 / .94); border-bottom: 1px solid var(--line); white-space: nowrap; }
+/* Menu links are quiet until they are current. */
+nav a { color: var(--soft); text-decoration: none; padding: .3rem 0; border-bottom: 2px solid transparent; }
+/* The current section has a line as well as a colour. */
+nav a[aria-current] { color: var(--ink); border-color: var(--mint); }
+/* Buttons and fields share one look. */
+button, input, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .9rem; }
+/* The pointer says that it can be pressed. */
+button { cursor: pointer; }
+/* Language and motion move to the end of the menu. */
+#language { margin-left: auto; color: var(--ink); border: 1px solid #5a6b78; border-radius: .6rem; padding: .35rem .8rem; }
+/* The motion switch is as quiet as the link beside it. */
+#motion { font-size: .95rem; }
+/* A colour for sliders and check boxes that fits the theme. */
+input { accent-color: var(--mint); }
+/* A slider needs the whole width to be precise. */
+input[type="range"] { width: 100%; padding: 0; }
+/* The title scales with the screen. */
+h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.1; margin: 2.5rem 0 1rem; text-wrap: balance; }
+/* Section titles carry a mint rule. */
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 4rem 0 1.2rem; padding-left: .9rem; border-left: 4px solid var(--mint); }
+/* The lead is larger, because many readers stop there. */
+header p { font-size: 1.2rem; color: var(--soft); max-width: 44rem; }
+/* Drawings never grow past the column. */
+header svg, img { display: block; width: 100%; height: auto; margin-top: 1.5rem; border-radius: 1.1rem; }
+/* Figures share one frame. */
+figure { margin: 0 0 2.5rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
+/* Captions are softer than the figure. */
+figcaption, caption { color: var(--soft); padding: .8rem .2rem 0; text-align: left; }
+/* Wide content scrolls inside its own box, never the page. */
+.scroll { overflow-x: auto; }
+/* Under this width the text in a figure would be too small to read. */
+.scroll > svg { display: block; width: 100%; min-width: 40rem; height: auto; margin-inline: auto; }
+/* Lists that are not sentences lose their bullets. */
+.cards, .list { list-style: none; padding: 0; margin: 0; }
+/* Cards fill the row and wrap when there is no room. */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+/* Each card has the same frame as a figure. */
+.cards li, .list li, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; }
+/* The number is the first thing to see. */
+.cards strong { display: block; font-size: 1.9rem; line-height: 1.2; color: var(--mint); }
+/* The meaning goes on its own line. */
+.cards span { display: block; }
+/* The source is small but still readable. */
+small { color: var(--soft); font-size: .875rem; }
+/* Air between the items of a list. */
+.list li { margin-bottom: .7rem; }
+/* Tables use the full column. */
+table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-variant-numeric: tabular-nums; }
+/* A thin line between rows guides the eye. */
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+/* A number must never break in the middle; a wide table scrolls instead. */
+th, td { overflow-wrap: normal; }
+/* Header cells are softer than the data. */
+th { color: var(--soft); font-weight: 600; }
+/* One closed block per file. */
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; margin-bottom: .8rem; }
+/* The whole row of the file name can be pressed. */
+summary { cursor: pointer; padding: .9rem 1.1rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+/* Code scrolls inside its block; the left space holds the line numbers. */
+.code { margin: 0; padding: .5rem 1rem 1rem 3.6rem; overflow: auto; max-height: 32rem; color: var(--soft); }
+/* Code keeps its spaces and does not wrap. */
+.code code { white-space: pre; font: .92rem/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
+/* The selected line is lit, for the mouse and for the keyboard. */
+.code li:hover, .code li:focus { background: #22303a; outline: none; }
+/* The explanation stays in sight while the code scrolls. */
+.why { position: sticky; top: 4rem; z-index: 5; margin: 0 0 1rem; padding: .9rem 1.1rem; min-height: 5.2rem; background: #12241d; border: 1px solid var(--mint); border-radius: 1rem; }
+/* The simulator puts controls and result side by side when there is room. */
+.panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
+/* A label sits over its field, so both fit on a phone. */
+.panel label { display: block; margin-bottom: 1rem; }
+/* The value of a slider is easy to find. */
+output { font-weight: 700; color: var(--mint); font-variant-numeric: tabular-nums; }
+/* The footer is quiet. */
+footer { margin-block: 5rem 3rem; color: var(--soft); border-top: 1px solid var(--line); padding-top: 1.5rem; }
+/* Readers who ask for less motion get no smooth scrolling either. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style></head><body>
+<a class="skip" href="#summary">Ir para o conteúdo</a><div class="progress" aria-hidden="true"></div>
+<nav aria-label="Seções"><a href="#summary">Resumo</a><a href="#design">Como funciona</a><a href="#simulator">Experimente: que regra valia naquele dia?</a><a href="#code">O código, linha por linha</a><a href="#results">Resultados</a><a href="#decisions">Decisões</a><a href="#limits">Limites</a><a id="language" href="../index.html" hreflang="en-GB" lang="en-GB">English</a><button type="button" id="motion" data-stop="Parar animação" data-start="Animar" aria-pressed="false">Parar animação</button></nav>
+<header><h1>ADR Hub: qual decisão estava em vigor?</h1><p>Um incidente aponta para uma versão em produção, e o acervo guarda várias decisões sobre a mesma regra. O ADR Hub encontra a que valia naquele dia e mantém um histórico que a API não pode editar.</p><a href="https://github.com/sophie-pyxis/adr_hub">Abrir o repositório</a><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" width="760" role="img" aria-labelledby="hero-t hero-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="hero-t">Encontre a decisão que estava em vigor, não a mais recente</title>
+<desc id="hero-d">À noite, um observatório sobre uma parede de gavetas de fichas. Fichas de papel flutuam no céu, ligadas por linhas douradas. Um feixe de luz sai da cúpula e alcança a única ficha que brilha: a decisão em vigor.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="490" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Encontre a decisão que estava em vigor, não a mais recente</text>
+<g transform="translate(0 54)">
+<g transform="translate(10 0)"><defs><clipPath id="h-clip"><rect width="740" height="400" rx="14"/></clipPath><linearGradient id="h-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400"><stop offset="0" stop-color="#070a14"/><stop offset=".55" stop-color="#132144"/><stop offset=".8" stop-color="#4a2f63"/></linearGradient><radialGradient id="h-mint"><stop stop-color="#6ee7b7" stop-opacity=".55"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient><radialGradient id="h-cloud"><stop stop-color="#7c5cd6" stop-opacity=".34"/><stop offset="1" stop-color="#7c5cd6" stop-opacity="0"/></radialGradient><linearGradient id="h-beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#h-clip)"><rect width="740" height="400" rx="14" fill="url(#h-sky)"/><ellipse cx="281.2" cy="120" rx="310.8" ry="104" fill="url(#h-cloud)"/><ellipse cx="629" cy="96" rx="192.4" ry="88" fill="url(#h-cloud)"/><circle cx="471.5" cy="13.1" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-1.0s"/><circle cx="107.6" cy="34.9" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="69.3" cy="125.0" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="74.2" cy="71.6" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="25.3" cy="62.1" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="311.4" cy="132.7" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-3.2s"/><circle cx="10.7" cy="233.2" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="253.7" cy="49.8" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="80.4" cy="113.1" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="623.0" cy="176.3" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="537.2" cy="157.2" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.3s"/><circle cx="219.4" cy="183.3" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="426.3" cy="204.7" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="487.4" cy="224.0" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="628.7" cy="250.3" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="208.4" cy="185.3" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.7s"/><circle cx="264.6" cy="195.0" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="449.4" cy="54.3" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="125.0" cy="113.0" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="165.9" cy="97.4" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="172.7" cy="15.1" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-1.6s"/><circle cx="54.2" cy="263.5" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="644.0" cy="94.7" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="294.0" cy="263.9" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="110.0" cy="45.4" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="398.4" cy="216.7" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-3.6s"/><circle cx="296.8" cy="67.8" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="376.9" cy="31.6" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="632.9" cy="49.1" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="582.6" cy="125.0" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="286.1" cy="174.0" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-2.1s"/><circle cx="712.9" cy="248.7" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="501.2" cy="38.3" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="552.6" cy="222.7" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="87.2" cy="128.6" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="8.4" cy="209.6" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-3.9s"/><circle cx="560.7" cy="149.2" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="639.7" cy="90.2" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="449.3" cy="49.1" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="398.7" cy="225.6" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="674.7" cy="174.9" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.1s"/><circle cx="682.4" cy="253.8" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="180.3" cy="73.9" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="695.4" cy="30.2" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="600.1" cy="281.8" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="563.5" cy="42.2" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-3.8s"/><circle cx="126.2" cy="154.8" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="314.0" cy="65.7" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="555.8" cy="200.5" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="296.5" cy="195.4" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="324.9" cy="152.0" r="0.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-1.0s"/><circle cx="52.6" cy="11.9" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="173.5" cy="68.1" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="521.3" cy="22.6" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="665.1" cy="248.4" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="380.3" cy="84.5" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.9s"/><circle cx="102.3" cy="269.8" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="425.5" cy="74.5" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="593.9" cy="59.7" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="485.7" cy="105.9" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="346.0" cy="211.6" r="0.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.2s"/><circle cx="536.1" cy="231.8" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="187.0" cy="59.6" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="108.1" cy="57.7" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="187.9" cy="266.4" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="594.2" cy="247.4" r="0.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.2s"/><circle cx="733.5" cy="241.8" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="680.4" cy="245.3" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="301.9" cy="141.7" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="663.0" cy="52.4" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="723.3" cy="80.8" r="1.1" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-1.1s"/><circle cx="513.1" cy="212.0" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="487.8" cy="143.2" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="222.0" cy="279.2" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="541.6" cy="23.2" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="47.6" cy="170.7" r="1.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-3.7s"/><circle cx="392.7" cy="22.0" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="64.3" cy="58.4" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="55.5" cy="249.0" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="93.3" cy="257.1" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="427.5" cy="17.2" r="0.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-1.7s"/><circle cx="430.9" cy="153.4" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="154.7" cy="208.0" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="199.4" cy="42.9" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="338.9" cy="268.0" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="12.8" cy="181.2" r="1.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-4.0s"/><circle cx="59.3" cy="66.1" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="102.4" cy="104.4" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="646.1" cy="110.2" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="325.0" cy="159.2" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="451.3" cy="284.4" r="1.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.0s"/><circle cx="600.9" cy="90.4" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="689.5" cy="43.9" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="653.7" cy="215.4" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="204.3" cy="176.6" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="154.2" cy="184.9" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-2.0s"/><circle cx="188.8" cy="262.1" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="73.2" cy="125.4" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="38.1" cy="100.1" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="469.8" cy="79.9" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="407.6" cy="126.6" r="0.6" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-0.4s"/><circle cx="694.0" cy="200.9" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="403.2" cy="241.4" r="1.6" fill="#dfe8ff" opacity=".8"/><circle cx="408.2" cy="127.2" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="230.4" cy="259.5" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="660.4" cy="65.2" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-2.7s"/><circle cx="263.5" cy="163.9" r="1.1" fill="#dfe8ff" opacity=".8"/><circle cx="715.0" cy="217.4" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="635.4" cy="281.3" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="647.7" cy="13.0" r="0.8" fill="#dfe8ff" opacity=".8"/><circle cx="575.6" cy="122.1" r="0.8" fill="#dfe8ff" opacity=".8" class="twinkle" style="animation-delay:-1.1s"/><circle cx="579.2" cy="36.5" r="0.6" fill="#dfe8ff" opacity=".8"/><circle cx="631.1" cy="68.7" r="1.1" fill="#dfe8ff" opacity=".8"/><path class="twinkle" d="M416.8 215.7L393.0 56.0L450.6 56.0L426.8 215.7Z" fill="url(#h-beam)"/><rect x="362.3" y="263.7" width="119.0" height="40.3" fill="#221a33"/><path d="M354.6 263.7a67.2 59.5 0 0 1 134.4 0Z" fill="#3a2f57" stroke="#6d5a94"/><path d="M383.4 263.7Q387.2 221.4 421.8 204.2Q456.4 221.4 460.2 263.7" fill="none" stroke="#6d5a94"/><path d="M413.2 263.7L417.0 205.1h9.6L430.4 263.7Z" fill="#ffe2a0"/><rect x="417.5" y="186.9" width="8.6" height="48.0" rx="3" fill="#0f0c1a" stroke="#8a76b5"/><path d="M412.2 304.0v-19.2a9.6 9.6 0 0 1 19.2 0v19.2Z" fill="#ffcf7a"/><circle class="twinkle" cx="334.0" cy="289.6" r="21.6" fill="url(#h-mint)"/><path d="M313.5 304.0L317.0 281.5h8.1L328.5 304.0Z" fill="#0d0a16" stroke="#8a76b5"/><circle cx="321.0" cy="276.6" r="4.6" fill="#0d0a16" stroke="#8a76b5"/><path d="M323.9 286.1L334.0 288.2" stroke="#8a76b5" stroke-width="2"/><circle cx="334.0" cy="291.0" r="2.6" fill="#6ee7b7"/><path d="M74.0 160.0L185.0 88.0L310.8 132.0L421.8 56.0" fill="none" stroke="#facc15" stroke-opacity=".2" stroke-width="7"/><path d="M74.0 160.0L185.0 88.0L310.8 132.0L421.8 56.0" fill="none" stroke="#facc15" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round"/><circle class="dot" r="3.4" fill="#fff3bf"><animateMotion dur="11s" begin="-0.0s" repeatCount="indefinite" path="M74.0 160.0L185.0 88.0L310.8 132.0L421.8 56.0"/></circle><circle class="dot" r="3.4" fill="#fff3bf"><animateMotion dur="11s" begin="-5.5s" repeatCount="indefinite" path="M74.0 160.0L185.0 88.0L310.8 132.0L421.8 56.0"/></circle><path d="M532.8 108.0L643.8 48.0L680.8 152.0" fill="none" stroke="#facc15" stroke-opacity=".2" stroke-width="7"/><path d="M532.8 108.0L643.8 48.0L680.8 152.0" fill="none" stroke="#facc15" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round"/><circle class="dot" r="3.4" fill="#fff3bf"><animateMotion dur="14s" begin="-0.0s" repeatCount="indefinite" path="M532.8 108.0L643.8 48.0L680.8 152.0"/></circle><circle class="dot" r="3.4" fill="#fff3bf"><animateMotion dur="14s" begin="-7.0s" repeatCount="indefinite" path="M532.8 108.0L643.8 48.0L680.8 152.0"/></circle><g transform="translate(74.0 160.0) rotate(-9)"><g class="float" style="animation-delay:-0s"><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="0.45"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#8d7f63" stroke-width="1"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#a8564a"/></g></g></g><g transform="translate(185.0 88.0) rotate(6)"><g class="float" style="animation-delay:-1.3s"><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="0.55"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#8d7f63" stroke-width="1"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#a8564a"/></g></g></g><g transform="translate(310.8 132.0) rotate(-5)"><g class="float" style="animation-delay:-2.6s"><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="0.65"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#8d7f63" stroke-width="1"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#a8564a"/></g></g></g><g transform="translate(421.8 56.0) rotate(4)"><g class="float" style="animation-delay:-3.9s"><circle class="twinkle" r="81" fill="url(#h-mint)"/><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="1.0"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#6ee7b7" stroke-width="2"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#0f9f6e"/></g></g></g><g transform="translate(532.8 108.0) rotate(-7)"><g class="float" style="animation-delay:-1s"><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="0.5"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#8d7f63" stroke-width="1"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#a8564a"/></g></g></g><g transform="translate(643.8 48.0) rotate(8)"><g class="float" style="animation-delay:-2.3s"><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="0.6"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#8d7f63" stroke-width="1"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#a8564a"/></g></g></g><g transform="translate(680.8 152.0) rotate(-4)"><g class="float" style="animation-delay:-3.6s"><circle class="twinkle" r="81" fill="url(#h-mint)"/><rect x="-27" y="-18.36" width="54" height="36.72" fill="#070a14"/><g opacity="1.0"><rect x="-27" y="-18.36" width="54" height="36.72" rx="3.24" fill="#f4e9cf" stroke="#6ee7b7" stroke-width="2"/><rect x="-21.6" y="-12.96" width="27" height="4.32" fill="#3b3224"/><rect x="-21.6" y="-4.32" width="33.48" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="2.7" width="27" height="2.7" fill="#6b5f4a"/><rect x="-21.6" y="9.72" width="20.52" height="2.7" fill="#6b5f4a"/><circle cx="17.82" cy="9.18" r="4.86" fill="#0f9f6e"/></g></g></g><rect y="304" width="740" height="96" fill="#1a1220"/><rect y="299" width="740" height="6" fill="#5b3c56"/><rect x="2.5" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="13.0" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="23.1" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="48.8" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="59.2" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="69.4" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="95.0" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="105.5" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="115.6" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="141.2" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="151.7" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="161.9" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="187.5" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="197.9" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="208.1" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="233.8" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="244.2" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="254.4" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="280.0" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="290.4" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="300.6" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="326.2" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#d9a441" stroke="#4d3350" class="twinkle" style="animation-delay:-3.1s"/><rect x="336.7" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="346.9" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="372.5" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="382.9" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="393.1" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="418.8" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="429.2" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="439.4" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="465.0" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="475.4" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="485.6" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="511.2" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="521.7" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="531.9" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="557.5" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="568.0" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="578.1" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="603.8" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#d9a441" stroke="#4d3350" class="twinkle" style="animation-delay:-3.5s"/><rect x="614.2" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="624.4" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="650.0" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="660.5" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="670.6" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="696.2" y="307.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="706.7" y="311.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="716.9" cy="325.8" r="2.2" fill="#c99a4b"/><rect x="2.5" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="13.0" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="23.1" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="48.8" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#d9a441" stroke="#4d3350" class="twinkle" style="animation-delay:-2.4s"/><rect x="59.2" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="69.4" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="95.0" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="105.5" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="115.6" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="141.2" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="151.7" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="161.9" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="187.5" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="197.9" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="208.1" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="233.8" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="244.2" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="254.4" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="280.0" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#d9a441" stroke="#4d3350" class="twinkle" style="animation-delay:-3.6s"/><rect x="290.4" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="300.6" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="326.2" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="336.7" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="346.9" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="372.5" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#d9a441" stroke="#4d3350" class="twinkle" style="animation-delay:-1.7s"/><rect x="382.9" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="393.1" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="418.8" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="429.2" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="439.4" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="465.0" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="475.4" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="485.6" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="511.2" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="521.7" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="531.9" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="557.5" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="568.0" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="578.1" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="603.8" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="614.2" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="624.4" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="650.0" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="660.5" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="670.6" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="696.2" y="339.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="706.7" y="343.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="716.9" cy="357.8" r="2.2" fill="#c99a4b"/><rect x="2.5" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="13.0" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="23.1" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="48.8" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="59.2" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="69.4" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="95.0" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="105.5" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="115.6" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="141.2" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="151.7" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="161.9" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="187.5" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#d9a441" stroke="#4d3350" class="twinkle" style="animation-delay:-3.6s"/><rect x="197.9" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="208.1" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="233.8" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="244.2" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="254.4" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="280.0" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="290.4" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="300.6" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="326.2" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="336.7" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="346.9" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="372.5" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="382.9" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="393.1" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="418.8" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="429.2" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="439.4" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="465.0" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="475.4" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="485.6" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="511.2" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="521.7" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="531.9" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="557.5" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="568.0" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="578.1" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="603.8" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="614.2" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="624.4" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="650.0" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="660.5" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="670.6" cy="389.8" r="2.2" fill="#c99a4b"/><rect x="696.2" y="371.0" width="41.2" height="26.0" rx="2.5" fill="#2f2036" stroke="#4d3350"/><rect x="706.7" y="375.7" width="20.4" height="6.4" fill="#cdbb95" opacity=".55"/><circle cx="716.9" cy="389.8" r="2.2" fill="#c99a4b"/></g></g>
+</g>
+</svg>
+</header>
+<main><section id="summary"><h2>Resumo</h2><ul class="cards"><li><strong>76 de 365</strong><span>dias em que a decisão aprovada mais recente não estava em vigor</span><small>python tasks.py demo</small></li><li><strong>10 de 10</strong><span>palavras com acento encontradas; a versão 2 encontrou 0 de 10</span><small>python tasks.py demo</small></li><li><strong>0 de 9</strong><span>tentativas de mudar o passado aceitas; a versão 2 aceitou 7 de 9</span><small>python tasks.py demo</small></li><li><strong>200 de 200</strong><span>propostas paralelas receberam um número só delas</span><small>python tasks.py demo</small></li></ul></section><section id="design"><h2>Como funciona</h2><figure><div class="scroll" tabindex="0" role="group" aria-label="O caso principal. As versões 1.5.0 e 2.1.0 saíram quando a regra nova estava aprovada, mas ainda sem vigor."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 412" width="760" role="img" aria-labelledby="timeline-t timeline-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="timeline-t">Em 76 de 365 dias, a decisão aprovada mais recente não estava em vigor</title>
+<desc id="timeline-d">Três regras de conta em 2026, cada uma aprovada de uma a três semanas antes de valer. Duas versões saem nesse intervalo.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="412" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Em 76 de 365 dias, a decisão aprovada mais recente não estava em vigor</text>
+<g transform="translate(0 54)">
+<line x1="30" y1="6" x2="30" y2="240" stroke="#22282d"/>
+<line x1="143.28" y1="6" x2="143.28" y2="240" stroke="#22282d"/>
+<line x1="260.4" y1="6" x2="260.4" y2="240" stroke="#22282d"/>
+<line x1="377.52" y1="6" x2="377.52" y2="240" stroke="#22282d"/>
+<line x1="496.56" y1="6" x2="496.56" y2="240" stroke="#22282d"/>
+<line x1="613.68" y1="6" x2="613.68" y2="240" stroke="#22282d"/>
+<line x1="106.8" y1="26" x2="106.8" y2="240" stroke="#a1a1aa" stroke-dasharray="4 4"/>
+<line x1="204.72" y1="26" x2="204.72" y2="240" stroke="#f87171" stroke-dasharray="4 4"/>
+<line x1="227.76" y1="26" x2="227.76" y2="240" stroke="#a1a1aa" stroke-dasharray="4 4"/>
+<line x1="385.2" y1="26" x2="385.2" y2="240" stroke="#a1a1aa" stroke-dasharray="4 4"/>
+<line x1="521.52" y1="26" x2="521.52" y2="240" stroke="#f87171" stroke-dasharray="4 4"/>
+<text x="35" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Jan</text>
+<text x="148.28" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Mar</text>
+<text x="265.4" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Mai</text>
+<text x="382.52" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Jul</text>
+<text x="501.56" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Set</text>
+<text x="618.68" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Nov</text>
+<rect x="91.44" y="58" width="13.44" height="24" fill="#fb923c"/>
+<rect class="breathe" x="104.88" y="58" width="120.96" height="24" fill="#6ee7b7" fill-opacity=".8"/>
+<rect x="87.44" y="37" width="344.285" height="19" fill="#0b0d0e"/>
+<text x="91.44" y="51" font-size="13.5" font-weight="400" fill="#f2f4f3" text-anchor="start">ADR-L2-0001: aprovada em 2 fev, vale desde 9 fev</text>
+<rect x="185.52" y="118" width="40.32" height="24" fill="#fb923c"/>
+<rect class="breathe" x="225.84" y="118" width="309.12" height="24" fill="#6ee7b7" fill-opacity=".8"/>
+<rect x="181.52" y="97" width="362.51" height="19" fill="#0b0d0e"/>
+<text x="185.52" y="111" font-size="13.5" font-weight="400" fill="#f2f4f3" text-anchor="start">ADR-L2-0002: aprovada em 23 mar, vale desde 13 abr</text>
+<rect x="508.08" y="178" width="26.88" height="24" fill="#fb923c"/>
+<rect class="breathe" x="534.96" y="178" width="193.92" height="24" fill="#6ee7b7" fill-opacity=".8"/>
+<rect x="380.9" y="157" width="351.98" height="19" fill="#0b0d0e"/>
+<text x="728.88" y="171" font-size="13.5" font-weight="400" fill="#f2f4f3" text-anchor="end">ADR-L2-0004: aprovada em 7 set, vale desde 21 set</text>
+<circle class="twinkle" cx="106.8" cy="240" r="5" fill="#a1a1aa"/>
+<text x="106.8" y="262" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="middle">app 1.4.0</text>
+<circle class="twinkle" cx="204.72" cy="240" r="5" fill="#f87171"/>
+<text x="204.72" y="262" font-size="13" font-weight="400" fill="#f87171" text-anchor="middle">app 1.5.0</text>
+<circle class="twinkle" cx="227.76" cy="240" r="5" fill="#a1a1aa"/>
+<text x="227.76" y="280" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="middle">app 1.6.0</text>
+<circle class="twinkle" cx="385.2" cy="240" r="5" fill="#a1a1aa"/>
+<text x="385.2" y="262" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="middle">app 2.0.0</text>
+<circle class="twinkle" cx="521.52" cy="240" r="5" fill="#f87171"/>
+<text x="521.52" y="262" font-size="13" font-weight="400" fill="#f87171" text-anchor="middle">app 2.1.0</text>
+</g>
+<line x1="20" y1="358" x2="740" y2="358" stroke="#2a3036"/>
+<text x="20" y="378" font-size="13" fill="#b9c3ca">Linha do tempo. Verde: a regra vale. Laranja: aprovada, mas ainda sem vigor. Linhas vermelhas: versões</text>
+<text x="20" y="396" font-size="13" fill="#b9c3ca">publicadas nesse intervalo.</text>
+</svg>
+</div><figcaption>O caso principal. As versões 1.5.0 e 2.1.0 saíram quando a regra nova estava aprovada, mas ainda sem vigor.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Quem usa o hub. Nada sai do computador."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 504" width="760" role="img" aria-labelledby="context-t context-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="context-t">Quatro interessados consultam um só acervo, que nunca sai do computador</title>
+<desc id="context-d">Autor, aprovador, suporte e o pipeline de entrega usam o ADR Hub, que guarda tudo em um arquivo local.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="504" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Quatro interessados consultam um só acervo, que nunca sai do computador</text>
+<g transform="translate(0 54)">
+<rect x="10" y="130" width="740" height="262" rx="16" fill="#a1a1aa" fill-opacity="0.05" stroke="#a1a1aa" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M102.5 84L102.5 108L233 108L233 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(233 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.24s" begin="-0.00s" repeatCount="indefinite" path="M102.5 84L102.5 108L233 108L233 180"/></circle>
+<path d="M287.5 84L287.5 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(287.5 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M287.5 84L287.5 180"/></circle>
+<path d="M472.5 84L472.5 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(472.5 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M472.5 84L472.5 180"/></circle>
+<path d="M657.5 84L657.5 108L527 108L527 180" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(527 180) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.24s" begin="-1.20s" repeatCount="indefinite" path="M657.5 84L657.5 108L527 108L527 180"/></circle>
+<path d="M380 258L380 306" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 306) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M380 258L380 306"/></circle>
+<text x="26" y="154" font-size="13.5" font-weight="700" fill="#a1a1aa" text-anchor="start">Seu computador</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="20" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="20" y="10" width="165" height="74" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="26" y="20" width="4" height="54" rx="2" fill="#f472b6"/>
+</g>
+<text x="40" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Autor</text>
+<text x="40" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">propõe e liga</text>
+<path transform="translate(154 20) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="205" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="205" y="10" width="165" height="74" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="211" y="20" width="4" height="54" rx="2" fill="#f472b6"/>
+</g>
+<text x="225" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Aprovador</text>
+<text x="225" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">aceita ou rejeita</text>
+<path transform="translate(339 20) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="390" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="390" y="10" width="165" height="74" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="396" y="20" width="4" height="54" rx="2" fill="#f472b6"/>
+</g>
+<text x="410" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Suporte</text>
+<text x="410" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">pergunta por um dia</text>
+<path transform="translate(524 20) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="575" y="10" width="165" height="74" rx="12" fill="#14181b"/>
+<rect x="575" y="10" width="165" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="581" y="20" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="595" y="43" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Pipeline</text>
+<text x="595" y="62" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">registra a versão</text>
+<path transform="translate(709 20) scale(.85)" d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="205" y="180" width="350" height="78" rx="12" fill="#14181b"/>
+<rect x="205" y="180" width="350" height="78" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="211" y="190" width="4" height="58" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="225" y="215" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ADR Hub</text>
+<text x="225" y="234" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">regras, histórico e a resposta para um dia</text>
+<path transform="translate(524 190) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="205" y="306" width="350" height="70" rx="12" fill="#14181b"/>
+<rect x="205" y="306" width="350" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="211" y="316" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="225" y="337" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">var/adr_hub.db</text>
+<text x="225" y="356" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um arquivo SQLite privado</text>
+<path transform="translate(524 316) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="387" y="272" width="106.9" height="20" rx="6" fill="#0b0d0e"/>
+<text x="440.45" y="286.5" font-size="13" fill="#f2f4f3" text-anchor="middle">lê e acrescenta</text>
+</g>
+<line x1="20" y1="468" x2="740" y2="468" stroke="#2a3036"/>
+<text x="20" y="488" font-size="13" fill="#b9c3ca">Contexto (C4, nível 1). A moldura é o seu computador. As setas mostram quem inicia a conversa.</text>
+</svg>
+</div><figcaption>Quem usa o hub. Nada sai do computador.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Onde mudar o quê. Uma política nova altera só o domain.py."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 592" width="760" role="img" aria-labelledby="containers-t containers-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="containers-t">As regras não conhecem a web nem o banco de dados</title>
+<desc id="containers-d">A página chama api.py, que usa access.py e service.py. O serviço usa domain.py, store.py e sky.py.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="592" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">As regras não conhecem a web nem o banco de dados</text>
+<g transform="translate(0 54)">
+<rect x="10" y="110" width="740" height="240" rx="16" fill="#c084fc" fill-opacity="0.05" stroke="#c084fc" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M380 76L380 146" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 146) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M380 76L380 146"/></circle>
+<path d="M490 181L540 181" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(540 181) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M490 181L540 181"/></circle>
+<path d="M380 216L380 264" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 264) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M380 216L380 264"/></circle>
+<path d="M270 299L220 299" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(220 299) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M270 299L220 299"/></circle>
+<path d="M490 299L540 299" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(540 299) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M490 299L540 299"/></circle>
+<path d="M380 334L380 388" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 388) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M380 334L380 388"/></circle>
+<path d="M270 425L122.5 425L122.5 334" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(122.5 334) rotate(-90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.41s" begin="-2.40s" repeatCount="indefinite" path="M270 425L122.5 425L122.5 334"/></circle>
+<text x="26" y="134" font-size="13.5" font-weight="700" fill="#c084fc" text-anchor="start">Um processo Python</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="270" y="10" width="220" height="66" rx="12" fill="#14181b"/>
+<rect x="270" y="10" width="220" height="66" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="276" y="20" width="4" height="46" rx="2" fill="#f472b6"/>
+</g>
+<text x="290" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Página no navegador</text>
+<text x="290" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">desenha, não decide</text>
+<path transform="translate(459 20) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="270" y="146" width="220" height="70" rx="12" fill="#14181b"/>
+<rect x="270" y="146" width="220" height="70" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="276" y="156" width="4" height="50" rx="2" fill="#c084fc"/>
+</g>
+<text x="290" y="177" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">api.py</text>
+<text x="290" y="196" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">limites, pessoa, papel</text>
+<path transform="translate(459 156) scale(.85)" d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="540" y="146" width="195" height="70" rx="12" fill="#14181b"/>
+<rect x="540" y="146" width="195" height="70" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="546" y="156" width="4" height="50" rx="2" fill="#bef264"/>
+</g>
+<text x="560" y="177" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">access.py</text>
+<text x="560" y="196" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">hashes das chaves</text>
+<path transform="translate(704 156) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="270" y="264" width="220" height="70" rx="12" fill="#14181b"/>
+<rect x="270" y="264" width="220" height="70" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="276" y="274" width="4" height="50" rx="2" fill="#c084fc"/>
+</g>
+<text x="290" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">service.py</text>
+<text x="290" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">uma transação por uso</text>
+<path transform="translate(459 274) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="25" y="264" width="195" height="70" rx="12" fill="#14181b"/>
+<rect x="25" y="264" width="195" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="31" y="274" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="45" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">domain.py</text>
+<text x="45" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">regras como dados</text>
+<path transform="translate(189 274) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="540" y="264" width="195" height="70" rx="12" fill="#14181b"/>
+<rect x="540" y="264" width="195" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="546" y="274" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="560" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">sky.py</text>
+<text x="560" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">lugar da estrela</text>
+<path transform="translate(704 274) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="270" y="388" width="220" height="74" rx="12" fill="#14181b"/>
+<rect x="270" y="388" width="220" height="74" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="276" y="398" width="4" height="54" rx="2" fill="#38bdf8"/>
+</g>
+<text x="290" y="421" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">store.py + SQLite</text>
+<text x="290" y="440" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">gatilhos, selos, FTS5</text>
+<path transform="translate(459 398) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="387" y="101" width="117.82" height="20" rx="6" fill="#0b0d0e"/>
+<text x="445.91" y="115.5" font-size="13" fill="#f2f4f3" text-anchor="middle">HTTP, 127.0.0.1</text>
+</g>
+<line x1="20" y1="538" x2="740" y2="538" stroke="#2a3036"/>
+<text x="20" y="558" font-size="13" fill="#b9c3ca">Contêineres e módulos (C4, níveis 2 e 3). A seta significa &quot;usa&quot;. Nenhuma seta sai das regras, por isso elas</text>
+<text x="20" y="576" font-size="13" fill="#b9c3ca">podem ser lidas e testadas sozinhas.</text>
+</svg>
+</div><figcaption>Onde mudar o quê. Uma política nova altera só o domain.py.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="A vida de uma decisão. O fim da regra antiga é o começo da nova, por isso não há intervalo sem regra."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 562" width="760" role="img" aria-labelledby="states-t states-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="states-t">Aprovada não é o mesmo que em vigor, e nada é apagado</title>
+<desc id="states-d">A proposta é rejeitada ou aprovada. A aprovada entra em vigor na data de início e vale até a substituta começar.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="562" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Aprovada não é o mesmo que em vigor, e nada é apagado</text>
+<g transform="translate(0 54)">
+<path d="M280 43L210 43" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(210 43) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M280 43L210 43"/></circle>
+<path d="M385 76L385 130" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(385 130) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M385 76L385 130"/></circle>
+<path d="M385 196L385 250" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(385 250) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M385 196L385 250"/></circle>
+<path d="M385 316L385 370" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(385 370) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M385 316L385 370"/></circle>
+<path d="M650 316L650 401L490 401" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(490 401) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.50s" begin="-1.60s" repeatCount="indefinite" path="M650 316L650 401L490 401"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="280" y="10" width="210" height="66" rx="12" fill="#14181b"/>
+<rect x="280" y="10" width="210" height="66" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="286" y="20" width="4" height="46" rx="2" fill="#fb923c"/>
+</g>
+<text x="300" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Proposta</text>
+<text x="300" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">falta a segunda pessoa</text>
+<path transform="translate(459 20) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="20" y="10" width="190" height="66" rx="12" fill="#14181b"/>
+<rect x="20" y="10" width="190" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="26" y="20" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="40" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Rejeitada</text>
+<text x="40" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">guardada com o motivo</text>
+<path transform="translate(179 20) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="280" y="130" width="210" height="66" rx="12" fill="#14181b"/>
+<rect x="280" y="130" width="210" height="66" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="286" y="140" width="4" height="46" rx="2" fill="#facc15"/>
+</g>
+<text x="300" y="159" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Aprovada</text>
+<text x="300" y="178" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">início no futuro</text>
+<path transform="translate(459 140) scale(.85)" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 3" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="280" y="250" width="210" height="66" rx="12" fill="#14181b"/>
+<rect x="280" y="250" width="210" height="66" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="286" y="260" width="4" height="46" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="300" y="279" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Em vigor</text>
+<text x="300" y="298" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">esta é a regra</text>
+<path transform="translate(459 260) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="280" y="370" width="210" height="62" rx="12" fill="#14181b"/>
+<rect x="280" y="370" width="210" height="62" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="286" y="380" width="4" height="42" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="300" y="397" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Substituída</text>
+<text x="300" y="416" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">responde por datas antigas</text>
+<path transform="translate(459 380) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="555" y="250" width="190" height="66" rx="12" fill="#14181b"/>
+<rect x="555" y="250" width="190" height="66" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="561" y="260" width="4" height="46" rx="2" fill="#facc15"/>
+</g>
+<text x="575" y="279" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Substituta</text>
+<text x="575" y="298" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">também aprovada</text>
+<path transform="translate(714 260) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="392" y="93" width="166.18" height="20" rx="6" fill="#0b0d0e"/>
+<text x="475.09" y="107.5" font-size="13" fill="#f2f4f3" text-anchor="middle">a segunda pessoa aceita</text>
+<rect x="392" y="213" width="152.27" height="20" rx="6" fill="#0b0d0e"/>
+<text x="468.135" y="227.5" font-size="13" fill="#f2f4f3" text-anchor="middle">chega a data de início</text>
+<rect x="241.98" y="333" width="136.02" height="20" rx="6" fill="#0b0d0e"/>
+<text x="309.99" y="347.5" font-size="13" fill="#f2f4f3" text-anchor="middle">a substituta começa</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Máquina de estados. Setas contínuas são passos de uma pessoa. Setas tracejadas acontecem quando chega uma</text>
+<text x="20" y="546" font-size="13" fill="#b9c3ca">data.</text>
+</svg>
+</div><figcaption>A vida de uma decisão. O fim da regra antiga é o começo da nova, por isso não há intervalo sem regra.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="O que o hub pergunta antes de dizer sim."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 610" width="760" role="img" aria-labelledby="acceptance-t acceptance-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="acceptance-t">Quatro perguntas precisam de um sim antes do aceite</title>
+<desc id="acceptance-d">Ainda é proposta? É outra pessoa? Há evidência a partir do nível 4? Começa hoje ou depois? Então a decisão é aceita.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="610" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Quatro perguntas precisam de um sim antes do aceite</text>
+<g transform="translate(0 54)">
+<path d="M320 39L430 39" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 39) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M320 39L430 39"/></circle>
+<path d="M320 145L430 145" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 145) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M320 145L430 145"/></circle>
+<path d="M175 72L175 112" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 112) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M175 72L175 112"/></circle>
+<path d="M320 251L430 251" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 251) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M320 251L430 251"/></circle>
+<path d="M175 178L175 218" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 218) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M175 178L175 218"/></circle>
+<path d="M320 357L430 357" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 357) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M320 357L430 357"/></circle>
+<path d="M175 284L175 324" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 324) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.40s" repeatCount="indefinite" path="M175 284L175 324"/></circle>
+<path d="M175 390L175 430" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 430) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.80s" repeatCount="indefinite" path="M175 390L175 430"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="30" y="6" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="6" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="16" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Ainda é proposta?</text>
+<text x="50" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">registro fechado não reabre</text>
+<path transform="translate(289 16) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="430" y="6" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="6" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="16" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">&#x27;rejected&#x27; não vira &#x27;accepted&#x27;</text>
+<path transform="translate(699 16) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="30" y="112" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="112" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="122" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="141" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">É outra pessoa?</text>
+<text x="50" y="160" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">a chave diz quem pede</text>
+<path transform="translate(289 122) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="430" y="112" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="112" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="122" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="141" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="160" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">o autor não pode aceitar</text>
+<path transform="translate(699 122) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="30" y="218" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="218" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="228" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="247" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Evidência, no nível 4+?</text>
+<text x="50" y="266" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">evidência rejeitada não conta</text>
+<path transform="translate(289 228) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="430" y="218" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="218" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="228" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="247" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="266" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">o nível 4 exige evidência</text>
+<path transform="translate(699 228) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="30" y="324" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="324" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="334" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="353" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Começa hoje ou depois?</text>
+<text x="50" y="372" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">ninguém a seguiu no passado</text>
+<path transform="translate(289 334) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.6s">
+<rect x="430" y="324" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="324" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="334" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="353" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="372" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sem efeito antes da aprovação</text>
+<path transform="translate(699 334) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:4.05s">
+<rect x="30" y="430" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="430" width="290" height="66" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="36" y="440" width="4" height="46" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="50" y="459" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Aceita</text>
+<text x="50" y="478" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um evento, um novo selo</text>
+<path transform="translate(289 440) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="357.885" y="14" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="28.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="357.885" y="120" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="134.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="182" y="82" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="96.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="357.885" y="226" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="240.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="182" y="188" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="202.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="357.885" y="332" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="346.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="182" y="294" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="308.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="182" y="400" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="414.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+</g>
+<line x1="20" y1="574" x2="740" y2="574" stroke="#2a3036"/>
+<text x="20" y="594" font-size="13" fill="#b9c3ca">Árvore de decisão. Siga o caminho verde para baixo. Cada &quot;não&quot; sai à direita, com uma frase que o explica.</text>
+</svg>
+</div><figcaption>O que o hub pergunta antes de dizer sim.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="A sobreposição que o teste força. A espera é o que mantém os números diferentes."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 588" width="760" role="img" aria-labelledby="overlap-t overlap-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="overlap-t">Dois pedidos ao mesmo tempo recebem dois números, porque o segundo espera</title>
+<desc id="overlap-d">O pedido A obtém a trava de escrita e o número um. O pedido B pede a trava, espera e recebe o número dois.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="588" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Dois pedidos ao mesmo tempo recebem dois números, porque o segundo</text>
+<text x="20" y="58" font-size="18" font-weight="700" fill="#f2f4f3">espera</text>
+<g transform="translate(0 78)">
+<line x1="126.667" y1="46" x2="126.667" y2="452" stroke="#f472b6" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="380" y1="46" x2="380" y2="452" stroke="#38bdf8" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="633.333" y1="46" x2="633.333" y2="452" stroke="#f472b6" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<path d="M126.667 98L380 98" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 98) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-0.00s" repeatCount="indefinite" path="M126.667 98L380 98"/></circle>
+<path d="M380 144L126.667 144" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(126.667 144) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-0.40s" repeatCount="indefinite" path="M380 144L126.667 144"/></circle>
+<path d="M633.333 190L380 190" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 190) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-0.80s" repeatCount="indefinite" path="M633.333 190L380 190"/></circle>
+<path d="M126.667 282L380 282" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 282) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-1.20s" repeatCount="indefinite" path="M126.667 282L380 282"/></circle>
+<path d="M380 328L633.333 328" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(633.333 328) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-1.60s" repeatCount="indefinite" path="M380 328L633.333 328"/></circle>
+<path d="M380 374L633.333 374" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(633.333 374) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-2.00s" repeatCount="indefinite" path="M380 374L633.333 374"/></circle>
+<path d="M633.333 420L380 420" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 420) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-2.40s" repeatCount="indefinite" path="M633.333 420L380 420"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="41.6667" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="41.6667" y="0" width="170" height="46" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="47.6667" y="10" width="4" height="26" rx="2" fill="#f472b6"/>
+</g>
+<text x="61.6667" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Pedido A</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="295" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="295" y="0" width="170" height="46" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="301" y="10" width="4" height="26" rx="2" fill="#38bdf8"/>
+</g>
+<text x="315" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Arquivo SQLite</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="548.333" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="548.333" y="0" width="170" height="46" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="554.333" y="10" width="4" height="26" rx="2" fill="#f472b6"/>
+</g>
+<text x="568.333" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Pedido B</text>
+<rect class="breathe" x="547.413" y="216" width="171.84" height="28" rx="8" fill="#14181b" stroke="#f87171"/>
+<text x="633.333" y="234.5" font-size="13" font-weight="400" fill="#f2f4f3" text-anchor="middle">espera, e nada leu ainda</text>
+<rect x="174.273" y="73" width="158.12" height="20" rx="6" fill="#0b0d0e"/>
+<text x="253.333" y="87.5" font-size="13" fill="#f2f4f3" text-anchor="middle">BEGIN IMMEDIATE</text>
+<rect x="201.118" y="119" width="104.43" height="20" rx="6" fill="#0b0d0e"/>
+<text x="253.333" y="133.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ADR-L1-0001</text>
+<rect x="427.607" y="165" width="158.12" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="179.5" font-size="13" fill="#f2f4f3" text-anchor="middle">BEGIN IMMEDIATE</text>
+<rect x="216.913" y="257" width="72.84" height="20" rx="6" fill="#0b0d0e"/>
+<text x="253.333" y="271.5" font-size="13" fill="#f2f4f3" text-anchor="middle">COMMIT</text>
+<rect x="448.602" y="303" width="116.13" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">a trava está livre</text>
+<rect x="454.452" y="349" width="104.43" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="363.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ADR-L1-0002</text>
+<rect x="470.247" y="395" width="72.84" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="409.5" font-size="13" fill="#f2f4f3" text-anchor="middle">COMMIT</text>
+</g>
+<line x1="20" y1="552" x2="740" y2="552" stroke="#2a3036"/>
+<text x="20" y="572" font-size="13" fill="#b9c3ca">Sequência. Leia de cima para baixo. Linhas contínuas são pedidos, tracejadas são respostas.</text>
+</svg>
+</div><figcaption>A sobreposição que o teste força. A espera é o que mantém os números diferentes.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Por que a busca antiga não encontrava nada, e o que mudou."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 544" width="760" role="img" aria-labelledby="accents-t accents-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="accents-t">Palavras com acento encontradas: 0 de 10 na versão 2, 10 de 10 na versão 3</title>
+<desc id="accents-d">A versão 2 guardava façade com sinais de escape e nada encontrava. A versão 3 guarda as letras e ignora acentos.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="544" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Palavras com acento encontradas: 0 de 10 na versão 2, 10 de 10 na versão 3</text>
+<g transform="translate(0 54)">
+<rect x="10" y="96" width="360" height="336" rx="16" fill="#f87171" fill-opacity="0.05" stroke="#f87171" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<rect x="390" y="96" width="360" height="336" rx="16" fill="#6ee7b7" fill-opacity="0.05" stroke="#6ee7b7" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M270 35L190 35L190 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.59s" begin="-0.00s" repeatCount="indefinite" path="M270 35L190 35L190 136"/></circle>
+<path d="M490 35L570 35L570 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.59s" begin="-0.40s" repeatCount="indefinite" path="M490 35L570 35L570 136"/></circle>
+<path d="M190 202L190 244" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 244) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M190 202L190 244"/></circle>
+<path d="M190 310L190 352" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 352) rotate(90)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M190 310L190 352"/></circle>
+<path d="M570 202L570 244" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 244) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M570 202L570 244"/></circle>
+<path d="M570 310L570 352" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 352) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M570 310L570 352"/></circle>
+<text x="26" y="120" font-size="13.5" font-weight="700" fill="#f87171" text-anchor="start">Versão 2</text>
+<text x="406" y="120" font-size="13.5" font-weight="700" fill="#6ee7b7" text-anchor="start">Versão 3</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="270" y="6" width="220" height="58" rx="12" fill="#14181b"/>
+<rect x="270" y="6" width="220" height="58" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="276" y="16" width="4" height="38" rx="2" fill="#f472b6"/>
+</g>
+<text x="290" y="31" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">façade</text>
+<text x="290" y="50" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">a palavra na decisão</text>
+<path transform="translate(459 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="40" y="136" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="40" y="136" width="300" height="66" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="146" width="4" height="46" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="165" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">fa\u00e7ade</text>
+<text x="60" y="184" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">JSON com sinais de escape</text>
+<path transform="translate(309 146) scale(.85)" d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="40" y="244" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="40" y="244" width="300" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="46" y="254" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="60" y="273" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Contém &#x27;façade&#x27;?</text>
+<text x="60" y="292" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">compara sinal por sinal</text>
+<path transform="translate(309 254) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="40" y="352" width="300" height="62" rx="12" fill="#14181b"/>
+<rect x="40" y="352" width="300" height="62" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="46" y="362" width="4" height="42" rx="2" fill="#f87171"/>
+</g>
+<text x="60" y="379" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">0 registros</text>
+<text x="60" y="398" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sem erro, só silêncio</text>
+<path transform="translate(309 362) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="420" y="136" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="420" y="136" width="300" height="66" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="426" y="146" width="4" height="46" rx="2" fill="#fb923c"/>
+</g>
+<text x="440" y="165" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">façade</text>
+<text x="440" y="184" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">JSON com as letras reais</text>
+<path transform="translate(689 146) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="420" y="244" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="420" y="244" width="300" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="426" y="254" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="440" y="273" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">No índice: facade</text>
+<text x="440" y="292" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">o FTS5 remove o acento</text>
+<path transform="translate(689 254) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="420" y="352" width="300" height="62" rx="12" fill="#14181b"/>
+<rect x="420" y="352" width="300" height="62" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="426" y="362" width="4" height="42" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="440" y="379" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ADR-L3-0002</text>
+<text x="440" y="398" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">encontrada com e sem acento</text>
+<path transform="translate(689 362) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Antes e depois. À esquerda, a versão 2. À direita, a versão 3. As duas recebem a mesma palavra, no topo.</text>
+</svg>
+</div><figcaption>Por que a busca antiga não encontrava nada, e o que mudou.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="O que é guardado e o que é calculado."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 598" width="760" role="img" aria-labelledby="data-model-t data-model-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="data-model-t">Estado e grafo são lidos do histórico, por isso não podem contradizê-lo</title>
+<desc id="data-model-d">As tabelas record, event e release só crescem. As views state e link são calculadas a partir dos eventos.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="598" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Estado e grafo são lidos do histórico, por isso não podem contradizê-lo</text>
+<g transform="translate(0 54)">
+<path d="M430 80.0444L330 80.0444" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(330 80.0444) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M430 80.0444L330 80.0444"/></circle>
+<path d="M113 150L113 256" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(113 256) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M113 150L113 256"/></circle>
+<path d="M492 174L492 214L268 214L268 256" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(268 256) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="4.37s" begin="-0.80s" repeatCount="indefinite" path="M492 174L492 214L268 214L268 256"/></circle>
+<path d="M616 174L616 256" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(616 256) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M616 174L616 256"/></circle>
+<rect x="20" y="10" width="310" height="140" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="20" y="10" width="310" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="34" y="31" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">record</text>
+<text x="34" y="63" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">number</text>
+<text x="316" y="63" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">nunca se repete</text>
+<text x="34" y="87" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">level</text>
+<text x="316" y="87" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">alcance, de 1 a 5</text>
+<text x="34" y="111" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">title, sections</text>
+<text x="316" y="111" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">o texto</text>
+<text x="34" y="135" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">author</text>
+<text x="316" y="135" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">vem da chave</text>
+<rect x="430" y="10" width="310" height="164" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="430" y="10" width="310" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="444" y="31" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">event</text>
+<text x="444" y="63" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">id, at</text>
+<text x="726" y="63" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">ordem e momento</text>
+<text x="444" y="87" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">actor, action</text>
+<text x="726" y="87" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quem fez o quê</text>
+<text x="444" y="111" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">target</text>
+<text x="726" y="111" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">o outro registro</text>
+<text x="444" y="135" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">effective_from</text>
+<text x="726" y="135" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quando passa a valer</text>
+<text x="444" y="159" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">hash</text>
+<text x="726" y="159" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">sela tudo o que veio antes</text>
+<rect x="20" y="256" width="310" height="116" rx="12" fill="#14181b" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect class="wave" x="20" y="256" width="310" height="32" rx="12" fill="#6ee7b7" fill-opacity="0.2"/>
+<text x="34" y="277" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">state (view)</text>
+<text x="34" y="309" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">status</text>
+<text x="316" y="309" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">do último passo</text>
+<text x="34" y="333" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">effective_from</text>
+<text x="316" y="333" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">incluída</text>
+<text x="34" y="357" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">effective_until</text>
+<text x="316" y="357" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">não incluída</text>
+<rect x="430" y="256" width="310" height="116" rx="12" fill="#14181b" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect class="wave" x="430" y="256" width="310" height="32" rx="12" fill="#6ee7b7" fill-opacity="0.2"/>
+<text x="444" y="277" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">link (view)</text>
+<text x="444" y="309" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">source</text>
+<text x="726" y="309" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">novo ou evidência</text>
+<text x="444" y="333" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">relation</text>
+<text x="726" y="333" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">substitui, sustenta</text>
+<text x="444" y="357" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">target</text>
+<text x="726" y="357" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">o outro registro</text>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="225" y="410" width="310" height="58" rx="12" fill="#14181b"/>
+<rect x="225" y="410" width="310" height="58" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="231" y="420" width="4" height="38" rx="2" fill="#facc15"/>
+</g>
+<text x="245" y="435" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">release</text>
+<text x="245" y="454" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">nome e momento da publicação</text>
+<path transform="translate(504 420) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<line x1="20" y1="544" x2="740" y2="544" stroke="#2a3036"/>
+<text x="20" y="564" font-size="13" fill="#b9c3ca">Modelo de dados. Tabelas azuis e douradas são fatos que só crescem. As verdes são views, calculadas a cada</text>
+<text x="20" y="582" font-size="13" fill="#b9c3ca">leitura.</text>
+</svg>
+</div><figcaption>O que é guardado e o que é calculado.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="O que acontece quando alguém muda o arquivo com outra ferramenta."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 516" width="760" role="img" aria-labelledby="tampering-t tampering-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="tampering-t">Um arquivo editado é percebido: a auditoria aponta o evento 6</title>
+<desc id="tampering-d">Alguém edita um título no arquivo. O selo deixa de bater, a auditoria aponta o evento e a cópia de segurança ajuda.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="516" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Um arquivo editado é percebido: a auditoria aponta o evento 6</text>
+<g transform="translate(0 54)">
+<path d="M330 45L430 45" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 45) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M330 45L430 45"/></circle>
+<path d="M580 80L580 160" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(580 160) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M580 80L580 160"/></circle>
+<path d="M430 195L330 195" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(330 195) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M430 195L330 195"/></circle>
+<path d="M180 230L180 310" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(180 310) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M180 230L180 310"/></circle>
+<path d="M580 230L580 310" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(580 310) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M580 230L580 310"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="30" y="10" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="30" y="10" width="300" height="70" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="36" y="20" width="4" height="50" rx="2" fill="#f87171"/>
+</g>
+<text x="50" y="41" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Alguém edita o arquivo</text>
+<text x="50" y="60" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">remove um gatilho, muda um título</text>
+<path transform="translate(299 20) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="430" y="10" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="430" y="10" width="300" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="436" y="20" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="450" y="41" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">O selo é o antigo</text>
+<text x="450" y="60" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">ele cobria o título antigo</text>
+<path transform="translate(699 20) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="430" y="160" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="430" y="160" width="300" height="70" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="436" y="170" width="4" height="50" rx="2" fill="#bef264"/>
+</g>
+<text x="450" y="191" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">python tasks.py verify</text>
+<text x="450" y="210" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">recalcula cada selo</text>
+<path transform="translate(699 170) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="30" y="160" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="30" y="160" width="300" height="70" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="36" y="170" width="4" height="50" rx="2" fill="#facc15"/>
+</g>
+<text x="50" y="191" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">O evento 6 não bate</text>
+<text x="50" y="210" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">tudo antes dele está bom</text>
+<path transform="translate(299 170) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="30" y="310" width="300" height="74" rx="12" fill="#14181b"/>
+<rect x="30" y="310" width="300" height="74" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="36" y="320" width="4" height="54" rx="2" fill="#38bdf8"/>
+</g>
+<text x="50" y="343" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Compare com uma cópia</text>
+<text x="50" y="362" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">feita pelo comando backup</text>
+<path transform="translate(299 320) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="430" y="310" width="300" height="74" rx="12" fill="#14181b"/>
+<rect x="430" y="310" width="300" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="436" y="320" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="450" y="343" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Selo guardado fora</text>
+<text x="450" y="362" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">revela um arquivo refeito</text>
+<path transform="translate(699 320) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="587" y="110" width="117.95" height="20" rx="6" fill="#0b0d0e"/>
+<text x="645.975" y="124.5" font-size="13" fill="#f2f4f3" text-anchor="middle">próxima auditoria</text>
+<rect x="187" y="260" width="49.96" height="20" rx="6" fill="#0b0d0e"/>
+<text x="211.98" y="274.5" font-size="13" fill="#f2f4f3" text-anchor="middle">reparo</text>
+<rect x="587" y="260" width="147.07" height="20" rx="6" fill="#0b0d0e"/>
+<text x="660.535" y="274.5" font-size="13" fill="#f2f4f3" text-anchor="middle">compare o último selo</text>
+</g>
+<line x1="20" y1="462" x2="740" y2="462" stroke="#2a3036"/>
+<text x="20" y="482" font-size="13" fill="#b9c3ca">Falha e recuperação. Siga as setas a partir do ataque, em vermelho. A seta tracejada confere se o arquivo inteiro</text>
+<text x="20" y="500" font-size="13" fill="#b9c3ca">foi refeito.</text>
+</svg>
+</div><figcaption>O que acontece quando alguém muda o arquivo com outra ferramenta.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Os mesmos ataques e as mesmas palavras contra as duas versões."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 354" width="760" role="img" aria-labelledby="measures-t measures-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="measures-t">A versão 2 aceitou 7 de 9 tentativas de mudar o passado; a versão 3 aceitou 0</title>
+<desc id="measures-d">Dois grupos de barras. A versão 3 não aceita nenhuma tentativa de mudar o passado e encontra todas as palavras com acento.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="354" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">A versão 2 aceitou 7 de 9 tentativas de mudar o passado; a versão 3 aceitou 0</text>
+<g transform="translate(0 54)">
+<text x="20" y="20" font-size="14" font-weight="700" fill="#f2f4f3" text-anchor="start">Tentativas de mudar o passado que foram aceitas, de 9</text>
+<text x="20" y="50" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Versão 2</text>
+<rect class="breathe" x="130" y="34" width="404.444" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="542.444" y="50" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">7</text>
+<text x="20" y="84" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Versão 3</text>
+<rect class="breathe" x="130" y="68" width="2" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="140" y="84" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">0</text>
+<text x="20" y="140" font-size="14" font-weight="700" fill="#f2f4f3" text-anchor="start">Palavras com acento que foram encontradas, de 10</text>
+<text x="20" y="170" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Versão 2</text>
+<rect class="breathe" x="130" y="154" width="2" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="140" y="170" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">0</text>
+<text x="20" y="204" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Versão 3</text>
+<rect class="breathe" x="130" y="188" width="520" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="658" y="204" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">10</text>
+</g>
+<line x1="20" y1="300" x2="740" y2="300" stroke="#2a3036"/>
+<text x="20" y="320" font-size="13" fill="#b9c3ca">Gráfico de barras com resultados medidos. As barras começam em zero. A barra cheia é o total do título. Vermelho</text>
+<text x="20" y="338" font-size="13" fill="#b9c3ca">é a versão 2 e verde é a versão 3.</text>
+</svg>
+</div><figcaption>Os mesmos ataques e as mesmas palavras contra as duas versões.</figcaption></figure><figure><img loading="lazy" src="../img/dev/archive-to-building.jpeg" alt="Uma pasta sai do arquivo, e uma seta a liga ao prédio em uso. Este projeto guarda essa seta."><figcaption>Uma pasta sai do arquivo, e uma seta a liga ao prédio em uso. Este projeto guarda essa seta. <a href="https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m">Ler o artigo</a></figcaption></figure></section><section id="simulator"><h2>Experimente: que regra valia naquele dia?</h2><style>
+.scroll > #sky { min-width: 60rem; }
+#sky g { cursor: pointer; }
+#sky g[aria-pressed="true"] path { stroke: #ffffff; stroke-width: 2.5; }
+.verdict { border: 1px solid var(--mint); border-radius: 1rem; padding: 1rem; margin: 1rem 0; }
+.verdict.trap { border-color: #facc15; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; margin-bottom: 1.2rem; }
+.box ul { padding-left: 1.2rem; margin: .4rem 0; }
+.box label { display: block; margin-bottom: .8rem; }
+.fresh { color: #facc15; }
+.quick button { margin: 0 .4rem .5rem 0; }
+</style>
+<p>Um cliente relata um problema. Você sabe o dia, ou a versão que estava no ar. Que regra o app deveria ter seguido?</p>
+<div class="box">
+<label for="day">Dia do caso: <output id="day-text"></output></label>
+<input id="day" type="range" min="0" max="364" value="91">
+<p><label for="release">Ou a versão em produção <select id="release"></select></label></p>
+<div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+</div>
+<div class="box">
+<div class="scroll" tabindex="0" role="group" aria-label="Decisões ao longo do ano"><svg id="sky" role="group" aria-label="Estrelas são registros, linhas são ligações"></svg></div>
+<p>O halo marca uma decisão em vigor. Linhas amarelas são substituições. Linhas pontilhadas são evidências e relações. Escolha uma estrela para ler o histórico.</p>
+<p><button type="button" id="replace">Substituir a regra da conta a partir de 16 de novembro</button></p>
+<h3 id="history-title">Histórico</h3>
+<ul id="history"></ul>
+<p id="proof" role="status" aria-live="polite"></p>
+</div>
+<div class="box">
+<label for="words">Busque nos textos do acervo, em inglês, com as duas versões <input id="words" value="façade" maxlength="80"></label>
+<p class="quick" id="quick"></p>
+<div class="panel">
+<div><h3>Versão 2, com o defeito dos acentos</h3><p id="before" role="status"></p></div>
+<div><h3>Versão 3</h3><p id="now" role="status"></p></div>
+</div>
+</div>
+</section><section id="code"><h2>O código, linha por linha</h2><p class="why" role="status" aria-live="polite">Abra um arquivo e aponte para uma linha, ou use as setas do teclado.</p><details><summary>src/adr_hub/domain.py</summary><ol class="code"><li tabindex="-1" data-why="Permite que uma classe cite outra definida mais abaixo." value="13"><code>from __future__ import annotations</code></li><li tabindex="-1" data-why="Dataclasses criam registros tipados sem código extra." value="16"><code>from dataclasses import dataclass</code></li><li tabindex="-1" data-why="Enums de texto passam por JSON e SQL como palavras comuns." value="19"><code>from enum import StrEnum</code></li><li tabindex="-1" data-why="As três coisas que o hub guarda." value="23"><code>class Kind(StrEnum):</code></li><li tabindex="-1" data-why="Um registro de decisão de arquitetura: uma escolha com seus motivos." value="27"><code>    ADR = &quot;adr&quot;</code></li><li tabindex="-1" data-why="Um pedido de comentários: uma pergunta ainda aberta." value="29"><code>    RFC = &quot;rfc&quot;</code></li><li tabindex="-1" data-why="Um teste, uma medição ou uma auditoria que sustenta uma decisão." value="31"><code>    EVIDENCE = &quot;evidence&quot;</code></li><li tabindex="-1" data-why="O estado nunca é gravado; ele é lido do último evento de fechamento." value="35"><code>class Status(StrEnum):</code></li><li tabindex="-1" data-why="Escrito, à espera de uma segunda pessoa." value="39"><code>    PROPOSED = &quot;proposed&quot;</code></li><li tabindex="-1" data-why="Aprovado; ainda pode esperar a data de início." value="41"><code>    ACCEPTED = &quot;accepted&quot;</code></li><li tabindex="-1" data-why="Recusado; fica guardado porque o motivo será útil depois." value="43"><code>    REJECTED = &quot;rejected&quot;</code></li><li tabindex="-1" data-why="Substituído por outro registro aceito." value="45"><code>    SUPERSEDED = &quot;superseded&quot;</code></li><li tabindex="-1" data-why="A ordem importa: cada papel pode tudo o que o anterior pode." value="49"><code>class Role(StrEnum):</code></li><li tabindex="-1" data-why="Pode ler e buscar." value="53"><code>    READER = &quot;reader&quot;</code></li><li tabindex="-1" data-why="Também pode propor e ligar." value="55"><code>    AUTHOR = &quot;author&quot;</code></li><li tabindex="-1" data-why="Também pode aceitar, rejeitar e substituir." value="57"><code>    APPROVER = &quot;approver&quot;</code></li><li tabindex="-1" data-why="Nomes dos eventos que não mudam o estado." value="61"><code>PROPOSED, EVIDENCE_LINKED, RELATED = &quot;proposed&quot;, &quot;evidence linked&quot;, &quot;related&quot;</code></li><li tabindex="-1" data-why="O nível 1 é uma escolha dentro de um time. O nível 5 é um princípio para toda a organização." value="64"><code>LEVELS = range(1, 6)</code></li><li tabindex="-1" data-why="Toda decisão responde a estas três perguntas." value="66"><code>BASE_SECTIONS = (&quot;context&quot;, &quot;decision&quot;, &quot;consequences&quot;)</code></li><li tabindex="-1" data-why="Maior alcance exige mais prova: opções a partir do nível 3, custo e privacidade a partir do nível 4." value="68"><code>SECTIONS_FROM_LEVEL = {3: (&quot;options&quot;,), 4: (&quot;cost&quot;, &quot;privacy&quot;)}</code></li><li tabindex="-1" data-why="A partir deste nível, a decisão precisa de evidência ligada antes do aceite." value="70"><code>EVIDENCE_FROM_LEVEL = 4</code></li><li tabindex="-1" data-why="A vida inteira de um registro em uma tabela; um conjunto vazio significa fechado para sempre." value="73"><code>TRANSITIONS: dict[Status, set[Status]] = {</code></li><li tabindex="-1" data-why="Uma proposta pode seguir dois caminhos." value="75"><code>    Status.PROPOSED: {Status.ACCEPTED, Status.REJECTED},</code></li><li tabindex="-1" data-why="Um registro aceito só pode ser substituído, nunca retirado em silêncio." value="77"><code>    Status.ACCEPTED: {Status.SUPERSEDED},</code></li><li tabindex="-1" data-why="Uma ideia recusada volta como um registro novo." value="79"><code>    Status.REJECTED: set(),</code></li><li tabindex="-1" data-why="Este conjunto vazio também torna impossível um ciclo de substituições." value="81"><code>    Status.SUPERSEDED: set(),</code></li><li tabindex="-1" data-why="Um erro com nome permite que a API responda 409, e não 500." value="86"><code>class RuleBroken(ValueError):</code></li><li tabindex="-1" data-why="Uma linha do histórico. Congelada, porque o histórico não muda." value="91"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="Uma linha do histórico. Congelada, porque o histórico não muda." value="92"><code>class Event:</code></li><li tabindex="-1" data-why="Posição no histórico do hub inteiro." value="96"><code>    id: int</code></li><li tabindex="-1" data-why="Quando o hub registrou, em UTC." value="98"><code>    at: str</code></li><li tabindex="-1" data-why="Quem fez, segundo a chave de acesso." value="100"><code>    actor: str</code></li><li tabindex="-1" data-why="O que aconteceu: um estado ou uma ligação." value="102"><code>    action: str</code></li><li tabindex="-1" data-why="O motivo, nas palavras da pessoa." value="104"><code>    reason: str</code></li><li tabindex="-1" data-why="O outro registro, quando o evento liga dois." value="106"><code>    target: str | None</code></li><li tabindex="-1" data-why="Quando a mudança passa a valer, o que pode ser depois de `at`." value="108"><code>    effective_from: str | None</code></li><li tabindex="-1" data-why="Impressão digital deste evento e de tudo o que veio antes." value="110"><code>    hash: str</code></li><li tabindex="-1" data-why="Uma ligação é uma linha do grafo de decisões." value="114"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="Uma ligação é uma linha do grafo de decisões." value="115"><code>class Link:</code></li><li tabindex="-1" data-why="O registro que sustenta, substitui ou se relaciona." value="119"><code>    source: str</code></li><li tabindex="-1" data-why="Uma destas: sustenta, substitui, se relaciona com." value="121"><code>    relation: str</code></li><li tabindex="-1" data-why="O registro na outra ponta." value="123"><code>    target: str</code></li><li tabindex="-1" data-why="O formato que a API devolve." value="127"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="O formato que a API devolve." value="128"><code>class Record:</code></li><li tabindex="-1" data-why="Por exemplo, ADR-L3-0002: tipo, nível e um número que nunca se repete." value="132"><code>    number: str</code></li><li tabindex="-1" data-why="Decisão, pergunta ou evidência." value="134"><code>    kind: Kind</code></li><li tabindex="-1" data-why="Alcance de uma decisão, ou nada para os outros tipos." value="136"><code>    level: int | None</code></li><li tabindex="-1" data-why="Uma linha que dá nome à escolha." value="138"><code>    title: str</code></li><li tabindex="-1" data-why="Nome e texto de cada seção." value="140"><code>    sections: dict[str, str]</code></li><li tabindex="-1" data-why="A pessoa que propôs." value="142"><code>    author: str</code></li><li tabindex="-1" data-why="Quando foi proposto." value="144"><code>    created_at: str</code></li><li tabindex="-1" data-why="Lido dos eventos, não gravado." value="146"><code>    status: Status</code></li><li tabindex="-1" data-why="Início do período em que vale, incluído." value="148"><code>    effective_from: str | None</code></li><li tabindex="-1" data-why="Fim desse período, não incluído." value="150"><code>    effective_until: str | None</code></li><li tabindex="-1" data-why="Todas as relações que tocam este registro." value="152"><code>    links: tuple[Link, ...]</code></li><li tabindex="-1" data-why="O histórico completo, do mais antigo ao mais novo." value="154"><code>    events: tuple[Event, ...]</code></li><li tabindex="-1" data-why="A regra são os dados acima e uma função curta aqui." value="158"><code>def required_sections(kind: Kind, level: int | None) -&gt; tuple[str, ...]:</code></li><li tabindex="-1" data-why="Perguntas e evidências só precisam dizer do que tratam." value="161"><code>    if kind is not Kind.ADR or level is None:</code></li><li tabindex="-1" data-why="Uma única seção mantém baixo o custo de escrever evidências." value="163"><code>        return (&quot;context&quot;,)</code></li><li tabindex="-1" data-why="Reúne as seções extras deste nível e dos inferiores." value="165"><code>    extra = [name for start, names in SECTIONS_FROM_LEVEL.items() if level &gt;= start for name in names]</code></li><li tabindex="-1" data-why="As seções básicas vêm primeiro, na ordem em que as pessoas leem." value="167"><code>    return (*BASE_SECTIONS, *extra)</code></li><li tabindex="-1" data-why="Chamada antes de reservar um número, para que uma proposta recusada não deixe buraco." value="171"><code>def check_content(kind: Kind, level: int | None, sections: dict[str, str]) -&gt; None:</code></li><li tabindex="-1" data-why="Só decisões têm nível, e sempre têm um." value="174"><code>    if (kind is Kind.ADR) != (level is not None):</code></li><li tabindex="-1" data-why="A frase chega à pessoa pela API." value="176"><code>        raise RuleBroken(&quot;an ADR needs a level from 1 to 5, and other records have none&quot;)</code></li><li tabindex="-1" data-why="Um nível fora da escala não tem regras, por isso não pode ser avaliado." value="178"><code>    if level is not None and level not in LEVELS:</code></li><li tabindex="-1" data-why="Informa a escala, para que a próxima tentativa funcione." value="180"><code>        raise RuleBroken(&quot;the level must be between 1 and 5&quot;)</code></li><li tabindex="-1" data-why="Espaços não contam como resposta." value="182"><code>    empty = [name for name in required_sections(kind, level) if not sections.get(name, &quot;&quot;).strip()]</code></li><li tabindex="-1" data-why="Todos os nomes que faltam, juntos, poupam várias tentativas." value="184"><code>    if empty:</code></li><li tabindex="-1" data-why="Os nomes são iguais às chaves do pedido." value="186"><code>        raise RuleBroken(f&quot;missing sections: {&#x27;, &#x27;.join(empty)}&quot;)</code></li><li tabindex="-1" data-why="A aprovação é uma regra sobre pessoas, por isso recebe as pessoas." value="190"><code>def check_transition(record: Record, target: Status, actor: str, evidence: int) -&gt; None:</code></li><li tabindex="-1" data-why="A tabela acima é a única fonte das mudanças permitidas." value="193"><code>    if target not in TRANSITIONS[record.status]:</code></li><li tabindex="-1" data-why="As duas palavras ajudam a pessoa a ver o que aconteceu nesse meio-tempo." value="195"><code>        raise RuleBroken(f&quot;&#x27;{record.status}&#x27; cannot become &#x27;{target}&#x27;&quot;)</code></li><li tabindex="-1" data-why="As duas regras extras tratam só da aprovação." value="197"><code>    if target is Status.ACCEPTED:</code></li><li tabindex="-1" data-why="A segunda pessoa é o coração da governança." value="199"><code>        if record.author == actor:</code></li><li tabindex="-1" data-why="Até um aprovador precisa de outra pessoa." value="201"><code>            raise RuleBroken(&quot;the author cannot accept their own record&quot;)</code></li><li tabindex="-1" data-why="Uma decisão ampla sem prova é uma opinião." value="203"><code>        if (record.level or 0) &gt;= EVIDENCE_FROM_LEVEL and not evidence:</code></li><li tabindex="-1" data-why="A evidência rejeitada já ficou fora da conta." value="205"><code>            raise RuleBroken(f&quot;level {record.level} needs linked evidence before acceptance&quot;)</code></li><li tabindex="-1" data-why="Substituir uma decisão tem regras próprias, porque envolve dois registros." value="209"><code>def check_replacement(old: Record, new: Record, actor: str) -&gt; None:</code></li><li tabindex="-1" data-why="Um registro que encerra a si mesmo não deixaria nada em vigor." value="212"><code>    if old.number == new.number:</code></li><li tabindex="-1" data-why="Este também é o menor ciclo possível." value="214"><code>        raise RuleBroken(&quot;a record cannot replace itself&quot;)</code></li><li tabindex="-1" data-why="Só um registro aprovado e do mesmo tipo pode assumir o lugar." value="216"><code>    if new.status is not Status.ACCEPTED or new.kind is not old.kind:</code></li><li tabindex="-1" data-why="Do contrário, um rascunho poderia desligar uma regra." value="218"><code>        raise RuleBroken(&quot;the replacement must be an accepted record of the same kind&quot;)</code></li><li tabindex="-1" data-why="A escolha de um time não pode derrubar um princípio da organização." value="220"><code>    if (new.level or 0) &lt; (old.level or 0):</code></li><li tabindex="-1" data-why="O número maior significa alcance maior." value="222"><code>        raise RuleBroken(&quot;a lower level cannot replace a higher one&quot;)</code></li><li tabindex="-1" data-why="O autor do registro novo tem interesse em aposentar o antigo." value="224"><code>    if new.author == actor:</code></li><li tabindex="-1" data-why="A regra da segunda pessoa vale para as duas metades da mudança." value="226"><code>        raise RuleBroken(&quot;the author of the replacement cannot retire the old record&quot;)</code></li></ol></details><details><summary>src/adr_hub/text.py</summary><ol class="code"><li tabindex="-1" data-why="Expressões regulares encontram palavras e caracteres proibidos." value="11"><code>import re</code></li><li tabindex="-1" data-why="O Unicode pode escrever uma letra de dois jeitos; este módulo os iguala." value="14"><code>import unicodedata</code></li><li tabindex="-1" data-why="Caracteres de controle e meias letras quebram terminais, JSON e o banco; quebra de linha e tabulação são aceitas." value="17"><code>BROKEN = re.compile(r&quot;[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff]&quot;)</code></li><li tabindex="-1" data-why="Uma frase entre aspas, ou uma sequência de caracteres sem espaços." value="19"><code>PIECES = re.compile(r&#x27;&quot;([^&quot;]*)&quot;|(\S+)&#x27;)</code></li><li tabindex="-1" data-why="Só letras e dígitos, para que nenhum sinal da linguagem de consulta passe." value="21"><code>WORDS = re.compile(r&quot;[^\W_]+&quot;)</code></li><li tabindex="-1" data-why="Todo texto de fora passa por aqui uma vez." value="25"><code>def clean(text: str) -&gt; str:</code></li><li tabindex="-1" data-why="O Windows termina linhas com dois caracteres; o hub guarda um." value="28"><code>    text = text.replace(&quot;\r\n&quot;, &quot;\n&quot;)</code></li><li tabindex="-1" data-why="Meia letra só falharia mais tarde, dentro do banco, como erro 500." value="30"><code>    if BROKEN.search(text):</code></li><li tabindex="-1" data-why="O pydantic transforma ValueError em uma resposta 422 clara." value="32"><code>        raise ValueError(&quot;control characters and broken letters are not allowed&quot;)</code></li><li tabindex="-1" data-why="O &quot;ç&quot; digitado no Mac e no Windows vira o mesmo caractere." value="34"><code>    return unicodedata.normalize(&quot;NFC&quot;, text)</code></li><li tabindex="-1" data-why="Títulos viram cabeçalhos, então uma segunda linha poderia se passar por estado." value="38"><code>def one_line(text: str) -&gt; str:</code></li><li tabindex="-1" data-why="Espaços nas pontas não contam para o tamanho mínimo." value="41"><code>    text = clean(text).strip()</code></li><li tabindex="-1" data-why="Todas as formas de quebra de linha são recusadas, não só &quot;\n&quot;." value="43"><code>    if len(text.splitlines()) != 1 or &quot;\t&quot; in text:</code></li><li tabindex="-1" data-why="Um texto vazio tem zero linhas e também é recusado." value="45"><code>        raise ValueError(&quot;write the text on one line&quot;)</code></li><li tabindex="-1" data-why="Quem chama grava exatamente este texto." value="47"><code>    return text</code></li><li tabindex="-1" data-why="As pessoas digitam palavras; o FTS5 espera uma pequena linguagem. Esta função é a fronteira." value="51"><code>def query(text: str) -&gt; str:</code></li><li tabindex="-1" data-why="Cada pedaço vira uma parte da consulta." value="54"><code>    parts: list[str] = []</code></li><li tabindex="-1" data-why="A forma NFC mantém a letra e o acento na mesma palavra." value="56"><code>    for phrase, single in PIECES.findall(unicodedata.normalize(&quot;NFC&quot;, text)):</code></li><li tabindex="-1" data-why="Fica só com as letras e os dígitos do pedaço." value="58"><code>        words = WORDS.findall(phrase or single)</code></li><li tabindex="-1" data-why="Um pedaço só com sinais, como &quot;%%&quot;, não diz nada." value="60"><code>        if words:</code></li><li tabindex="-1" data-why="Entre aspas, o FTS5 vê texto, nunca AND, NEAR ou um nome de coluna." value="62"><code>            quoted = f&#x27;&quot;{&quot; &quot;.join(words)}&quot;&#x27;</code></li><li tabindex="-1" data-why="Uma palavra digitada também encontra formas mais longas; uma frase entre aspas é exata." value="64"><code>            parts.append(quoted if phrase else f&quot;{quoted}*&quot;)</code></li><li tabindex="-1" data-why="O espaço significa que todas as partes precisam estar presentes." value="66"><code>    return &quot; &quot;.join(parts)</code></li><li tabindex="-1" data-why="A exportação mistura nossos cabeçalhos com texto das pessoas." value="70"><code>def quote(text: str) -&gt; str:</code></li><li tabindex="-1" data-why="Toda linha recebe a marca, então nenhuma escapa da citação." value="73"><code>    return &quot;\n&quot;.join(f&quot;&gt; {line}&quot;.rstrip() for line in text.splitlines())</code></li></ol></details></section><section id="results"><h2>Resultados</h2><div class="scroll" tabindex="0" role="group" aria-label="Medido pela demonstração"><table><caption>Medido pela demonstração</caption><thead><tr><th scope="col">Medida</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>Dias em que a decisão aprovada mais recente não estava em vigor</td><td>76 de 365</td></tr><tr><td>Versões publicadas nesse intervalo</td><td>2 de 5</td></tr><tr><td>Palavras com acento encontradas, versão 2</td><td>0 de 10</td></tr><tr><td>Palavras com acento encontradas, versão 3</td><td>10 de 10</td></tr><tr><td>Tentativas de mudar o passado aceitas, versão 2</td><td>7 de 9</td></tr><tr><td>Tentativas de mudar o passado aceitas, versão 3</td><td>0 de 9</td></tr><tr><td>Números diferentes para propostas paralelas</td><td>200 de 200</td></tr></tbody></table></div><div class="scroll" tabindex="0" role="group" aria-label="As mesmas palavras nas duas versões"><table><caption>As mesmas palavras nas duas versões</caption><thead><tr><th scope="col">Digitado</th><th scope="col">Registros encontrados, versão 2</th><th scope="col">Registros encontrados, versão 3</th></tr></thead><tbody><tr><td>façade</td><td>0</td><td>1</td></tr><tr><td>facade</td><td>0</td><td>1</td></tr><tr><td>São Paulo</td><td>0</td><td>3</td></tr><tr><td>SAO PAULO</td><td>0</td><td>3</td></tr><tr><td>ZÜRICH</td><td>0</td><td>2</td></tr><tr><td>Kraków</td><td>0</td><td>2</td></tr><tr><td>Málaga</td><td>0</td><td>2</td></tr><tr><td>naïve</td><td>0</td><td>1</td></tr><tr><td>Córdoba</td><td>0</td><td>1</td></tr><tr><td>malmo</td><td>0</td><td>1</td></tr><tr><td>nightly</td><td>2</td><td>2</td></tr><tr><td>consequences</td><td>9</td><td>0</td></tr><tr><td>file every</td><td>1</td><td>1</td></tr><tr><td>&quot;account created&quot;</td><td>0</td><td>1</td></tr><tr><td>account&quot; OR title:*</td><td>0</td><td>0</td></tr></tbody></table></div></section><section id="decisions"><h2>Decisões</h2><ul class="list"><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0001-rules-in-the-domain.md">0001</a> <b>As regras são dados em um só módulo.</b> Podem ser lidas sem a API.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0002-second-person.md">0002</a> <b>Ninguém aceita o próprio registro.</b> Uma decisão precisa de um segundo olhar.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0003-database-numbers.md">0003</a> <b>O banco de dados dá o número.</b> Contar linhas repete um número.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0004-sqlite-first.md">0004</a> <b>SQLite até doer.</b> Um arquivo, e nenhum servidor para operar.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0005-status-from-history.md">0005</a> <b>O estado é lido do histórico.</b> Um estado gravado pode contradizê-lo.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0006-readers-never-wait.md">0006</a> <b>Quem lê nunca espera.</b> Uma escrita lenta não pode parar as leituras.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0007-search-without-accents.md">0007</a> <b>A busca ignora acentos.</b> As pessoas digitam a mesma palavra de vários jeitos.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0008-two-dates.md">0008</a> <b>Aprovação e vigência são duas datas.</b> O documento mais recente nem sempre é a regra.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0009-local-keys.md">0009</a> <b>As chaves aparecem uma vez e são guardadas como hash.</b> Um arquivo copiado não pode abrir a porta.</li><li><a href="https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/adr/0010-sealed-history.md">0010</a> <b>Cada evento sela os anteriores.</b> Gatilhos param código, não pessoas com o arquivo na mão.</li></ul></section><section id="limits"><h2>Limites</h2><ul class="list"><li>Chaves servem para um time em um computador. Uma empresa precisa de login único e HTTPS.</li><li>Os selos mostram uma mudança, mas não a impedem. Um arquivo refeito por inteiro só é descoberto com um selo guardado em outro lugar.</li><li>A decisão não tem campo de sistema nem de canal. Se duas regras tratam do mesmo assunto, o hub mostra as duas.</li><li>A busca encontra o começo das palavras, não o meio, e não conhece sinônimos.</li><li>Uma escrita por vez, em um computador. Este modo do SQLite não funciona em unidade de rede.</li><li>O histórico não pode ser apagado, então deixe dados pessoais fora dos textos.</li><li>O banco, as pessoas e as decisões são inventados. As contagens mostram o mecanismo, não uma média de mercado.</li></ul></section></main>
+<footer>Um estudo de caso para mentoria, por Sophie Pyxis. Dados sintéticos ou públicos. Sem vínculo com nenhuma empresa.</footer>
+<script>// Shared behaviour of the page: motion switch, reading progress, menu and explained code.
+// Called once by docs/index.html. It changes the page and returns nothing.
+//   load -> read the motion setting -> watch scroll -> watch pointer and keys in the code
+
+// A strict block keeps names out of the global space, where the simulator lives.
+(() => {
+  // The body carries the class that stops every animation.
+  const body = document.body;
+  // The switch in the menu.
+  const motion = document.getElementById("motion");
+  // Start still when the system asks for less motion.
+  let still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // One function writes the state, so button and class never disagree.
+  const showMotion = () => {
+    // The style sheets inside the figures react to this class.
+    body.classList.toggle("still", still);
+    // Screen readers announce the state of the switch.
+    motion.setAttribute("aria-pressed", String(still));
+    // The words say what the next press does.
+    motion.textContent = still ? motion.dataset.start : motion.dataset.stop;
+  };
+  // A press flips the state.
+  motion.addEventListener("click", () => {
+    // Change the value first.
+    still = !still;
+    // Then show it.
+    showMotion();
+  });
+  // Apply the starting state.
+  showMotion();
+
+  // The bar at the top of the page.
+  const bar = document.querySelector(".progress");
+  // Menu links, paired with their sections below.
+  const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  // The link to the other language.
+  const language = document.getElementById("language");
+  // Update both reading aids together.
+  const showPlace = () => {
+    // How far the page can scroll.
+    const room = document.documentElement.scrollHeight - innerHeight;
+    // A scale is cheaper to draw than a width.
+    bar.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
+    // The current section is the last one whose top has passed the menu.
+    const current = links.filter((link) => document.querySelector(link.hash).getBoundingClientRect().top < 140).pop();
+    // A change of language keeps the place in the text.
+    language.hash = current?.hash ?? "";
+    // Mark one link and clear the others.
+    for (const link of links) {
+      // The attribute is read by screen readers and by the style sheet.
+      if (link === current) link.setAttribute("aria-current", "true");
+      // Without this the menu would light up more and more links.
+      else link.removeAttribute("aria-current");
+    }
+  };
+  // passive tells the browser that scrolling will not be blocked.
+  addEventListener("scroll", showPlace, { passive: true });
+  // Show the right place when the page opens on an anchor.
+  showPlace();
+
+  // The panel that shows why a line exists.
+  const why = document.querySelector(".why");
+  // One function for pointer, focus and touch.
+  const explain = (event) => {
+    // The event may come from a child of the line.
+    const line = event.target.closest?.("li[data-why]");
+    // textContent keeps the text as text, never as HTML.
+    if (line) why.textContent = line.dataset.why;
+  };
+  // One set of listeners per list, not one per line, keeps long files fast.
+  for (const list of document.querySelectorAll(".code")) {
+    // The first line can be reached with the Tab key.
+    list.firstElementChild?.setAttribute("tabindex", "0");
+    // The mouse shows the reason.
+    list.addEventListener("pointerover", explain);
+    // The keyboard focus shows it too.
+    list.addEventListener("focusin", explain);
+    // A tap on a phone does the same.
+    list.addEventListener("click", explain);
+    // Arrow keys walk through the lines.
+    list.addEventListener("keydown", (event) => {
+      // Down goes to the next line, up to the one before.
+      const step = { ArrowDown: "nextElementSibling", ArrowUp: "previousElementSibling" }[event.key];
+      // The line to move to, if there is one.
+      const next = step && event.target.closest("li")?.[step];
+      // Other keys keep their normal use.
+      if (!next) return;
+      // The arrow must not scroll the page as well.
+      event.preventDefault();
+      // Moving the focus also shows the reason, through focusin.
+      next.focus();
+    });
+  }
+})();
+</script><script>const HUB = {"sky": {"start": "2026-02-01T00:00:00.000000+00:00", "end": "2026-10-26T00:00:00.000000+00:00", "lanes": 5, "stars": [{"number": "ADR-L2-0001", "kind": "adr", "title": "Show an account as active after the web form", "status": "superseded", "effective_from": "2026-02-09T00:00:00.000000+00:00", "effective_until": "2026-04-13T00:00:00.000000+00:00", "x": 0.03, "lane": 0}, {"number": "ADR-L3-0001", "kind": "adr", "title": "Send accounts to the core in a nightly file", "status": "superseded", "effective_from": "2026-02-01T00:00:00.000000+00:00", "effective_until": "2026-07-01T00:00:00.000000+00:00", "x": 0.0, "lane": 1}, {"number": "RFC-0001", "kind": "rfc", "title": "When can a customer use a new account?", "status": "proposed", "effective_from": null, "effective_until": null, "x": 0.1086, "lane": 2}, {"number": "ADR-L2-0002", "kind": "adr", "title": "Show an account as active only after the core confirms", "status": "superseded", "effective_from": "2026-04-13T00:00:00.000000+00:00", "effective_until": "2026-09-21T00:00:00.000000+00:00", "x": 0.2659, "lane": 0}, {"number": "EVIDENCE-0001", "kind": "evidence", "title": "Restore test of the document store", "status": "proposed", "effective_from": null, "effective_until": null, "x": 0.2135, "lane": 3}, {"number": "ADR-L4-0001", "kind": "adr", "title": "Keep customer documents in a restricted store", "status": "accepted", "effective_from": "2026-05-04T00:00:00.000000+00:00", "effective_until": null, "x": 0.3446, "lane": 2}, {"number": "ADR-L2-0003", "kind": "adr", "title": "One shared table for all channels", "status": "rejected", "effective_from": null, "effective_until": null, "x": 0.3184, "lane": 4}, {"number": "ADR-L3-0002", "kind": "adr", "title": "Publish account events instead of a nightly file", "status": "accepted", "effective_from": "2026-07-01T00:00:00.000000+00:00", "effective_until": null, "x": 0.5618, "lane": 1}, {"number": "EVIDENCE-0002", "kind": "evidence", "title": "Load test of the event channel", "status": "proposed", "effective_from": null, "effective_until": null, "x": 0.4232, "lane": 3}, {"number": "ADR-L1-0001", "kind": "adr", "title": "Name events in the past tense", "status": "accepted", "effective_from": "2026-06-22T00:00:00.000000+00:00", "effective_until": null, "x": 0.5281, "lane": 2}, {"number": "ADR-L2-0004", "kind": "adr", "title": "Show 'in progress' while the core confirms", "status": "accepted", "effective_from": "2026-09-21T00:00:00.000000+00:00", "effective_until": null, "x": 0.8689, "lane": 0}, {"number": "ADR-L3-0003", "kind": "adr", "title": "Ask for consent in the app before sharing data", "status": "proposed", "effective_from": null, "effective_until": null, "x": 1.0, "lane": 1}], "links": [{"source": "ADR-L1-0001", "relation": "relates to", "target": "ADR-L3-0002"}, {"source": "ADR-L2-0002", "relation": "relates to", "target": "RFC-0001"}, {"source": "ADR-L2-0002", "relation": "supersedes", "target": "ADR-L2-0001"}, {"source": "ADR-L2-0004", "relation": "supersedes", "target": "ADR-L2-0002"}, {"source": "ADR-L3-0002", "relation": "supersedes", "target": "ADR-L3-0001"}, {"source": "EVIDENCE-0001", "relation": "supports", "target": "ADR-L4-0001"}, {"source": "EVIDENCE-0002", "relation": "supports", "target": "ADR-L3-0002"}]}, "texts": {"ADR-L2-0001": {"sections": {"context": "Opening an account ends with a web form. Customers in São Paulo and Zürich expect an answer at once.", "decision": "The app shows the account as active right after the form is sent.", "consequences": "The core may refuse the account later. The branch in Málaga already receives complaints."}, "level": 2, "events": [["2026-01-12", "ana", "proposed", "", null], ["2026-02-02", "bia", "accepted", "The pilot needs a simple screen", null], ["2026-03-23", "bia", "superseded", "The screen promised too much", "ADR-L2-0002"]]}, "ADR-L3-0001": {"sections": {"context": "The core accepts files during the night.", "decision": "The channel sends one file at two in the morning.", "consequences": "The state of an account is up to one day late. The office in Kraków starts its day with old data.", "options": "A message queue: refused, because the team does not run queues yet."}, "level": 3, "events": [["2026-01-19", "davi", "proposed", "", null], ["2026-01-26", "bia", "accepted", "It uses what the core offers today", null], ["2026-06-08", "bia", "superseded", "The file is too slow", "ADR-L3-0002"]]}, "RFC-0001": {"sections": {"context": "A ticket from São Paulo shows an account that is active on the screen and pending in the core. Which version counts?"}, "level": null, "events": [["2026-03-02", "ana", "proposed", "", null]]}, "ADR-L2-0002": {"sections": {"context": "The screen promises an account that the core has not created. The first rule was naïve.", "decision": "An account is shown as active only after the core confirms it.", "consequences": "Customers wait longer. The branch in Málaga stops correcting accounts by hand."}, "level": 2, "events": [["2026-03-09", "ana", "proposed", "", null], ["2026-03-09", "ana", "related", "", "RFC-0001"], ["2026-03-23", "bia", "accepted", "The app needs three weeks to change", null], ["2026-09-07", "bia", "superseded", "Waiting without a word confused people", "ADR-L2-0004"]]}, "EVIDENCE-0001": {"sections": {"context": "One thousand invented documents were restored in Zürich without an error, and only auditors could open them."}, "level": null, "events": [["2026-03-30", "davi", "proposed", "", null]]}, "ADR-L4-0001": {"sections": {"context": "Copies of documents sit in shared folders, from Córdoba to Malmö.", "decision": "A restricted store keeps the documents and records every access.", "consequences": "Teams ask for access by role and for a limited time.", "options": "Encrypt the folders of today: refused, because the copies remain.", "cost": "One more service to run.", "privacy": "Personal data stays in one place, with a fixed retention time."}, "level": 4, "events": [["2026-04-06", "davi", "proposed", "", null], ["2026-04-06", "ana", "evidence linked", "", "EVIDENCE-0001"], ["2026-04-20", "bia", "accepted", "The restore test passed", null]]}, "ADR-L2-0003": {"sections": {"context": "Each channel keeps the state of an account in its own way.", "decision": "All channels write to one table.", "consequences": "One change of a column would stop every channel at the same time."}, "level": 2, "events": [["2026-04-27", "ana", "proposed", "", null], ["2026-05-11", "bia", "rejected", "One change would stop every channel", null]]}, "ADR-L3-0002": {"sections": {"context": "The confirmation of the core must arrive in seconds.", "decision": "The core publishes one event per account. A façade hides the old file during the migration.", "consequences": "The team runs queues and handles repeated messages.", "options": "A file every hour: refused, because the information is still late."}, "level": 3, "events": [["2026-05-18", "davi", "proposed", "", null], ["2026-05-25", "ana", "evidence linked", "", "EVIDENCE-0002"], ["2026-06-08", "bia", "accepted", "The load test passed", null]]}, "EVIDENCE-0002": {"sections": {"context": "Ten times the volume of a normal day, with synthetic data and no lost message, measured in Kraków."}, "level": null, "events": [["2026-05-25", "ana", "proposed", "", null]]}, "ADR-L1-0001": {"sections": {"context": "Names of events mix requests and facts.", "decision": "Every event tells something that has happened: account created, account refused.", "consequences": "People who read the queue understand the story without opening the code."}, "level": 1, "events": [["2026-06-15", "ana", "proposed", "", null], ["2026-06-15", "ana", "related", "", "ADR-L3-0002"], ["2026-06-22", "bia", "accepted", "The team already writes this way", null]]}, "ADR-L2-0004": {"sections": {"context": "Customers do not know if the request arrived. The question comes most often from São Paulo.", "decision": "The screen shows 'in progress' until the core confirms.", "consequences": "Support explains a third state."}, "level": 2, "events": [["2026-08-17", "davi", "proposed", "", null], ["2026-09-07", "bia", "accepted", "Support asked for a clear message", null]]}, "ADR-L3-0003": {"sections": {"context": "Partners ask for account data.", "decision": "The app asks for consent before any sharing.", "consequences": "Without consent there is no integration.", "options": "Consent on paper: refused, because nobody can search it."}, "level": 3, "events": [["2026-10-26", "ana", "proposed", "", null]]}}, "releases": [["app 1.4.0", "2026-02-10"], ["app 1.5.0", "2026-04-02"], ["app 1.6.0", "2026-04-14"], ["app 2.0.0", "2026-07-05"], ["app 2.1.0", "2026-09-14"]], "words": {"Show an account as active after the web form": "Mostrar a conta como ativa após o formulário", "Send accounts to the core in a nightly file": "Enviar as contas ao núcleo em um arquivo noturno", "When can a customer use a new account?": "Quando o cliente pode usar uma conta nova?", "Show an account as active only after the core confirms": "Mostrar a conta como ativa só após a confirmação do núcleo", "Restore test of the document store": "Teste de restauração do repositório de documentos", "Keep customer documents in a restricted store": "Guardar documentos de clientes em um repositório restrito", "One shared table for all channels": "Uma tabela única para todos os canais", "Publish account events instead of a nightly file": "Publicar eventos de conta em vez do arquivo noturno", "Load test of the event channel": "Teste de carga do canal de eventos", "Name events in the past tense": "Nomear eventos no passado", "Show 'in progress' while the core confirms": "Mostrar \"em andamento\" enquanto o núcleo confirma", "Ask for consent in the app before sharing data": "Pedir consentimento no app antes de compartilhar dados", "proposed": "proposto", "accepted": "aceito", "The pilot needs a simple screen": "O piloto precisa de uma tela simples", "superseded": "substituído", "The screen promised too much": "A tela prometia demais", "It uses what the core offers today": "Usa o que o núcleo oferece hoje", "The file is too slow": "O arquivo é lento demais", "related": "relacionado", "The app needs three weeks to change": "O app precisa de três semanas para mudar", "Waiting without a word confused people": "A espera sem aviso confundia as pessoas", "evidence linked": "evidência ligada", "The restore test passed": "O teste de restauração passou", "rejected": "rejeitado", "One change would stop every channel": "Uma mudança pararia todos os canais", "The load test passed": "O teste de carga passou", "The team already writes this way": "O time já escreve assim", "Support asked for a clear message": "O suporte pediu uma mensagem clara"}};
+// Paint the decision sky: one star per record, one line per link, and a light for what is in force.
+// Used by app.js in the live page and by docs/site/simulator.js in the static page.
+// paintSky() returns { light, select }, two functions that change the picture without drawing it again.
+//   { stars, links } from Python -> lines -> stars -> light(moment) when the date changes
+
+// The width of the drawing; the height follows the number of lanes.
+const SKY_WIDTH = 960;
+// Room at both sides, so that the first and the last name are not cut.
+const SKY_SIDE = 80;
+// Height of one lane, with room for the name under the star.
+const SKY_LANE = 84;
+// One colour per status, the same as in the figures of the documentation.
+const SKY_COLOURS = { proposed: "#fb923c", accepted: "#6ee7b7", rejected: "#f87171", superseded: "#a1a1aa" };
+// The words of the database in Portuguese; the database itself keeps the English ones.
+const SKY_WORDS = {
+  // The four states of a record.
+  ...{ proposed: "proposto", accepted: "aceito", rejected: "rejeitado", superseded: "substituído" },
+  // The three relations between records.
+  ...{ supersedes: "substitui", supports: "sustenta", "relates to": "se relaciona com" },
+};
+// One shape per kind, because colour alone does not reach everybody.
+const SKY_SHAPES = {
+  // A star with four points for a decision.
+  adr: "M0-13L3.500-3.500L13 0L3.500 3.500L0 13L-3.500 3.500L-13 0L-3.500-3.500Z",
+  // A circle for a question.
+  rfc: "M0-9A9 9 0 1 1-.01-9Z",
+  // A diamond for evidence.
+  evidence: "M0-10L10 0L0 10L-10 0Z",
+};
+
+// Both languages stand side by side, so a change of one sentence shows the other one too.
+function say(english, portuguese) {
+  // The page itself says which language it speaks.
+  return document.documentElement.lang === "pt-BR" ? portuguese : english;
+}
+
+// The database compares moments as text, and this function does the same.
+function inForce(star, moment) {
+  // Only decisions count, and only after somebody approved them.
+  if (star.kind !== "adr" || !star.effective_from) return false;
+  // The start is included and the end is not, so two versions never overlap.
+  return star.effective_from <= moment && (!star.effective_until || moment < star.effective_until);
+}
+
+// Turns a day of the calendar into the text form of the database.
+function momentOf(date) {
+  // Midnight in UTC, with the same six digits that Python writes.
+  return `${date}T00:00:00.000000+00:00`;
+}
+
+// Creates one SVG element; setAttribute never runs text as code.
+function svgPart(name, attributes, parent) {
+  // SVG elements need their own namespace.
+  const part = document.createElementNS("http://www.w3.org/2000/svg", name);
+  // Each pair is one attribute.
+  for (const [key, value] of Object.entries(attributes)) part.setAttribute(key, value);
+  // Add it to the drawing.
+  parent.append(part);
+  // The caller may add text or children.
+  return part;
+}
+
+// Draws everything once; `choose` is called with the number of a selected star.
+function paintSky(svg, sky, choose) {
+  // Position in time, from the fraction that Python calculated.
+  const across = (x) => SKY_SIDE + x * (SKY_WIDTH - 2 * SKY_SIDE);
+  // Position of a lane; the first one leaves room for the date.
+  const down = (lane) => 62 + lane * SKY_LANE;
+  // Start again when the data changed.
+  svg.replaceChildren();
+  // The height follows the data, so ten times more chains still fit.
+  svg.setAttribute("viewBox", `0 0 ${SKY_WIDTH} ${down(sky.lanes) - 20}`);
+  // A thin vertical line shows the date of the question.
+  const cursor = svgPart("line", { y1: 30, y2: down(sky.lanes) - 24, stroke: "#facc15", "stroke-dasharray": "3 5" }, svg);
+  // The date in words, on top of the line.
+  const label = svgPart("text", { y: 20, fill: "#facc15", "font-size": 15, "text-anchor": "middle" }, svg);
+  // Find a star by its number when a line is drawn.
+  const places = new Map(sky.stars.map((star) => [star.number, star]));
+  // Lines first, so that the stars cover their ends.
+  for (const link of sky.links) {
+    // The two ends of the line.
+    const [from, to] = [places.get(link.source), places.get(link.target)];
+    // A replacement is a strong line; the other relations are dotted.
+    const strong = link.relation === "supersedes";
+    // Coordinates of both ends.
+    const [x1, y1, x2, y2] = [across(from.x), down(from.lane), across(to.x), down(to.lane)];
+    // The line, with the colour of its meaning.
+    const line = svgPart("line", { x1, y1, x2, y2, stroke: strong ? "#facc15" : "#8fd3ff" }, svg);
+    // Weight says how much the line matters for the rules.
+    line.setAttribute("stroke-width", strong ? 2.4 : 1.4);
+    // Dots mean "useful to read, without effect".
+    if (!strong) line.setAttribute("stroke-dasharray", "2 6");
+    // A pointer that rests on the line shows the sentence.
+    svgPart("title", {}, line).textContent = `${link.source} ${say(link.relation, SKY_WORDS[link.relation])} ${link.target}`;
+  }
+  // Keep each star with its group, for light() and select().
+  const groups = sky.stars.map((star) => {
+    // A group can take the focus, so the mouse is not needed.
+    const group = svgPart("g", { tabindex: 0, role: "button", transform: `translate(${across(star.x)} ${down(star.lane)})` }, svg);
+    // The halo is visible only while the decision is in force.
+    svgPart("circle", { class: "halo", r: 22, fill: SKY_COLOURS.accepted, "fill-opacity": 0.22 }, group);
+    // The shape says the kind and the colour says the status.
+    svgPart("path", { d: SKY_SHAPES[star.kind], fill: SKY_COLOURS[star.status] }, group);
+    // The name under the star.
+    const name = svgPart("text", { y: 36, fill: "#f2f4f3", "font-size": 14, "text-anchor": "middle" }, group);
+    // A dark border around the letters keeps them readable over a line.
+    for (const [key, value] of [["stroke", "#0b0d0e"], ["stroke-width", 5], ["paint-order", "stroke"]]) name.setAttribute(key, value);
+    // textContent never runs text as code.
+    name.textContent = star.number;
+    // A click selects the star.
+    group.addEventListener("click", () => choose(star.number));
+    // Enter and the space bar do what a click does.
+    group.addEventListener("keydown", (event) => {
+      // Other keys keep their normal use.
+      if (event.key !== "Enter" && event.key !== " ") return;
+      // The space bar must not scroll the page.
+      event.preventDefault();
+      // The same as a click.
+      choose(star.number);
+    });
+    // Both are needed later.
+    return { star, group };
+  });
+  // Milliseconds of both ends of the time axis.
+  const [start, end] = [Date.parse(sky.start), Date.parse(sky.end)];
+  // The two functions that change the picture.
+  return {
+    // Lights the stars that count at a moment.
+    light(moment) {
+      // The place of the date, kept inside the drawing.
+      const x = across(Math.min(1, Math.max(0, (Date.parse(moment) - start) / Math.max(end - start, 1))));
+      // Move the line.
+      for (const end of ["x1", "x2"]) cursor.setAttribute(end, x);
+      // Move the date with it.
+      label.setAttribute("x", x);
+      // Ten letters are the day.
+      label.textContent = moment.slice(0, 10);
+      // Ask the same question for every star.
+      for (const { star, group } of groups) {
+        // The answer decides light and words.
+        const on = inForce(star, moment);
+        // Only the shape becomes dim, because the name must stay readable.
+        group.querySelector("path").setAttribute("opacity", on ? 1 : 0.6);
+        // The halo disappears completely.
+        group.querySelector(".halo").setAttribute("visibility", on ? "visible" : "hidden");
+        // A screen reader hears the same facts.
+        group.setAttribute("aria-label", `${star.number}, ${star.title}, ${say(star.status, SKY_WORDS[star.status])}${on ? say(", in force", ", em vigor") : ""}`);
+      }
+    },
+    // Marks the selected star for eyes and for screen readers.
+    select(number) {
+      // One star is pressed and the others are not.
+      for (const { star, group } of groups) group.setAttribute("aria-pressed", String(star.number === number));
+    },
+  };
+}
+
+// The simulator of the static page: pick a day, replace a decision, search with and without the bug.
+// tools/build_docs.py puts HUB (data from Python) and sky.js before this file. It writes into the page only.
+//   day or release -> newest approved? in force? -> verdict; replace -> one more star, same old history
+
+// The archive as data; a copy changes when the person replaces a rule.
+const ARCHIVE = { stars: HUB.sky.stars, links: HUB.sky.links, start: HUB.sky.start, end: HUB.sky.end, lanes: HUB.sky.lanes };
+
+// Finds the decision that was approved last, which is what a hurried person would open.
+function newestApproved(stars, texts, moment) {
+  // Keep the best candidate while walking through the records.
+  let best = null;
+  // Each record has its own history.
+  for (const star of stars) {
+    // Only decisions compete.
+    if (star.kind !== "adr") continue;
+    // The approval is one event: day, person, action.
+    const approval = texts[star.number].events.find((event) => event[2] === "accepted");
+    // Not approved yet on that day.
+    if (!approval || momentOf(approval[0]) > moment) continue;
+    // Day first, then number, so equal days have one answer.
+    const rank = `${approval[0]} ${star.number}`;
+    // Keep the later one.
+    if (!best || rank > best.rank) best = { rank, star, day: approval[0] };
+  }
+  // Nothing before the first approval.
+  return best;
+}
+
+// The search of version 2, fault by fault: escaped letters, field names, and capitals only from A to Z.
+function oldSearch(records, text) {
+  // SQLite lower() leaves every other letter alone.
+  const lower = (value) => value.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+  // Python json.dumps writes each letter outside ASCII as an escape; this line is the bug.
+  const escaped = (value) => JSON.stringify(value).replace(/[^\x00-\x7e]/g, (letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  // Python puts a space after the colon and after the comma.
+  const stored = (sections) => `{${Object.entries(sections).map(([name, value]) => `${escaped(name)}: ${escaped(value)}`).join(", ")}}`;
+  // The original condition: the text is inside the title or inside the JSON.
+  return records.filter((record) => [record.title, stored(record.sections)].some((value) => lower(value).includes(lower(text)))).map((record) => record.number);
+}
+
+// The search of version 3: whole words, without accents, and nothing is an operator.
+function newSearch(records, text) {
+  // Decompose the letters, drop the accents and split into words, as the tokenizer of SQLite does.
+  const words = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  // A phrase in quotes is exact; every other piece finds longer words too.
+  const parts = [...text.matchAll(/"([^"]*)"|(\S+)/g)].map((piece) => ({ words: words(piece[1] || piece[2] || ""), exact: Boolean(piece[1]) }));
+  // Pieces of signs only say nothing.
+  const useful = parts.filter((part) => part.words.length);
+  // One part matches when its words stand side by side in one field.
+  const matches = (part, field) => field.some((_, start) => part.words.every((word, step) => {
+    // The word of the text at this place.
+    const found = field[start + step] ?? "";
+    // Only the last word of a piece without quotes may continue.
+    return !part.exact && step === part.words.length - 1 ? found.startsWith(word) : found === word;
+  }));
+  // Number, title and text are three separate fields.
+  const fields = (record) => [record.number, record.title, Object.values(record.sections).join("\n")].map(words);
+  // All parts must match, each one in any field.
+  return useful.length ? records.filter((record) => {
+    // Split each record once.
+    const split = fields(record);
+    // Every part needs a home.
+    return useful.every((part) => split.some((field) => matches(part, field)));
+  // Only the numbers are shown, and an empty search finds nothing.
+  }).map((record) => record.number) : [];
+}
+
+// Everything below touches the page, so the functions above can be tested without a browser.
+function startSimulator() {
+  // Short name for the elements of the simulator.
+  const at = (id) => document.getElementById(id);
+  // Day zero of the slider.
+  const first = Date.UTC(2026, 0, 1);
+  // The slider counts days, and the page shows dates.
+  const dateOf = (days) => new Date(first + days * 86400000).toISOString().slice(0, 10);
+  // Titles, actions and reasons of the sample were translated in Python; an unknown text stays as it is.
+  const local = (text) => HUB.words[text] ?? text;
+  // The state that the person changes.
+  let [stars, links, texts, end, chosen, picture] = [ARCHIVE.stars, ARCHIVE.links, HUB.texts, ARCHIVE.end, "ADR-L2-0002", null];
+
+  // Creates an element with plain text.
+  const part = (name, text, look = "") => Object.assign(document.createElement(name), { textContent: text, className: look });
+
+  // Answers the question of the case.
+  const showDay = () => {
+    // The chosen day.
+    const date = dateOf(Number(at("day").value));
+    // The same text form as in the database.
+    const moment = momentOf(date);
+    // Every rule that counted.
+    const force = stars.filter((star) => inForce(star, moment));
+    // The paper on top of the pile.
+    const newest = newestApproved(stars, texts, moment);
+    // The trap: approved, but not in force.
+    const trap = newest !== null && !inForce(newest.star, moment);
+    // The date beside the slider.
+    at("day-text").textContent = date;
+    // A list reads better than one long sentence.
+    const items = part("ul", "");
+    // One line per rule.
+    items.append(...force.map((star) => part("li", `${star.number}: ${local(star.title)}`)));
+    // Say who is right and why.
+    const words = newest === null ? say("Nothing was approved yet.", "Nada foi aprovado ainda.") : trap
+      // The trap names the document, its approval and its start.
+      ? say(`Trap: the newest approved document is ${newest.star.number} (${newest.day}), but it counts only from ${newest.star.effective_from.slice(0, 10)}.`, `Armadilha: o documento aprovado mais recente é ${newest.star.number} (${newest.day}), mas ele só vale a partir de ${newest.star.effective_from.slice(0, 10)}.`)
+      // On most days the newest document is also the right one.
+      : say(`The newest approved document, ${newest.star.number}, was in force.`, `O documento aprovado mais recente, ${newest.star.number}, estava em vigor.`);
+    // Replace the old answer in one step, so a screen reader reads it once.
+    at("verdict").replaceChildren(part("strong", words), part("p", say(`In force on ${date}: ${force.length}`, `Em vigor em ${date}: ${force.length}`)), items);
+    // The colour repeats the words, and never replaces them.
+    at("verdict").classList.toggle("trap", trap);
+    // The same answer in the drawing.
+    picture.light(moment);
+  };
+
+  // Shows the history of the chosen star.
+  const showHistory = () => {
+    // The original history of this record.
+    const old = HUB.texts[chosen]?.events ?? [];
+    // The history now.
+    const events = texts[chosen].events;
+    // The heading names the record.
+    at("history-title").textContent = say(`History of ${chosen}`, `Histórico de ${chosen}`);
+    // One line per event; new ones have another colour and a word.
+    at("history").replaceChildren(...events.map(([day, who, action, reason, target], index) => {
+      // Reason and target are optional.
+      const why = [target, reason && local(reason)].filter(Boolean).join(": ");
+      // The mark in words, because colour alone does not reach everybody.
+      const added = index >= old.length ? say(" [new]", " [novo]") : "";
+      // Ready to read.
+      return part("li", `${day}: ${local(action)} ${say("by", "por")} ${who}${why ? ` (${why})` : ""}${added}`, index >= old.length ? "fresh" : "");
+    }));
+    // Compare the old entries one by one, instead of claiming it.
+    const changed = old.filter((event, index) => JSON.stringify(event) !== JSON.stringify(events[index])).length;
+    // The lesson in numbers.
+    at("proof").textContent = say(`Entries added: ${events.length - old.length}. Older entries changed: ${changed}.`, `Entradas novas: ${events.length - old.length}. Entradas antigas alteradas: ${changed}.`);
+    // Mark the star.
+    picture.select(chosen);
+  };
+
+  // Draws the sky after a change of data.
+  const draw = () => {
+    // The shared function of the live page.
+    picture = paintSky(at("sky"), { ...ARCHIVE, stars: stars.map((star) => ({ ...star, title: local(star.title) })), links, end }, (number) => {
+      // Remember the choice.
+      chosen = number;
+      // The heading, the list and the mark change together.
+      showHistory();
+    });
+    // Light and history belong to the new drawing.
+    showDay();
+    // The chosen record may have a new event.
+    showHistory();
+  };
+
+  // Adds or removes a replacement, without touching the original data.
+  const replace = () => {
+    // The button works in both directions.
+    const undo = links.length > ARCHIVE.links.length;
+    // Back to the archive as it was.
+    [stars, links, texts, end] = [ARCHIVE.stars, ARCHIVE.links, HUB.texts, ARCHIVE.end];
+    // The invented day of the change.
+    const [day, start] = ["2026-11-03", momentOf("2026-11-16")];
+    // Apply the replacement only when it is not there.
+    if (!undo) {
+      // The rule that ends.
+      const old = stars.find((star) => star.number === "ADR-L2-0004");
+      // Its place in time follows from the start date.
+      const x = (Date.parse(start) - Date.parse(ARCHIVE.start)) / (Date.parse(ARCHIVE.end) - Date.parse(ARCHIVE.start));
+      // The new date is later than all others, so the time axis grows and every star moves a little to the left.
+      [stars, end] = [stars.map((star) => ({ ...star, x: star.x / x })), start];
+      // The new rule takes the next number and the same lane.
+      const added = { number: "ADR-L2-0005", kind: "adr", title: say("Send a message when the account is ready", "Avisar por mensagem quando a conta estiver pronta"), status: "accepted", effective_from: start, effective_until: null, x: 1, lane: old.lane };
+      // The old star gets an end; spread makes a copy, so the original stays.
+      stars = [...stars.map((star) => (star.number === old.number ? { ...star, status: "superseded", effective_until: start } : star)), added];
+      // One line more in the graph.
+      links = [...links, { source: added.number, relation: "supersedes", target: old.number }];
+      // One entry more in the old history, and a new history for the new rule.
+      texts = {
+        // Every other record stays the same.
+        ...texts,
+        // The old entries come first and are not touched.
+        [old.number]: { ...texts[old.number], events: [...texts[old.number].events, [day, "bia", "superseded", say("Support still gets calls", "O suporte ainda recebe ligações"), added.number]] },
+        // The new record starts with two entries.
+        [added.number]: { sections: {}, level: 2, events: [["2026-10-05", "ana", "proposed", "", null], [day, "bia", "accepted", say("The app can send messages", "O app já envia mensagens"), null]] },
+      };
+    }
+    // Show the record that received the new entry.
+    chosen = "ADR-L2-0004";
+    // The words say what the next press does.
+    at("replace").textContent = undo ? say("Replace the account rule from 16 November", "Substituir a regra da conta a partir de 16 de novembro") : say("Undo the replacement", "Desfazer a substituição");
+    // Go to a day on which the change can be seen.
+    if (!undo) at("day").value = 325;
+    // The slider moved, so no release is chosen.
+    at("release").value = "";
+    // Everything follows from the data.
+    draw();
+  };
+
+  // Runs both searches on the same words.
+  const showSearch = () => {
+    // The archive in the form that both functions read.
+    const records = HUB.sky.stars.map((star) => ({ number: star.number, title: star.title, sections: HUB.texts[star.number].sections }));
+    // The words of the person.
+    const text = at("words").value.trim();
+    // The same way to show both answers.
+    const show = (found) => `${say("Found", "Encontrados")}: ${found.length}${found.length ? ` (${found.sort().join(", ")})` : ""}`;
+    // An empty field has nothing to compare.
+    at("before").textContent = text ? show(oldSearch(records, text)) : say("Type a word", "Digite uma palavra");
+    // The same words with the new search.
+    at("now").textContent = text ? show(newSearch(records, text)) : say("Type a word", "Digite uma palavra");
+  };
+
+  // A few words that show different faults.
+  at("quick").append(...["façade", "facade", "SÃO PAULO", "consequences", '"account created"', "nightly"].map((word) => {
+    // One button per word.
+    const button = Object.assign(part("button", word), { type: "button" });
+    // A press fills the field and searches.
+    button.addEventListener("click", () => {
+      // The person sees what is searched.
+      at("words").value = word;
+      // Show both answers.
+      showSearch();
+    });
+    // Ready for the page.
+    return button;
+  }));
+  // The first option means "no release, use the day".
+  at("release").append(new Option(say("choose", "escolha"), ""), ...HUB.releases.map(([name, day]) => new Option(`${name}, ${say("deployed", "publicado em")} ${day}`, day)));
+  // A release moves the slider to the day of its deployment.
+  at("release").addEventListener("change", () => {
+    // "choose" has no day.
+    if (at("release").value) at("day").value = (Date.parse(at("release").value) - first) / 86400000;
+    // Answer for that day.
+    showDay();
+  });
+  // The slider works with the mouse, a finger and the arrow keys.
+  at("day").addEventListener("input", () => {
+    // The day is now free of any release.
+    at("release").value = "";
+    // Answer for that day.
+    showDay();
+  });
+  // One button for the replacement.
+  at("replace").addEventListener("click", replace);
+  // Search on every letter, because both functions are fast.
+  at("words").addEventListener("input", showSearch);
+  // First view: 2 April, the day of the trap.
+  draw();
+  // And the word of the original complaint.
+  showSearch();
+}
+
+// In a test there is no page, and only the functions are needed.
+if (typeof document !== "undefined") startSimulator();
+</script></body></html>

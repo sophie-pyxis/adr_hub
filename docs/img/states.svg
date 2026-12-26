@@ -1,1 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-12 -12 924 438" width="924" height="438" role="img" aria-label="A decision is replaced, never erased" font-size="13" style="font-family:Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif"><title>A decision is replaced, never erased</title><style>.n{animation:wave 5.2s ease-in-out calc(var(--i)*210ms) infinite}.grow,.grow-y,.draw,.sweep,.fade,.pop{animation:breathe 3.6s ease-in-out infinite}@keyframes wave{0%,70%,100%{opacity:1}35%{opacity:.72}}@keyframes breathe{0%,100%{opacity:1}50%{opacity:.7}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.pl{display:none}}</style><rect x="-12" y="-12" width="924" height="438" rx="16" fill="#0f1419"/><defs><marker id="ah-k" viewBox="0 0 10 10" refX="9.6" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8L2.6 5Z" fill="#a9bdd3"/></marker></defs><text class="ti" x="24" y="26" font-size="16" font-weight="650" fill="#e6edf3">A decision is replaced, never erased</text><path class="e e-data" data-from="p" data-to="a" d="M297.3 129L361.3 129" fill="none" stroke="#a9bdd3" stroke-width="1.7" marker-end="url(#ah-k)"/><path class="e e-data" data-from="p" data-to="r" d="M256.6 154L402.1 230" fill="none" stroke="#a9bdd3" stroke-width="1.7" marker-end="url(#ah-k)"/><path class="e e-data" data-from="a" data-to="s" d="M538.7 129L602.7 129" fill="none" stroke="#a9bdd3" stroke-width="1.7" marker-end="url(#ah-k)"/><g class="n k-process" style="--i:0" data-id="p" data-seq="0" tabindex="0"><rect x="120" y="104" width="177.3" height="50" rx="25.0" fill="#2c3036" stroke="#A1A1AA" stroke-width="1.5"/><text class="lb" x="208.7" y="127" text-anchor="middle" font-size="12.5" font-weight="650" fill="#e6edf3">Proposed</text><text class="sb" x="208.7" y="143" text-anchor="middle" font-size="12" fill="#b3c1d1">by an author</text></g><circle cx="80" cy="129" r="8" fill="#e6edf3"/><path d="M89 129H118" stroke="#a9bdd3" stroke-width="1.7" marker-end="url(#ah-k)"/><g class="n k-process" style="--i:1" data-id="a" data-seq="1" tabindex="0"><rect x="361.3" y="104" width="177.3" height="50" rx="25.0" fill="#2c3036" stroke="#A1A1AA" stroke-width="1.5"/><text class="lb" x="450" y="127" text-anchor="middle" font-size="12.5" font-weight="650" fill="#e6edf3">Accepted</text><text class="sb" x="450" y="143" text-anchor="middle" font-size="12" fill="#b3c1d1">by another person</text></g><g class="n k-process" style="--i:2" data-id="s" data-seq="2" tabindex="0"><rect x="602.7" y="104" width="177.3" height="50" rx="25.0" fill="#2c3036" stroke="#A1A1AA" stroke-width="1.5"/><text class="lb" x="691.3" y="127" text-anchor="middle" font-size="12.5" font-weight="650" fill="#e6edf3">Superseded</text><text class="sb" x="691.3" y="143" text-anchor="middle" font-size="12" fill="#b3c1d1">link to the new one</text></g><path d="M780 129H808" stroke="#a9bdd3" stroke-width="1.7" marker-end="url(#ah-k)"/><circle cx="820" cy="129" r="10" fill="none" stroke="#e6edf3" stroke-width="1.6"/><circle cx="820" cy="129" r="5.5" fill="#e6edf3"/><g class="n k-process" style="--i:3" data-id="r" data-seq="1" tabindex="0"><rect x="361.3" y="230" width="177.3" height="50" rx="25.0" fill="#2c3036" stroke="#A1A1AA" stroke-width="1.5"/><text class="lb" x="450" y="253" text-anchor="middle" font-size="12.5" font-weight="650" fill="#e6edf3">Rejected</text><text class="sb" x="450" y="269" text-anchor="middle" font-size="12" fill="#b3c1d1">reason kept</text></g><path d="M538.7 255H566.7" stroke="#a9bdd3" stroke-width="1.7" marker-end="url(#ah-k)"/><circle cx="578.7" cy="255" r="10" fill="none" stroke="#e6edf3" stroke-width="1.6"/><circle cx="578.7" cy="255" r="5.5" fill="#e6edf3"/><g class="el" data-from="p" data-to="a"><rect x="303.4" y="73" width="51.9" height="50" rx="5" fill="#0f1419" fill-opacity="0.94"/><text x="329.3" y="87" text-anchor="middle" font-size="12" fill="#e6edf3">accept,</text><text x="329.3" y="102" text-anchor="middle" font-size="12" fill="#e6edf3">with</text><text x="329.3" y="117" text-anchor="middle" font-size="12" fill="#e6edf3">reason</text></g><g class="el" data-from="p" data-to="r"><rect x="319.8" y="160.2" width="41.9" height="20" rx="5" fill="#0f1419" fill-opacity="0.94"/><text x="340.7" y="174.2" text-anchor="middle" font-size="12" fill="#e6edf3">reject</text></g><g class="el" data-from="a" data-to="s"><rect x="541" y="103" width="59.3" height="20" rx="5" fill="#0f1419" fill-opacity="0.94"/><text x="570.7" y="117" text-anchor="middle" font-size="12" fill="#e6edf3">replaced</text></g><rect x="24" y="310" width="12" height="12" rx="3" fill="#A1A1AA"/><text x="41" y="320" font-size="12" fill="#b3c1d1">Step</text><line x1="82.7" y1="316" x2="100.7" y2="316" stroke="#a9bdd3" stroke-width="2"/><text x="105.7" y="320" font-size="12" fill="#b3c1d1">transition</text><g class="key"><line x1="24" y1="360.0" x2="876.0" y2="360.0" stroke="#5a6b82" stroke-opacity="0.6"/><text class="ky" x="24" y="380.0" font-size="12" fill="#9aa8ba"><tspan font-weight="700" fill="#b3c1d1">How to read · State machine:</tspan> each box is a state; arrows are the events that move an item to the next state.</text><text class="ky" x="24" y="396.8" font-size="12" fill="#9aa8ba"><tspan font-weight="700" fill="#b3c1d1">Shows:</tspan> states of a record and who moves it.</text></g><circle class="pl" r="4.5" fill="#0f1419" stroke="#a9bdd3" stroke-width="2.2"><animateMotion dur="3.2s" begin="-0.00s" repeatCount="indefinite" path="M297.3 129L361.3 129"/></circle><circle class="pl" r="4.5" fill="#0f1419" stroke="#a9bdd3" stroke-width="2.2"><animateMotion dur="3.2s" begin="-0.55s" repeatCount="indefinite" path="M256.6 154L402.1 230"/></circle><circle class="pl" r="4.5" fill="#0f1419" stroke="#a9bdd3" stroke-width="2.2"><animateMotion dur="3.2s" begin="-1.10s" repeatCount="indefinite" path="M538.7 129L602.7 129"/></circle></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 544" width="760" role="img" aria-labelledby="states-t states-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="states-t">Approved is not the same as in force, and nothing is ever erased</title>
+<desc id="states-d">Proposed goes to rejected or approved. Approved is in force on its start date, until a replacement starts.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="544" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Approved is not the same as in force, and nothing is ever erased</text>
+<g transform="translate(0 54)">
+<path d="M280 43L210 43" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(210 43) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M280 43L210 43"/></circle>
+<path d="M385 76L385 130" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(385 130) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M385 76L385 130"/></circle>
+<path d="M385 196L385 250" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(385 250) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M385 196L385 250"/></circle>
+<path d="M385 316L385 370" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(385 370) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M385 316L385 370"/></circle>
+<path d="M650 316L650 401L490 401" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(490 401) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.50s" begin="-1.60s" repeatCount="indefinite" path="M650 316L650 401L490 401"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="280" y="10" width="210" height="66" rx="12" fill="#14181b"/>
+<rect x="280" y="10" width="210" height="66" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="286" y="20" width="4" height="46" rx="2" fill="#fb923c"/>
+</g>
+<text x="300" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Proposed</text>
+<text x="300" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">needs a second person</text>
+<path transform="translate(459 20) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="20" y="10" width="190" height="66" rx="12" fill="#14181b"/>
+<rect x="20" y="10" width="190" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="26" y="20" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="40" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Rejected</text>
+<text x="40" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">kept with its reason</text>
+<path transform="translate(179 20) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="280" y="130" width="210" height="66" rx="12" fill="#14181b"/>
+<rect x="280" y="130" width="210" height="66" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="286" y="140" width="4" height="46" rx="2" fill="#facc15"/>
+</g>
+<text x="300" y="159" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Approved</text>
+<text x="300" y="178" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">start date in the future</text>
+<path transform="translate(459 140) scale(.85)" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 3" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="280" y="250" width="210" height="66" rx="12" fill="#14181b"/>
+<rect x="280" y="250" width="210" height="66" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="286" y="260" width="4" height="46" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="300" y="279" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">In force</text>
+<text x="300" y="298" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">this is the rule</text>
+<path transform="translate(459 260) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="280" y="370" width="210" height="62" rx="12" fill="#14181b"/>
+<rect x="280" y="370" width="210" height="62" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="286" y="380" width="4" height="42" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="300" y="397" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Superseded</text>
+<text x="300" y="416" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">still answers old dates</text>
+<path transform="translate(459 380) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="555" y="250" width="190" height="66" rx="12" fill="#14181b"/>
+<rect x="555" y="250" width="190" height="66" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="561" y="260" width="4" height="46" rx="2" fill="#facc15"/>
+</g>
+<text x="575" y="279" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Replacement</text>
+<text x="575" y="298" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">approved as well</text>
+<path transform="translate(714 260) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="392" y="93" width="166.18" height="20" rx="6" fill="#0b0d0e"/>
+<text x="475.09" y="107.5" font-size="13" fill="#f2f4f3" text-anchor="middle">a second person accepts</text>
+<rect x="392" y="213" width="139.27" height="20" rx="6" fill="#0b0d0e"/>
+<text x="461.635" y="227.5" font-size="13" fill="#f2f4f3" text-anchor="middle">the start date arrives</text>
+<rect x="229.5" y="333" width="148.5" height="20" rx="6" fill="#0b0d0e"/>
+<text x="303.75" y="347.5" font-size="13" fill="#f2f4f3" text-anchor="middle">the replacement starts</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">State machine. Solid arrows are steps by a person. Dashed arrows happen when a date arrives.</text>
+</svg>

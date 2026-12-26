@@ -1,0 +1,120 @@
+[English](README.md) | **Português**
+
+![À noite, um observatório ilumina a única ficha em vigor, acima de uma parede de gavetas](docs/img/pt/hero.svg)
+
+# ADR Hub
+
+Encontre a decisão de arquitetura que estava em vigor em um dia, com um histórico que a API não pode editar.
+
+> **Projeto de código aberto** de Sophie Pyxis, escrito para a minha própria prática e para mentoria de arquitetos. Tenho mais de 12 anos em dados, incluindo pesquisa, e já liderei e contratei times de dados.
+
+**[Abra a página interativa](https://sophie-pyxis.github.io/adr_hub/pt/)**: escolha um dia, substitua uma decisão e busque com e sem o defeito dos acentos.
+
+## Em um minuto
+
+Um cliente relata uma tela errada. O chamado diz qual versão estava no ar. O acervo guarda três decisões sobre essa tela. Qual delas o app deveria ter seguido?
+
+O documento mais recente é uma resposta tentadora, e pode estar errado. Uma decisão é aprovada em um dia e vale a partir de outro. No ano de exemplo deste repositório, a decisão aprovada mais recente não estava em vigor em 76 de 365 dias, e duas de cinco versões foram publicadas nesse intervalo.
+
+O ADR Hub guarda as duas datas, liga cada decisão à que ela substitui e responde por um dia ou por uma versão. Maior alcance exige mais prova, e uma segunda pessoa sempre aprova.
+
+![Três versões de uma regra ao longo de um ano, com os intervalos entre aprovação e vigência](docs/img/pt/timeline.svg)
+
+## Execute
+
+Você precisa do Python 3.12 ou mais novo. Não há conta, contêiner nem nuvem.
+
+```sh
+git clone https://github.com/sophie-pyxis/adr_hub.git && cd adr_hub
+make up                  # sem make, também no Windows: python tasks.py up
+```
+
+A primeira execução instala os pacotes travados, cria um ano de exemplo e mostra três chaves de acesso, uma única vez. Abra <http://127.0.0.1:8000> e cole uma delas. A página fala inglês e português. Se a porta 8000 estiver ocupada: `python tasks.py up --port 8124`.
+
+| Comando | O que faz |
+|---|---|
+| `python tasks.py test` | Roda todos os testes, sem internet |
+| `python tasks.py lint` | Confere estilo, tipos e se toda linha tem explicação |
+| `python tasks.py demo` | Mede de novo os resultados abaixo |
+| `python tasks.py docs` | Desenha as figuras e monta as duas páginas |
+| `python tasks.py verify` | Confere os selos do histórico |
+| `python tasks.py key bia approver` | Dá uma chave nova a uma pessoa |
+
+Proponha uma decisão com a chave de um autor:
+
+```sh
+curl http://127.0.0.1:8000/records -H "x-api-key: $KEY" -H "content-type: application/json" \
+  -d '{"level": 1, "title": "Nomear branches pelo chamado", "sections": {"context": "Ninguém encontra trabalho antigo.", "decision": "O nome começa com o chamado.", "consequences": "Toda branch precisa de um chamado."}}'
+```
+
+## A vida de uma decisão
+
+![Proposta, aprovada, em vigor e substituída, com a data entre aprovação e vigência](docs/img/pt/states.svg)
+
+## Resultados
+
+Todos os números vêm de `python tasks.py demo`, que grava [docs/results.json](docs/results.json). Um teste compara esta tabela com esse arquivo.
+
+| Medida | Resultado |
+|---|---|
+| Dias em que a decisão aprovada mais recente não estava em vigor | 76 de 365 |
+| Versões publicadas nesse intervalo | 2 de 5 |
+| Palavras com acento encontradas, versão 2 | 0 de 10 |
+| Palavras com acento encontradas, versão 3 | 10 de 10 |
+| Tentativas de mudar o passado aceitas, versão 2 | 7 de 9 |
+| Tentativas de mudar o passado aceitas, versão 3 | 0 de 9 |
+| Números diferentes para propostas paralelas | 200 de 200 |
+
+A velocidade depende do computador. Em um Apple M4 com 10.000 decisões aceitas, a busca por duas palavras levou 2,3 ms, um registro 0,5 ms e a lista de 10.000 decisões em vigor 16 ms (`python -m adr_hub.demo volume` dentro do ambiente).
+
+## Decisões
+
+| ADR | Decisão | Por quê |
+|---|---|---|
+| [0001](docs/pt-BR/adr/0001-rules-in-the-domain.md) | As regras são dados em um só módulo. | Podem ser lidas sem a API. |
+| [0002](docs/pt-BR/adr/0002-second-person.md) | Ninguém aceita o próprio registro. | Uma decisão precisa de um segundo olhar. |
+| [0003](docs/pt-BR/adr/0003-database-numbers.md) | O banco de dados dá o número. | Contar linhas repete um número. |
+| [0004](docs/pt-BR/adr/0004-sqlite-first.md) | SQLite até doer. | Um arquivo, e nenhum servidor para operar. |
+| [0005](docs/pt-BR/adr/0005-status-from-history.md) | O estado é lido do histórico. | Um estado gravado pode contradizê-lo. |
+| [0006](docs/pt-BR/adr/0006-readers-never-wait.md) | Quem lê nunca espera. | Uma escrita lenta não pode parar as leituras. |
+| [0007](docs/pt-BR/adr/0007-search-without-accents.md) | A busca ignora acentos. | As pessoas digitam a mesma palavra de vários jeitos. |
+| [0008](docs/pt-BR/adr/0008-two-dates.md) | Aprovação e vigência são duas datas. | O documento mais recente nem sempre é a regra. |
+| [0009](docs/pt-BR/adr/0009-local-keys.md) | As chaves aparecem uma vez e são guardadas como hash. | Um arquivo copiado não pode abrir a porta. |
+| [0010](docs/pt-BR/adr/0010-sealed-history.md) | Cada evento sela os anteriores. | Gatilhos param código, não pessoas com o arquivo na mão. |
+
+## Limites
+
+- Chaves servem para um time em um computador. Uma empresa precisa de login único e HTTPS.
+- Os selos mostram uma mudança, mas não a impedem. Um arquivo refeito por inteiro só é descoberto com um selo guardado em outro lugar.
+- A decisão não tem campo de sistema nem de canal. Se duas regras tratam do mesmo assunto, o hub mostra as duas.
+- A busca encontra o começo das palavras, não o meio, e não conhece sinônimos.
+- Uma escrita por vez, em um computador. Este modo do SQLite não funciona em unidade de rede.
+- O histórico não pode ser apagado, então deixe dados pessoais fora dos textos.
+- O banco, as pessoas e as decisões são inventados. As contagens mostram o mecanismo, não uma média de mercado.
+- Esta versão não lê um arquivo da versão 2. Ela recusa o arquivo e o deixa intacto.
+- O arquivo de workflow pede Linux, macOS e Windows. A autora rodou os testes só no macOS.
+
+## Ordem de leitura do código
+
+1. [domain.py](src/adr_hub/domain.py): as regras, como dados.
+2. [store.py](src/adr_hub/store.py): fatos que só crescem, e views que os leem.
+3. [service.py](src/adr_hub/service.py): uma transação por caso de uso.
+4. [text.py](src/adr_hub/text.py) e [sky.py](src/adr_hub/sky.py): busca segura, e o lugar de cada estrela.
+5. [api.py](src/adr_hub/api.py) e [access.py](src/adr_hub/access.py): a fronteira.
+6. [test_concurrency.py](tests/test_concurrency.py): como forçar uma corrida em vez de torcer por ela.
+
+O código e os comentários estão em inglês. A página mostra as explicações, linha por linha, nas duas línguas.
+
+## Estude
+
+| Documento | Para |
+|---|---|
+| [Arquitetura](docs/pt-BR/architecture.md) | Visões por leitor, atributos de qualidade com evidência |
+| [Decisões](docs/pt-BR/adr) | Contexto, opções recusadas e o sinal de que é hora de mudar |
+| [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para sênior, principal engineer e principal architect |
+| [Fontes](docs/pt-BR/references.md) | Artigos, uma tese, normas e documentação oficial |
+| [Artigo no DEV](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | A pergunta por trás deste projeto, em um banco fictício |
+
+## Licença e créditos
+
+[MIT](LICENSE). Escrito por Sophie Pyxis. O banco, as pessoas e as decisões do exemplo são inventados.

@@ -1,17 +1,41 @@
-# Mentoring guide: ADR Hub
+**English** | [Português](pt-BR/mentoring.md)
 
-Read the README first, answer alone, then compare with the decision records.
+# Mentoring guide
 
-1. Which decisions of your team last month were level 4? How do you know?
-2. The approver is on holiday and the deadline is today. What should the tool allow?
-3. Why is there no endpoint to delete a record?
-4. A director wants all decisions in the tool. What do you leave out?
-5. How would you measure if this helps?
+Open the [page](https://sophie-pyxis.github.io/adr_hub/), choose release 1.5.0 and explain the answer aloud. Then take the questions of your level. Answer alone first, and compare with the decision records afterwards.
 
-## What a good answer has
+## Senior engineer
 
-| Level | Expect |
-|---|---|
-| Senior engineer | A correct solution, its tests and its failure modes |
-| Principal engineer | The option refused, what breaks at ten times the volume, and the cost |
-| Principal architect | Who owns the decision, when to revisit it, and what it forces on other teams |
+1. **Why does the search for "façade" return nothing in version 2, and why is there no error?**
+   Look for: Names the JSON escape, shows it with one line of Python, and says why silence is worse than an error. Mentions capitals and the fields that were searched by accident.
+
+2. **Two requests arrive together. Prove that they cannot receive one number, without running the test a thousand times.**
+   Look for: Stops the first request in the middle and watches the second one wait. Also shows that the same order breaks the old code, or the test proves nothing.
+
+3. **The history has a trigger against DELETE. Remove a line of it anyway.**
+   Look for: Finds REPLACE, explains why the trigger does not run, and guards every unique rule of the table.
+
+## Principal engineer
+
+1. **Status is a view and not a column. When is that a mistake?**
+   Look for: Compares two sources of one fact with the cost of each read, gives a measured limit, and describes a stored copy that can be built again from the events.
+
+2. **The hub grows a hundred times and gets a second server. What breaks first?**
+   Look for: The single writer and the local file, before the search. Orders the work, keeps the rules untouched, and says how the seals stay in one sequence.
+
+3. **What do the seals prove, and what do they not prove?**
+   Look for: They show an edit, not who did it. A file rewritten from the start passes, unless the last seal is kept elsewhere.
+
+## Principal architect
+
+1. **Release 1.5.0 is under investigation. Which decision do you show, and who confirms it?**
+   Look for: Separates approval, effect and deployment. Shows the rule in force on that day, names the approved one that was waiting, and says who owns the answer.
+
+2. **The approver is on holiday and the deadline is today. What should the tool allow?**
+   Look for: Keeps the second person, names a deputy in advance, and records the exception with an end date. Does not ask for a button that skips the rule.
+
+3. **A director wants every decision in the tool. What do you leave out, and how do you measure if it helps?**
+   Look for: Uses the reach as the limit. Measures if a person from outside finds the right rule for a day, how long it takes and how often help is needed, and not the number of documents.
+
+4. **When does an exception need its own record?**
+   Look for: When it has another group, another period or another owner. Explains that this version has no scope field, and what adding it would force on other teams.

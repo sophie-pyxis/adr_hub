@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 564" width="760" role="img" aria-labelledby="overlap-t overlap-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="overlap-t">Two requests at once get two numbers, because the second one waits</title>
+<desc id="overlap-d">Request A takes the write lock and number one. Request B asks for the lock, waits, and gets number two.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="564" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Two requests at once get two numbers, because the second one waits</text>
+<g transform="translate(0 54)">
+<line x1="126.667" y1="46" x2="126.667" y2="452" stroke="#f472b6" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="380" y1="46" x2="380" y2="452" stroke="#38bdf8" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="633.333" y1="46" x2="633.333" y2="452" stroke="#f472b6" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<path d="M126.667 98L380 98" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 98) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-0.00s" repeatCount="indefinite" path="M126.667 98L380 98"/></circle>
+<path d="M380 144L126.667 144" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(126.667 144) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-0.40s" repeatCount="indefinite" path="M380 144L126.667 144"/></circle>
+<path d="M633.333 190L380 190" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 190) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-0.80s" repeatCount="indefinite" path="M633.333 190L380 190"/></circle>
+<path d="M126.667 282L380 282" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 282) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-1.20s" repeatCount="indefinite" path="M126.667 282L380 282"/></circle>
+<path d="M380 328L633.333 328" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(633.333 328) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-1.60s" repeatCount="indefinite" path="M380 328L633.333 328"/></circle>
+<path d="M380 374L633.333 374" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(633.333 374) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-2.00s" repeatCount="indefinite" path="M380 374L633.333 374"/></circle>
+<path d="M633.333 420L380 420" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 420) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.62s" begin="-2.40s" repeatCount="indefinite" path="M633.333 420L380 420"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="41.6667" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="41.6667" y="0" width="170" height="46" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="47.6667" y="10" width="4" height="26" rx="2" fill="#f472b6"/>
+</g>
+<text x="61.6667" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Request A</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="295" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="295" y="0" width="170" height="46" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="301" y="10" width="4" height="26" rx="2" fill="#38bdf8"/>
+</g>
+<text x="315" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">SQLite file</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="548.333" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="548.333" y="0" width="170" height="46" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="554.333" y="10" width="4" height="26" rx="2" fill="#f472b6"/>
+</g>
+<text x="568.333" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Request B</text>
+<rect class="breathe" x="538.183" y="216" width="190.3" height="28" rx="8" fill="#14181b" stroke="#f87171"/>
+<text x="633.333" y="234.5" font-size="13" font-weight="400" fill="#f2f4f3" text-anchor="middle">waits, and has read nothing</text>
+<rect x="174.273" y="73" width="158.12" height="20" rx="6" fill="#0b0d0e"/>
+<text x="253.333" y="87.5" font-size="13" fill="#f2f4f3" text-anchor="middle">BEGIN IMMEDIATE</text>
+<rect x="201.118" y="119" width="104.43" height="20" rx="6" fill="#0b0d0e"/>
+<text x="253.333" y="133.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ADR-L1-0001</text>
+<rect x="427.607" y="165" width="158.12" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="179.5" font-size="13" fill="#f2f4f3" text-anchor="middle">BEGIN IMMEDIATE</text>
+<rect x="216.913" y="257" width="72.84" height="20" rx="6" fill="#0b0d0e"/>
+<text x="253.333" y="271.5" font-size="13" fill="#f2f4f3" text-anchor="middle">COMMIT</text>
+<rect x="454.387" y="303" width="104.56" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">the lock is free</text>
+<rect x="454.452" y="349" width="104.43" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="363.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ADR-L1-0002</text>
+<rect x="470.247" y="395" width="72.84" height="20" rx="6" fill="#0b0d0e"/>
+<text x="506.667" y="409.5" font-size="13" fill="#f2f4f3" text-anchor="middle">COMMIT</text>
+</g>
+<line x1="20" y1="528" x2="740" y2="528" stroke="#2a3036"/>
+<text x="20" y="548" font-size="13" fill="#b9c3ca">Sequence. Read from top to bottom. Solid lines are requests, dashed lines are answers.</text>
+</svg>

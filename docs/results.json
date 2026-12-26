@@ -1,0 +1,660 @@
+{
+ "accents": {
+  "words": 10,
+  "found_before": 0,
+  "found_now": 10,
+  "cases": [
+   {
+    "query": "façade",
+    "before": [],
+    "now": [
+     "ADR-L3-0002"
+    ]
+   },
+   {
+    "query": "facade",
+    "before": [],
+    "now": [
+     "ADR-L3-0002"
+    ]
+   },
+   {
+    "query": "São Paulo",
+    "before": [],
+    "now": [
+     "ADR-L2-0001",
+     "ADR-L2-0004",
+     "RFC-0001"
+    ]
+   },
+   {
+    "query": "SAO PAULO",
+    "before": [],
+    "now": [
+     "ADR-L2-0001",
+     "ADR-L2-0004",
+     "RFC-0001"
+    ]
+   },
+   {
+    "query": "ZÜRICH",
+    "before": [],
+    "now": [
+     "ADR-L2-0001",
+     "EVIDENCE-0001"
+    ]
+   },
+   {
+    "query": "Kraków",
+    "before": [],
+    "now": [
+     "ADR-L3-0001",
+     "EVIDENCE-0002"
+    ]
+   },
+   {
+    "query": "Málaga",
+    "before": [],
+    "now": [
+     "ADR-L2-0001",
+     "ADR-L2-0002"
+    ]
+   },
+   {
+    "query": "naïve",
+    "before": [],
+    "now": [
+     "ADR-L2-0002"
+    ]
+   },
+   {
+    "query": "Córdoba",
+    "before": [],
+    "now": [
+     "ADR-L4-0001"
+    ]
+   },
+   {
+    "query": "malmo",
+    "before": [],
+    "now": [
+     "ADR-L4-0001"
+    ]
+   },
+   {
+    "query": "nightly",
+    "before": [
+     "ADR-L3-0001",
+     "ADR-L3-0002"
+    ],
+    "now": [
+     "ADR-L3-0001",
+     "ADR-L3-0002"
+    ]
+   },
+   {
+    "query": "consequences",
+    "before": [
+     "ADR-L1-0001",
+     "ADR-L2-0001",
+     "ADR-L2-0002",
+     "ADR-L2-0003",
+     "ADR-L2-0004",
+     "ADR-L3-0001",
+     "ADR-L3-0002",
+     "ADR-L3-0003",
+     "ADR-L4-0001"
+    ],
+    "now": []
+   },
+   {
+    "query": "file every",
+    "before": [
+     "ADR-L3-0002"
+    ],
+    "now": [
+     "ADR-L3-0002"
+    ]
+   },
+   {
+    "query": "\"account created\"",
+    "before": [],
+    "now": [
+     "ADR-L1-0001"
+    ]
+   },
+   {
+    "query": "account\" OR title:*",
+    "before": [],
+    "now": []
+   }
+  ]
+ },
+ "overlap": {
+  "counting": [
+   "ADR-0001",
+   "ADR-0001"
+  ],
+  "sequence": [
+   "ADR-L1-0001",
+   "ADR-L1-0002"
+  ]
+ },
+ "parallel": {
+  "proposals": 200,
+  "threads": 8,
+  "numbers": 200,
+  "last": "ADR-L1-0200"
+ },
+ "attacks": {
+  "tried": 9,
+  "accepted_before": 7,
+  "accepted_now": 0,
+  "edited_event": 6
+ },
+ "newest": {
+  "days": 365,
+  "wrong_days": 76,
+  "releases": 5,
+  "wrong_releases": 2
+ },
+ "sample": {
+  "sky": {
+   "start": "2026-02-01T00:00:00.000000+00:00",
+   "end": "2026-10-26T00:00:00.000000+00:00",
+   "lanes": 5,
+   "stars": [
+    {
+     "number": "ADR-L2-0001",
+     "kind": "adr",
+     "title": "Show an account as active after the web form",
+     "status": "superseded",
+     "effective_from": "2026-02-09T00:00:00.000000+00:00",
+     "effective_until": "2026-04-13T00:00:00.000000+00:00",
+     "x": 0.03,
+     "lane": 0
+    },
+    {
+     "number": "ADR-L3-0001",
+     "kind": "adr",
+     "title": "Send accounts to the core in a nightly file",
+     "status": "superseded",
+     "effective_from": "2026-02-01T00:00:00.000000+00:00",
+     "effective_until": "2026-07-01T00:00:00.000000+00:00",
+     "x": 0.0,
+     "lane": 1
+    },
+    {
+     "number": "RFC-0001",
+     "kind": "rfc",
+     "title": "When can a customer use a new account?",
+     "status": "proposed",
+     "effective_from": null,
+     "effective_until": null,
+     "x": 0.1086,
+     "lane": 2
+    },
+    {
+     "number": "ADR-L2-0002",
+     "kind": "adr",
+     "title": "Show an account as active only after the core confirms",
+     "status": "superseded",
+     "effective_from": "2026-04-13T00:00:00.000000+00:00",
+     "effective_until": "2026-09-21T00:00:00.000000+00:00",
+     "x": 0.2659,
+     "lane": 0
+    },
+    {
+     "number": "EVIDENCE-0001",
+     "kind": "evidence",
+     "title": "Restore test of the document store",
+     "status": "proposed",
+     "effective_from": null,
+     "effective_until": null,
+     "x": 0.2135,
+     "lane": 3
+    },
+    {
+     "number": "ADR-L4-0001",
+     "kind": "adr",
+     "title": "Keep customer documents in a restricted store",
+     "status": "accepted",
+     "effective_from": "2026-05-04T00:00:00.000000+00:00",
+     "effective_until": null,
+     "x": 0.3446,
+     "lane": 2
+    },
+    {
+     "number": "ADR-L2-0003",
+     "kind": "adr",
+     "title": "One shared table for all channels",
+     "status": "rejected",
+     "effective_from": null,
+     "effective_until": null,
+     "x": 0.3184,
+     "lane": 4
+    },
+    {
+     "number": "ADR-L3-0002",
+     "kind": "adr",
+     "title": "Publish account events instead of a nightly file",
+     "status": "accepted",
+     "effective_from": "2026-07-01T00:00:00.000000+00:00",
+     "effective_until": null,
+     "x": 0.5618,
+     "lane": 1
+    },
+    {
+     "number": "EVIDENCE-0002",
+     "kind": "evidence",
+     "title": "Load test of the event channel",
+     "status": "proposed",
+     "effective_from": null,
+     "effective_until": null,
+     "x": 0.4232,
+     "lane": 3
+    },
+    {
+     "number": "ADR-L1-0001",
+     "kind": "adr",
+     "title": "Name events in the past tense",
+     "status": "accepted",
+     "effective_from": "2026-06-22T00:00:00.000000+00:00",
+     "effective_until": null,
+     "x": 0.5281,
+     "lane": 2
+    },
+    {
+     "number": "ADR-L2-0004",
+     "kind": "adr",
+     "title": "Show 'in progress' while the core confirms",
+     "status": "accepted",
+     "effective_from": "2026-09-21T00:00:00.000000+00:00",
+     "effective_until": null,
+     "x": 0.8689,
+     "lane": 0
+    },
+    {
+     "number": "ADR-L3-0003",
+     "kind": "adr",
+     "title": "Ask for consent in the app before sharing data",
+     "status": "proposed",
+     "effective_from": null,
+     "effective_until": null,
+     "x": 1.0,
+     "lane": 1
+    }
+   ],
+   "links": [
+    {
+     "source": "ADR-L1-0001",
+     "relation": "relates to",
+     "target": "ADR-L3-0002"
+    },
+    {
+     "source": "ADR-L2-0002",
+     "relation": "relates to",
+     "target": "RFC-0001"
+    },
+    {
+     "source": "ADR-L2-0002",
+     "relation": "supersedes",
+     "target": "ADR-L2-0001"
+    },
+    {
+     "source": "ADR-L2-0004",
+     "relation": "supersedes",
+     "target": "ADR-L2-0002"
+    },
+    {
+     "source": "ADR-L3-0002",
+     "relation": "supersedes",
+     "target": "ADR-L3-0001"
+    },
+    {
+     "source": "EVIDENCE-0001",
+     "relation": "supports",
+     "target": "ADR-L4-0001"
+    },
+    {
+     "source": "EVIDENCE-0002",
+     "relation": "supports",
+     "target": "ADR-L3-0002"
+    }
+   ]
+  },
+  "texts": {
+   "ADR-L2-0001": {
+    "sections": {
+     "context": "Opening an account ends with a web form. Customers in São Paulo and Zürich expect an answer at once.",
+     "decision": "The app shows the account as active right after the form is sent.",
+     "consequences": "The core may refuse the account later. The branch in Málaga already receives complaints."
+    },
+    "level": 2,
+    "events": [
+     [
+      "2026-01-12",
+      "ana",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-02-02",
+      "bia",
+      "accepted",
+      "The pilot needs a simple screen",
+      null
+     ],
+     [
+      "2026-03-23",
+      "bia",
+      "superseded",
+      "The screen promised too much",
+      "ADR-L2-0002"
+     ]
+    ]
+   },
+   "ADR-L3-0001": {
+    "sections": {
+     "context": "The core accepts files during the night.",
+     "decision": "The channel sends one file at two in the morning.",
+     "consequences": "The state of an account is up to one day late. The office in Kraków starts its day with old data.",
+     "options": "A message queue: refused, because the team does not run queues yet."
+    },
+    "level": 3,
+    "events": [
+     [
+      "2026-01-19",
+      "davi",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-01-26",
+      "bia",
+      "accepted",
+      "It uses what the core offers today",
+      null
+     ],
+     [
+      "2026-06-08",
+      "bia",
+      "superseded",
+      "The file is too slow",
+      "ADR-L3-0002"
+     ]
+    ]
+   },
+   "RFC-0001": {
+    "sections": {
+     "context": "A ticket from São Paulo shows an account that is active on the screen and pending in the core. Which version counts?"
+    },
+    "level": null,
+    "events": [
+     [
+      "2026-03-02",
+      "ana",
+      "proposed",
+      "",
+      null
+     ]
+    ]
+   },
+   "ADR-L2-0002": {
+    "sections": {
+     "context": "The screen promises an account that the core has not created. The first rule was naïve.",
+     "decision": "An account is shown as active only after the core confirms it.",
+     "consequences": "Customers wait longer. The branch in Málaga stops correcting accounts by hand."
+    },
+    "level": 2,
+    "events": [
+     [
+      "2026-03-09",
+      "ana",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-03-09",
+      "ana",
+      "related",
+      "",
+      "RFC-0001"
+     ],
+     [
+      "2026-03-23",
+      "bia",
+      "accepted",
+      "The app needs three weeks to change",
+      null
+     ],
+     [
+      "2026-09-07",
+      "bia",
+      "superseded",
+      "Waiting without a word confused people",
+      "ADR-L2-0004"
+     ]
+    ]
+   },
+   "EVIDENCE-0001": {
+    "sections": {
+     "context": "One thousand invented documents were restored in Zürich without an error, and only auditors could open them."
+    },
+    "level": null,
+    "events": [
+     [
+      "2026-03-30",
+      "davi",
+      "proposed",
+      "",
+      null
+     ]
+    ]
+   },
+   "ADR-L4-0001": {
+    "sections": {
+     "context": "Copies of documents sit in shared folders, from Córdoba to Malmö.",
+     "decision": "A restricted store keeps the documents and records every access.",
+     "consequences": "Teams ask for access by role and for a limited time.",
+     "options": "Encrypt the folders of today: refused, because the copies remain.",
+     "cost": "One more service to run.",
+     "privacy": "Personal data stays in one place, with a fixed retention time."
+    },
+    "level": 4,
+    "events": [
+     [
+      "2026-04-06",
+      "davi",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-04-06",
+      "ana",
+      "evidence linked",
+      "",
+      "EVIDENCE-0001"
+     ],
+     [
+      "2026-04-20",
+      "bia",
+      "accepted",
+      "The restore test passed",
+      null
+     ]
+    ]
+   },
+   "ADR-L2-0003": {
+    "sections": {
+     "context": "Each channel keeps the state of an account in its own way.",
+     "decision": "All channels write to one table.",
+     "consequences": "One change of a column would stop every channel at the same time."
+    },
+    "level": 2,
+    "events": [
+     [
+      "2026-04-27",
+      "ana",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-05-11",
+      "bia",
+      "rejected",
+      "One change would stop every channel",
+      null
+     ]
+    ]
+   },
+   "ADR-L3-0002": {
+    "sections": {
+     "context": "The confirmation of the core must arrive in seconds.",
+     "decision": "The core publishes one event per account. A façade hides the old file during the migration.",
+     "consequences": "The team runs queues and handles repeated messages.",
+     "options": "A file every hour: refused, because the information is still late."
+    },
+    "level": 3,
+    "events": [
+     [
+      "2026-05-18",
+      "davi",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-05-25",
+      "ana",
+      "evidence linked",
+      "",
+      "EVIDENCE-0002"
+     ],
+     [
+      "2026-06-08",
+      "bia",
+      "accepted",
+      "The load test passed",
+      null
+     ]
+    ]
+   },
+   "EVIDENCE-0002": {
+    "sections": {
+     "context": "Ten times the volume of a normal day, with synthetic data and no lost message, measured in Kraków."
+    },
+    "level": null,
+    "events": [
+     [
+      "2026-05-25",
+      "ana",
+      "proposed",
+      "",
+      null
+     ]
+    ]
+   },
+   "ADR-L1-0001": {
+    "sections": {
+     "context": "Names of events mix requests and facts.",
+     "decision": "Every event tells something that has happened: account created, account refused.",
+     "consequences": "People who read the queue understand the story without opening the code."
+    },
+    "level": 1,
+    "events": [
+     [
+      "2026-06-15",
+      "ana",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-06-15",
+      "ana",
+      "related",
+      "",
+      "ADR-L3-0002"
+     ],
+     [
+      "2026-06-22",
+      "bia",
+      "accepted",
+      "The team already writes this way",
+      null
+     ]
+    ]
+   },
+   "ADR-L2-0004": {
+    "sections": {
+     "context": "Customers do not know if the request arrived. The question comes most often from São Paulo.",
+     "decision": "The screen shows 'in progress' until the core confirms.",
+     "consequences": "Support explains a third state."
+    },
+    "level": 2,
+    "events": [
+     [
+      "2026-08-17",
+      "davi",
+      "proposed",
+      "",
+      null
+     ],
+     [
+      "2026-09-07",
+      "bia",
+      "accepted",
+      "Support asked for a clear message",
+      null
+     ]
+    ]
+   },
+   "ADR-L3-0003": {
+    "sections": {
+     "context": "Partners ask for account data.",
+     "decision": "The app asks for consent before any sharing.",
+     "consequences": "Without consent there is no integration.",
+     "options": "Consent on paper: refused, because nobody can search it."
+    },
+    "level": 3,
+    "events": [
+     [
+      "2026-10-26",
+      "ana",
+      "proposed",
+      "",
+      null
+     ]
+    ]
+   }
+  },
+  "releases": [
+   [
+    "app 1.4.0",
+    "2026-02-10"
+   ],
+   [
+    "app 1.5.0",
+    "2026-04-02"
+   ],
+   [
+    "app 1.6.0",
+    "2026-04-14"
+   ],
+   [
+    "app 2.0.0",
+    "2026-07-05"
+   ],
+   [
+    "app 2.1.0",
+    "2026-09-14"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 354" width="760" role="img" aria-labelledby="measures-t measures-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="measures-t">Version 2 accepted 7 of 9 attempts to change the past; version 3 accepted 0</title>
+<desc id="measures-d">Two groups of bars. Version 3 accepts no attempt to change the past and finds all words with accents.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="354" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Version 2 accepted 7 of 9 attempts to change the past; version 3 accepted 0</text>
+<g transform="translate(0 54)">
+<text x="20" y="20" font-size="14" font-weight="700" fill="#f2f4f3" text-anchor="start">Attempts to change the past that were accepted, of 9</text>
+<text x="20" y="50" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Version 2</text>
+<rect class="breathe" x="130" y="34" width="404.444" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="542.444" y="50" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">7</text>
+<text x="20" y="84" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Version 3</text>
+<rect class="breathe" x="130" y="68" width="2" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="140" y="84" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">0</text>
+<text x="20" y="140" font-size="14" font-weight="700" fill="#f2f4f3" text-anchor="start">Words with accents that were found, of 10</text>
+<text x="20" y="170" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Version 2</text>
+<rect class="breathe" x="130" y="154" width="2" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="140" y="170" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">0</text>
+<text x="20" y="204" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">Version 3</text>
+<rect class="breathe" x="130" y="188" width="520" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="658" y="204" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">10</text>
+</g>
+<line x1="20" y1="300" x2="740" y2="300" stroke="#2a3036"/>
+<text x="20" y="320" font-size="13" fill="#b9c3ca">Bar chart of measured results. Bars start at zero. A full bar is the total in the heading. Red is version 2 and green is</text>
+<text x="20" y="338" font-size="13" fill="#b9c3ca">version 3.</text>
+</svg>

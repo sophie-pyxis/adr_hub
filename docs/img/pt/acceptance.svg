@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 610" width="760" role="img" aria-labelledby="acceptance-t acceptance-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="acceptance-t">Quatro perguntas precisam de um sim antes do aceite</title>
+<desc id="acceptance-d">Ainda é proposta? É outra pessoa? Há evidência a partir do nível 4? Começa hoje ou depois? Então a decisão é aceita.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="610" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Quatro perguntas precisam de um sim antes do aceite</text>
+<g transform="translate(0 54)">
+<path d="M320 39L430 39" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 39) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M320 39L430 39"/></circle>
+<path d="M320 145L430 145" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 145) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M320 145L430 145"/></circle>
+<path d="M175 72L175 112" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 112) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M175 72L175 112"/></circle>
+<path d="M320 251L430 251" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 251) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M320 251L430 251"/></circle>
+<path d="M175 178L175 218" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 218) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M175 178L175 218"/></circle>
+<path d="M320 357L430 357" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(430 357) rotate(0)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M320 357L430 357"/></circle>
+<path d="M175 284L175 324" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 324) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.40s" repeatCount="indefinite" path="M175 284L175 324"/></circle>
+<path d="M175 390L175 430" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(175 430) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.80s" repeatCount="indefinite" path="M175 390L175 430"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="30" y="6" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="6" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="16" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Ainda é proposta?</text>
+<text x="50" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">registro fechado não reabre</text>
+<path transform="translate(289 16) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="430" y="6" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="6" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="16" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">&#x27;rejected&#x27; não vira &#x27;accepted&#x27;</text>
+<path transform="translate(699 16) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="30" y="112" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="112" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="122" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="141" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">É outra pessoa?</text>
+<text x="50" y="160" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">a chave diz quem pede</text>
+<path transform="translate(289 122) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="430" y="112" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="112" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="122" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="141" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="160" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">o autor não pode aceitar</text>
+<path transform="translate(699 122) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="30" y="218" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="218" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="228" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="247" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Evidência, no nível 4+?</text>
+<text x="50" y="266" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">evidência rejeitada não conta</text>
+<path transform="translate(289 228) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="430" y="218" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="218" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="228" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="247" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="266" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">o nível 4 exige evidência</text>
+<path transform="translate(699 228) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="30" y="324" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="324" width="290" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="36" y="334" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="50" y="353" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Começa hoje ou depois?</text>
+<text x="50" y="372" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">ninguém a seguiu no passado</text>
+<path transform="translate(289 334) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.6s">
+<rect x="430" y="324" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="430" y="324" width="300" height="66" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="436" y="334" width="4" height="46" rx="2" fill="#f87171"/>
+</g>
+<text x="450" y="353" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">409</text>
+<text x="450" y="372" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sem efeito antes da aprovação</text>
+<path transform="translate(699 334) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:4.05s">
+<rect x="30" y="430" width="290" height="66" rx="12" fill="#14181b"/>
+<rect x="30" y="430" width="290" height="66" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="36" y="440" width="4" height="46" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="50" y="459" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Aceita</text>
+<text x="50" y="478" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um evento, um novo selo</text>
+<path transform="translate(289 440) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="357.885" y="14" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="28.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="357.885" y="120" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="134.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="182" y="82" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="96.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="357.885" y="226" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="240.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="182" y="188" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="202.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="357.885" y="332" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="375" y="346.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="182" y="294" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="308.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="182" y="400" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="198.855" y="414.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+</g>
+<line x1="20" y1="574" x2="740" y2="574" stroke="#2a3036"/>
+<text x="20" y="594" font-size="13" fill="#b9c3ca">Árvore de decisão. Siga o caminho verde para baixo. Cada &quot;não&quot; sai à direita, com uma frase que o explica.</text>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 592" width="760" role="img" aria-labelledby="containers-t containers-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="containers-t">The rules know nothing about the web or the database</title>
+<desc id="containers-d">The page calls api.py, which uses access.py and service.py. The service uses domain.py, store.py and sky.py.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="592" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">The rules know nothing about the web or the database</text>
+<g transform="translate(0 54)">
+<rect x="10" y="110" width="740" height="240" rx="16" fill="#c084fc" fill-opacity="0.05" stroke="#c084fc" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M380 76L380 146" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 146) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M380 76L380 146"/></circle>
+<path d="M490 181L540 181" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(540 181) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M490 181L540 181"/></circle>
+<path d="M380 216L380 264" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 264) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M380 216L380 264"/></circle>
+<path d="M270 299L220 299" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(220 299) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M270 299L220 299"/></circle>
+<path d="M490 299L540 299" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(540 299) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M490 299L540 299"/></circle>
+<path d="M380 334L380 388" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(380 388) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M380 334L380 388"/></circle>
+<path d="M270 425L122.5 425L122.5 334" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(122.5 334) rotate(-90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.41s" begin="-2.40s" repeatCount="indefinite" path="M270 425L122.5 425L122.5 334"/></circle>
+<text x="26" y="134" font-size="13.5" font-weight="700" fill="#c084fc" text-anchor="start">One Python process</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="270" y="10" width="220" height="66" rx="12" fill="#14181b"/>
+<rect x="270" y="10" width="220" height="66" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="276" y="20" width="4" height="46" rx="2" fill="#f472b6"/>
+</g>
+<text x="290" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Page in the browser</text>
+<text x="290" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">paints, never decides</text>
+<path transform="translate(459 20) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="270" y="146" width="220" height="70" rx="12" fill="#14181b"/>
+<rect x="270" y="146" width="220" height="70" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="276" y="156" width="4" height="50" rx="2" fill="#c084fc"/>
+</g>
+<text x="290" y="177" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">api.py</text>
+<text x="290" y="196" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">limits, person, role</text>
+<path transform="translate(459 156) scale(.85)" d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="540" y="146" width="195" height="70" rx="12" fill="#14181b"/>
+<rect x="540" y="146" width="195" height="70" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="546" y="156" width="4" height="50" rx="2" fill="#bef264"/>
+</g>
+<text x="560" y="177" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">access.py</text>
+<text x="560" y="196" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">hashes of keys</text>
+<path transform="translate(704 156) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="270" y="264" width="220" height="70" rx="12" fill="#14181b"/>
+<rect x="270" y="264" width="220" height="70" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="276" y="274" width="4" height="50" rx="2" fill="#c084fc"/>
+</g>
+<text x="290" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">service.py</text>
+<text x="290" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">one transaction each</text>
+<path transform="translate(459 274) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="25" y="264" width="195" height="70" rx="12" fill="#14181b"/>
+<rect x="25" y="264" width="195" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="31" y="274" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="45" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">domain.py</text>
+<text x="45" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">rules as data</text>
+<path transform="translate(189 274) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="540" y="264" width="195" height="70" rx="12" fill="#14181b"/>
+<rect x="540" y="264" width="195" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="546" y="274" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="560" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">sky.py</text>
+<text x="560" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">place of each star</text>
+<path transform="translate(704 274) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="270" y="388" width="220" height="74" rx="12" fill="#14181b"/>
+<rect x="270" y="388" width="220" height="74" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="276" y="398" width="4" height="54" rx="2" fill="#38bdf8"/>
+</g>
+<text x="290" y="421" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">store.py + SQLite</text>
+<text x="290" y="440" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">triggers, seals, FTS5</text>
+<path transform="translate(459 398) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="387" y="101" width="117.82" height="20" rx="6" fill="#0b0d0e"/>
+<text x="445.91" y="115.5" font-size="13" fill="#f2f4f3" text-anchor="middle">HTTP, 127.0.0.1</text>
+</g>
+<line x1="20" y1="538" x2="740" y2="538" stroke="#2a3036"/>
+<text x="20" y="558" font-size="13" fill="#b9c3ca">Containers and modules (C4 levels 2 and 3). An arrow means &#x27;uses&#x27;. No arrow leaves the rules, so they can be read</text>
+<text x="20" y="576" font-size="13" fill="#b9c3ca">and tested alone.</text>
+</svg>

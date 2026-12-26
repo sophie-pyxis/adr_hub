@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 544" width="760" role="img" aria-labelledby="accents-t accents-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="accents-t">Words with accents found: 0 of 10 in version 2, 10 of 10 in version 3</title>
+<desc id="accents-d">Version 2 stored façade with escape signs and found nothing. Version 3 stores letters and ignores accents.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="544" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Words with accents found: 0 of 10 in version 2, 10 of 10 in version 3</text>
+<g transform="translate(0 54)">
+<rect x="10" y="96" width="360" height="336" rx="16" fill="#f87171" fill-opacity="0.05" stroke="#f87171" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<rect x="390" y="96" width="360" height="336" rx="16" fill="#6ee7b7" fill-opacity="0.05" stroke="#6ee7b7" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M270 35L190 35L190 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.59s" begin="-0.00s" repeatCount="indefinite" path="M270 35L190 35L190 136"/></circle>
+<path d="M490 35L570 35L570 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.59s" begin="-0.40s" repeatCount="indefinite" path="M490 35L570 35L570 136"/></circle>
+<path d="M190 202L190 244" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 244) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M190 202L190 244"/></circle>
+<path d="M190 310L190 352" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 352) rotate(90)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M190 310L190 352"/></circle>
+<path d="M570 202L570 244" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 244) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M570 202L570 244"/></circle>
+<path d="M570 310L570 352" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 352) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M570 310L570 352"/></circle>
+<text x="26" y="120" font-size="13.5" font-weight="700" fill="#f87171" text-anchor="start">Version 2</text>
+<text x="406" y="120" font-size="13.5" font-weight="700" fill="#6ee7b7" text-anchor="start">Version 3</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="270" y="6" width="220" height="58" rx="12" fill="#14181b"/>
+<rect x="270" y="6" width="220" height="58" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="276" y="16" width="4" height="38" rx="2" fill="#f472b6"/>
+</g>
+<text x="290" y="31" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">façade</text>
+<text x="290" y="50" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">the word in a decision</text>
+<path transform="translate(459 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="40" y="136" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="40" y="136" width="300" height="66" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="146" width="4" height="46" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="165" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">fa\u00e7ade</text>
+<text x="60" y="184" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">JSON with escape signs</text>
+<path transform="translate(309 146) scale(.85)" d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="40" y="244" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="40" y="244" width="300" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="46" y="254" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="60" y="273" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Is &#x27;façade&#x27; inside?</text>
+<text x="60" y="292" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">compares sign by sign</text>
+<path transform="translate(309 254) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="40" y="352" width="300" height="62" rx="12" fill="#14181b"/>
+<rect x="40" y="352" width="300" height="62" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="46" y="362" width="4" height="42" rx="2" fill="#f87171"/>
+</g>
+<text x="60" y="379" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">0 records</text>
+<text x="60" y="398" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">no error, only silence</text>
+<path transform="translate(309 362) scale(.85)" d="M12 3l10 18H2zM12 10v5M12 18h.01" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="420" y="136" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="420" y="136" width="300" height="66" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="426" y="146" width="4" height="46" rx="2" fill="#fb923c"/>
+</g>
+<text x="440" y="165" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">façade</text>
+<text x="440" y="184" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">JSON with real letters</text>
+<path transform="translate(689 146) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="420" y="244" width="300" height="66" rx="12" fill="#14181b"/>
+<rect x="420" y="244" width="300" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="426" y="254" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="440" y="273" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Index entry: facade</text>
+<text x="440" y="292" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">FTS5 removes the accent</text>
+<path transform="translate(689 254) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="420" y="352" width="300" height="62" rx="12" fill="#14181b"/>
+<rect x="420" y="352" width="300" height="62" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="426" y="362" width="4" height="42" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="440" y="379" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ADR-L3-0002</text>
+<text x="440" y="398" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">found with and without accents</text>
+<path transform="translate(689 362) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Before and after. Left: version 2. Right: version 3. Both receive the same word at the top.</text>
+</svg>

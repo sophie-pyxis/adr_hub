@@ -1,6 +1,8 @@
+**English** | [Português](../pt-BR/adr/0004-sqlite-first.md)
+
 # 0004: SQLite until it hurts
 
-**Status:** accepted | **Architect:** Sophie Pyxis
+**Status:** accepted; the rule about backup was replaced by [0006](0006-readers-never-wait.md) | **Architect:** Sophie Pyxis
 
 ## Context
 
@@ -16,5 +18,9 @@ Use SQLite from the standard library. Triggers refuse changes to the history.
 
 ## Consequences
 
-- Backup is copying one file.
-- Someone with access to the file can still replace it, so protect the disk.
+- There is no server to install, to patch or to pay.
+- Someone with the file can still change it. Decision [0010](0010-sealed-history.md) makes that visible.
+
+## Time to change when
+
+The API needs a second computer.

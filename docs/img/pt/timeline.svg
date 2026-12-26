@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 412" width="760" role="img" aria-labelledby="timeline-t timeline-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="timeline-t">Em 76 de 365 dias, a decisão aprovada mais recente não estava em vigor</title>
+<desc id="timeline-d">Três regras de conta em 2026, cada uma aprovada de uma a três semanas antes de valer. Duas versões saem nesse intervalo.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="412" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Em 76 de 365 dias, a decisão aprovada mais recente não estava em vigor</text>
+<g transform="translate(0 54)">
+<line x1="30" y1="6" x2="30" y2="240" stroke="#22282d"/>
+<line x1="143.28" y1="6" x2="143.28" y2="240" stroke="#22282d"/>
+<line x1="260.4" y1="6" x2="260.4" y2="240" stroke="#22282d"/>
+<line x1="377.52" y1="6" x2="377.52" y2="240" stroke="#22282d"/>
+<line x1="496.56" y1="6" x2="496.56" y2="240" stroke="#22282d"/>
+<line x1="613.68" y1="6" x2="613.68" y2="240" stroke="#22282d"/>
+<line x1="106.8" y1="26" x2="106.8" y2="240" stroke="#a1a1aa" stroke-dasharray="4 4"/>
+<line x1="204.72" y1="26" x2="204.72" y2="240" stroke="#f87171" stroke-dasharray="4 4"/>
+<line x1="227.76" y1="26" x2="227.76" y2="240" stroke="#a1a1aa" stroke-dasharray="4 4"/>
+<line x1="385.2" y1="26" x2="385.2" y2="240" stroke="#a1a1aa" stroke-dasharray="4 4"/>
+<line x1="521.52" y1="26" x2="521.52" y2="240" stroke="#f87171" stroke-dasharray="4 4"/>
+<text x="35" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Jan</text>
+<text x="148.28" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Mar</text>
+<text x="265.4" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Mai</text>
+<text x="382.52" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Jul</text>
+<text x="501.56" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Set</text>
+<text x="618.68" y="17" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">Nov</text>
+<rect x="91.44" y="58" width="13.44" height="24" fill="#fb923c"/>
+<rect class="breathe" x="104.88" y="58" width="120.96" height="24" fill="#6ee7b7" fill-opacity=".8"/>
+<rect x="87.44" y="37" width="344.285" height="19" fill="#0b0d0e"/>
+<text x="91.44" y="51" font-size="13.5" font-weight="400" fill="#f2f4f3" text-anchor="start">ADR-L2-0001: aprovada em 2 fev, vale desde 9 fev</text>
+<rect x="185.52" y="118" width="40.32" height="24" fill="#fb923c"/>
+<rect class="breathe" x="225.84" y="118" width="309.12" height="24" fill="#6ee7b7" fill-opacity=".8"/>
+<rect x="181.52" y="97" width="362.51" height="19" fill="#0b0d0e"/>
+<text x="185.52" y="111" font-size="13.5" font-weight="400" fill="#f2f4f3" text-anchor="start">ADR-L2-0002: aprovada em 23 mar, vale desde 13 abr</text>
+<rect x="508.08" y="178" width="26.88" height="24" fill="#fb923c"/>
+<rect class="breathe" x="534.96" y="178" width="193.92" height="24" fill="#6ee7b7" fill-opacity=".8"/>
+<rect x="380.9" y="157" width="351.98" height="19" fill="#0b0d0e"/>
+<text x="728.88" y="171" font-size="13.5" font-weight="400" fill="#f2f4f3" text-anchor="end">ADR-L2-0004: aprovada em 7 set, vale desde 21 set</text>
+<circle class="twinkle" cx="106.8" cy="240" r="5" fill="#a1a1aa"/>
+<text x="106.8" y="262" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="middle">app 1.4.0</text>
+<circle class="twinkle" cx="204.72" cy="240" r="5" fill="#f87171"/>
+<text x="204.72" y="262" font-size="13" font-weight="400" fill="#f87171" text-anchor="middle">app 1.5.0</text>
+<circle class="twinkle" cx="227.76" cy="240" r="5" fill="#a1a1aa"/>
+<text x="227.76" y="280" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="middle">app 1.6.0</text>
+<circle class="twinkle" cx="385.2" cy="240" r="5" fill="#a1a1aa"/>
+<text x="385.2" y="262" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="middle">app 2.0.0</text>
+<circle class="twinkle" cx="521.52" cy="240" r="5" fill="#f87171"/>
+<text x="521.52" y="262" font-size="13" font-weight="400" fill="#f87171" text-anchor="middle">app 2.1.0</text>
+</g>
+<line x1="20" y1="358" x2="740" y2="358" stroke="#2a3036"/>
+<text x="20" y="378" font-size="13" fill="#b9c3ca">Linha do tempo. Verde: a regra vale. Laranja: aprovada, mas ainda sem vigor. Linhas vermelhas: versões</text>
+<text x="20" y="396" font-size="13" fill="#b9c3ca">publicadas nesse intervalo.</text>
+</svg>

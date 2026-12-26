@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 598" width="760" role="img" aria-labelledby="data-model-t data-model-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="data-model-t">Estado e grafo são lidos do histórico, por isso não podem contradizê-lo</title>
+<desc id="data-model-d">As tabelas record, event e release só crescem. As views state e link são calculadas a partir dos eventos.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="598" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Estado e grafo são lidos do histórico, por isso não podem contradizê-lo</text>
+<g transform="translate(0 54)">
+<path d="M430 80.0444L330 80.0444" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(330 80.0444) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M430 80.0444L330 80.0444"/></circle>
+<path d="M113 150L113 256" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(113 256) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M113 150L113 256"/></circle>
+<path d="M492 174L492 214L268 214L268 256" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(268 256) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="4.37s" begin="-0.80s" repeatCount="indefinite" path="M492 174L492 214L268 214L268 256"/></circle>
+<path d="M616 174L616 256" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(616 256) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M616 174L616 256"/></circle>
+<rect x="20" y="10" width="310" height="140" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="20" y="10" width="310" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="34" y="31" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">record</text>
+<text x="34" y="63" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">number</text>
+<text x="316" y="63" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">nunca se repete</text>
+<text x="34" y="87" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">level</text>
+<text x="316" y="87" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">alcance, de 1 a 5</text>
+<text x="34" y="111" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">title, sections</text>
+<text x="316" y="111" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">o texto</text>
+<text x="34" y="135" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">author</text>
+<text x="316" y="135" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">vem da chave</text>
+<rect x="430" y="10" width="310" height="164" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="430" y="10" width="310" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="444" y="31" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">event</text>
+<text x="444" y="63" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">id, at</text>
+<text x="726" y="63" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">ordem e momento</text>
+<text x="444" y="87" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">actor, action</text>
+<text x="726" y="87" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quem fez o quê</text>
+<text x="444" y="111" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">target</text>
+<text x="726" y="111" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">o outro registro</text>
+<text x="444" y="135" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">effective_from</text>
+<text x="726" y="135" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quando passa a valer</text>
+<text x="444" y="159" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">hash</text>
+<text x="726" y="159" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">sela tudo o que veio antes</text>
+<rect x="20" y="256" width="310" height="116" rx="12" fill="#14181b" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect class="wave" x="20" y="256" width="310" height="32" rx="12" fill="#6ee7b7" fill-opacity="0.2"/>
+<text x="34" y="277" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">state (view)</text>
+<text x="34" y="309" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">status</text>
+<text x="316" y="309" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">do último passo</text>
+<text x="34" y="333" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">effective_from</text>
+<text x="316" y="333" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">incluída</text>
+<text x="34" y="357" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">effective_until</text>
+<text x="316" y="357" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">não incluída</text>
+<rect x="430" y="256" width="310" height="116" rx="12" fill="#14181b" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect class="wave" x="430" y="256" width="310" height="32" rx="12" fill="#6ee7b7" fill-opacity="0.2"/>
+<text x="444" y="277" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">link (view)</text>
+<text x="444" y="309" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">source</text>
+<text x="726" y="309" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">novo ou evidência</text>
+<text x="444" y="333" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">relation</text>
+<text x="726" y="333" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">substitui, sustenta</text>
+<text x="444" y="357" font-size="13" font-weight="700" fill="#6ee7b7" text-anchor="start">target</text>
+<text x="726" y="357" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">o outro registro</text>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="225" y="410" width="310" height="58" rx="12" fill="#14181b"/>
+<rect x="225" y="410" width="310" height="58" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="231" y="420" width="4" height="38" rx="2" fill="#facc15"/>
+</g>
+<text x="245" y="435" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">release</text>
+<text x="245" y="454" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">nome e momento da publicação</text>
+<path transform="translate(504 420) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<line x1="20" y1="544" x2="740" y2="544" stroke="#2a3036"/>
+<text x="20" y="564" font-size="13" fill="#b9c3ca">Modelo de dados. Tabelas azuis e douradas são fatos que só crescem. As verdes são views, calculadas a cada</text>
+<text x="20" y="582" font-size="13" fill="#b9c3ca">leitura.</text>
+</svg>

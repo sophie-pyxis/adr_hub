@@ -1,0 +1,75 @@
+{
+ "captions": {
+  "timeline": "The main case. Releases 1.5.0 and 2.1.0 went out while a new rule was approved but not in force.",
+  "context": "Who uses the hub. Nothing leaves the computer.",
+  "containers": "Where to change what. A new policy touches domain.py only.",
+  "states": "The life of a decision. The end of the old rule is the start of the new one, so there is no gap.",
+  "acceptance": "What the hub asks before it says yes.",
+  "overlap": "The overlap that the test forces. The wait is what keeps the numbers different.",
+  "accents": "Why the old search found nothing, and what changed.",
+  "data-model": "What is stored and what is calculated.",
+  "tampering": "What happens when somebody changes the file with another tool.",
+  "measures": "The same attacks and the same words against both versions."
+ },
+ "decisions": [
+  {
+   "file": "0001-rules-in-the-domain",
+   "choice": "Rules are data in one module.",
+   "reason": "They can be read without the API."
+  },
+  {
+   "file": "0002-second-person",
+   "choice": "Nobody accepts their own record.",
+   "reason": "A decision needs a second look."
+  },
+  {
+   "file": "0003-database-numbers",
+   "choice": "The database gives the number.",
+   "reason": "Counting rows gives one number twice."
+  },
+  {
+   "file": "0004-sqlite-first",
+   "choice": "SQLite until it hurts.",
+   "reason": "One file, and no server to run."
+  },
+  {
+   "file": "0005-status-from-history",
+   "choice": "Status is read from the history.",
+   "reason": "A stored status can disagree with it."
+  },
+  {
+   "file": "0006-readers-never-wait",
+   "choice": "Readers never wait.",
+   "reason": "A slow writer must not stop the readers."
+  },
+  {
+   "file": "0007-search-without-accents",
+   "choice": "Search ignores accents.",
+   "reason": "People type one word in many ways."
+  },
+  {
+   "file": "0008-two-dates",
+   "choice": "Approval and effect are two dates.",
+   "reason": "The newest document is not always the rule."
+  },
+  {
+   "file": "0009-local-keys",
+   "choice": "Keys are shown once and stored as hashes.",
+   "reason": "A copied file must not open the door."
+  },
+  {
+   "file": "0010-sealed-history",
+   "choice": "Each event seals the ones before.",
+   "reason": "Triggers stop code, not people with the file."
+  }
+ ],
+ "limits": [
+  "Keys are fine for one team on one computer. A company needs single sign-on and HTTPS.",
+  "Seals show a change; they do not prevent it. A file rewritten as a whole is found only with a seal kept elsewhere.",
+  "A decision has no field for system or channel. If two rules cover one subject, the hub shows both.",
+  "Search finds the start of words, not the middle, and it knows no synonyms.",
+  "One writer at a time, on one computer. This mode of SQLite does not work on a network drive.",
+  "History cannot be erased, so keep personal data out of the texts.",
+  "The bank, the people and the decisions are invented. The counts show the mechanism, not a market average."
+ ]
+}
