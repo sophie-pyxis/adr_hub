@@ -100,7 +100,7 @@ def _card(x: float, y: float, size: float, tilt: float, light: float, delay: flo
         # Place and tilt.
         f'<g transform="translate({x:.1f} {y:.1f}) rotate({tilt})"><g class="float" style="animation-delay:-{delay:g}s">'
         # Halo first, then a dark plate, so no line shines through old paper.
-        f'{halo}<rect x="{-size / 2:g}" y="{-size * 0.34:g}" width="{size:g}" height="{size * 0.68:g}" fill="{NIGHT}"/>'
+        f'{halo}<rect x="{-size / 2:g}" y="{-size * 0.34:g}" width="{size:g}" height="{size * 0.68:g}" rx="{size * 0.06:g}" fill="{NIGHT}"/>'
         # The paper with its light.
         f'<g opacity="{light}"><rect x="{-size / 2:g}" y="{-size * 0.34:g}" width="{size:g}" height="{size * 0.68:g}" '
         # A thin border separates the card from the sky.
