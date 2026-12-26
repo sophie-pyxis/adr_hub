@@ -25,6 +25,9 @@ import os
 # The database ships with Python, so there is nothing to install.
 import sqlite3
 
+# A clock for the patience, and a pause between two attempts.
+import time
+
 # The type of a function that yields once.
 from collections.abc import Iterator
 
@@ -217,10 +220,32 @@ class Store:
             elif version != VERSION:
                 # The file is left exactly as it was.
                 raise StoreError(f"{self.path} has format {version}, and this program needs {VERSION}. Use a new file.")
+        # From here on, readers and the writer do not block each other.
+        self.use_wal()
+
+    # Apart from __init__, so a test can call it at the worst moment.
+    def use_wal(self) -> None:
+        """Switch the file to the write-ahead log; the setting stays in the file."""
         # Outside a transaction, because SQLite refuses to change the mode inside one.
         with closing(self.connect()) as db:
-            # In this mode readers never wait for a writer; the setting stays in the file.
-            db.execute("PRAGMA journal_mode = WAL")
+            # The same patience as for a normal write.
+            deadline = time.monotonic() + WAIT
+            # The mode can only change while nobody else uses the file, and SQLite does not wait here by itself.
+            while True:
+                # Another process may be creating the same file right now.
+                try:
+                    # When the file has this mode already, nothing is written.
+                    db.execute("PRAGMA journal_mode = WAL")
+                    # The file is ready.
+                    return
+                # The file is in use.
+                except sqlite3.OperationalError:
+                    # After the last chance the error is real.
+                    if time.monotonic() > deadline:
+                        # The original message says what happened.
+                        raise
+                    # A short pause lets the other process finish.
+                    time.sleep(0.02)
 
     # A method of its own, so a test can watch and pause the connection.
     def connect(self) -> sqlite3.Connection:

@@ -26,6 +26,9 @@ import threading
 # Threads send requests at the same time.
 from concurrent.futures import ThreadPoolExecutor
 
+# closing() ends a connection even after an error.
+from contextlib import closing
+
 # Paths work the same on all systems.
 from pathlib import Path
 
@@ -182,6 +185,33 @@ def test_several_processes_share_one_sequence(tmp_path: Path) -> None:
     with Store(path).transaction(write=False) as db:
         # Every event builds on the one before.
         assert broken_event(db) is None
+
+
+# Found by the test above, which failed twice in 480 starts; here the bad moment is certain.
+def test_opening_a_new_file_waits_for_another_process(tmp_path: Path) -> None:
+    """SQLite does not wait by itself when the journal mode changes, so the store must do it."""
+    # A complete file.
+    store = Store(tmp_path / "new.db")
+    # Another process that works on the file before it has the new mode.
+    other = sqlite3.connect(store.path, isolation_level=None, check_same_thread=False)
+    # The mode of a file that was created a moment ago.
+    other.execute("PRAGMA journal_mode = DELETE")
+    # The other process is writing.
+    other.execute("BEGIN IMMEDIATE")
+    # It finishes a little later.
+    finish = threading.Timer(0.2, other.execute, ["COMMIT"])
+    # The clock starts now.
+    finish.start()
+    # Without patience this line raises "database is locked".
+    store.use_wal()
+    # The timer thread has ended.
+    finish.join()
+    # Python warns about connections that stay open.
+    other.close()
+    # An old connection remembers the old mode, so a new one is asked.
+    with closing(store.connect()) as fresh:
+        # The file itself carries the mode.
+        assert fresh.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
 
 
 # Failed on version 2: a read took the write lock and waited ten seconds.
