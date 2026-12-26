@@ -8,6 +8,8 @@ Encontre a decisão de arquitetura que estava em vigor em um dia, com um histór
 
 > **Projeto de código aberto** de Sophie Pyxis, escrito para a minha própria prática e para mentoria de arquitetos. Tenho mais de 12 anos em dados, incluindo pesquisa, e já liderei e contratei times de dados.
 
+> **Por que este repositório foi refeito.** Ele substitui uma versão anterior minha. Em 2026, refiz a arquitetura, o código, os testes e a documentação com os padrões que aprendi na prática e que hoje ensino em mentorias. O resultado é um case para estudar, apresentar e discutir.
+
 **[Abra a página interativa](https://sophie-pyxis.github.io/adr_hub/pt/)**: escolha um dia, substitua uma decisão e busque com e sem o defeito dos acentos.
 
 ## Em um minuto

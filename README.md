@@ -8,6 +8,8 @@ Find the architecture decision that was in force on a given day, with a history 
 
 > **Open-source project** by Sophie Pyxis, written for my own practice and for mentoring architects. I have 12+ years in data, including research, and have led and hired data teams.
 
+> **Why this repository was rebuilt.** It replaces an earlier version of mine. In 2026 I rebuilt the architecture, code, tests and documentation with the standards I learned in practice and now teach as a mentor. The result is a case to study, present and discuss.
+
 **[Open the interactive page](https://sophie-pyxis.github.io/adr_hub/)**: pick a day, replace a decision, and search with and without the accent bug.
 
 ## In one minute
