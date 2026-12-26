@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.terraform/
+infra/build/
+lake/
+spark-warehouse/
+metastore_db/
+derby.log
+*.db
+.env
+.DS_Store
