@@ -1,29 +1,77 @@
+# How the package is built; pip reads this part first.
 [build-system]
-requires = ["setuptools>=77"]
+# setuptools reads the licence field in its current form from version 77.
+requires = ["setuptools>=77", "wheel"]
+# The backend that turns the source into a wheel.
 build-backend = "setuptools.build_meta"
 
+# What the package is, for pip and for people.
 [project]
+# The name that pip shows; the import name is adr_hub.
 name = "adr-hub"
-version = "2.0.0"
-description = "Architecture decisions with rules, owners and a history that the API cannot edit."
+# Version 3 changes the shape of the file, so the first number moves.
+version = "3.0.0"
+# One sentence that says why the package exists.
+description = "Find the architecture decision that was in force on a date, with a history that nobody can edit."
+# The front page doubles as the package description.
 readme = "README.md"
-requires-python = ">=3.11"
+# Generic aliases with `type` need 3.12.
+requires-python = ">=3.12"
+# The permission to reuse, in the SPDX short form.
 license = "MIT"
+# Authorship stays with the person who wrote it.
 authors = [{ name = "Sophie Pyxis" }]
+# Web framework, web server and input checks; the database is in the standard library.
 dependencies = ["fastapi>=0.115", "uvicorn>=0.32", "pydantic>=2.9"]
 
+# Tools for people who change the code.
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8", "httpx>=0.27"]
+# httpx2 is the client that the test tool of Starlette asks for.
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "httpx2>=2"]
 
+# Where the code lives, for the wheel.
 [tool.setuptools.packages.find]
+# The src folder stops tests from importing files that are not installed.
 where = ["src"]
 
+# Files that are not Python but must travel in the wheel.
+[tool.setuptools.package-data]
+# Without this line a normal install would have no web page and no sample.
+adr_hub = ["web/*", "sample.json"]
+
+# How the tests are found and run.
 [tool.pytest.ini_options]
+# Only this folder holds tests.
 testpaths = ["tests"]
+# A new warning is a future failure, so it stops the build today.
+filterwarnings = ["error"]
 
+# Style rules, checked by one tool.
 [tool.ruff]
-line-length = 100
-src = ["src", "tests"]
+# Room for a line and the comment beside it.
+line-length = 120
+# Folders whose imports count as our own.
+src = ["src", "tests", "tools"]
 
+# Families of mistakes that the tool looks for.
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+# Errors, imports, old syntax, likely bugs, needless code and unclear returns.
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RET"]
+
+# Two exceptions, each with its reason.
+[tool.ruff.lint.per-file-ignores]
+# tasks.py runs with the Python of the reader, which may be too old and needs a clear message.
+"tasks.py" = ["UP036"]
+# Pieces of SVG and HTML are easier to read on one line than cut in the middle.
+"tools/*.py" = ["E501"]
+# The tools folder is added to the path before the import.
+"tests/test_tools.py" = ["E402"]
+
+# Type rules, so a wrong value is found before the code runs.
+[tool.mypy]
+# Every function must say what it takes and returns.
+strict = true
+# Product, build tools and tests all follow the rule.
+files = ["src", "tools", "tests"]
+# A list works on every system; a colon would break on Windows.
+mypy_path = ["src", "tools", "tests"]

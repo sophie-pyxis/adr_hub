@@ -1,16 +1,52 @@
+# Checks every push with the same commands that a person runs.
 name: ci
+# The two moments when code can break the main branch.
 on:
+  # After each push to the main branch.
   push: { branches: [main] }
+  # Before a contribution from somebody else is merged.
   pull_request:
+# The job only reads the code, so a stolen token could not write.
 permissions: { contents: read }
+# Two jobs run side by side.
 jobs:
+  # Lint and tests on every system that the README promises.
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # One run per system and Python version.
+    strategy:
+      # Show every broken combination, not only the first.
+      fail-fast: false
+      # The oldest supported Python and the newest one.
+      matrix: { os: [ubuntu-latest, macos-latest, windows-latest], python: ["3.12", "3.15"] }
+    # The system comes from the matrix.
+    runs-on: ${{ matrix.os }}
+    # A stuck test must not block the queue for hours.
+    timeout-minutes: 20
+    # The steps in order.
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - run: pip install -e ".[dev]"
-      - run: ruff check . && ruff format --check .
-      - run: pytest -q
+      # Actions are pinned by commit, because a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 of the official action
+      # The Python that creates the environment.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 of the official action
+        # The version comes from the matrix.
+        with: { python-version: "${{ matrix.python }}", allow-prereleases: true }
+      # Style, format, types and explanations.
+      - run: python tasks.py lint
+      # All tests, offline.
+      - run: python tasks.py test
+  # Looks for keys and passwords in the whole history.
+  secrets:
+    # The scanner needs Linux only.
+    runs-on: ubuntu-latest
+    # The scan takes seconds; five minutes is plenty.
+    timeout-minutes: 5
+    # The steps in order.
+    steps:
+      # The code of this repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 of the official action
+        # Zero means all commits, because an old secret is still a secret.
+        with: { fetch-depth: 0 }
+      # Fails the build when it finds a secret.
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0 of the scanner
+        # The token lets the scanner read the pushed commits.
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
