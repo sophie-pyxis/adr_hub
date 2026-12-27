@@ -10,7 +10,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-
 # Git on Windows changes line ends by default; what we write must arrive byte for byte.
 EXACT = ("-c", "core.autocrlf=false")
 

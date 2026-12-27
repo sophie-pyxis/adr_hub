@@ -134,8 +134,13 @@ def _keep_private(folder: Path) -> None:
     if not WINDOWS:
         folder.chmod(0o700)
         return
+    # By full name: Git Bash has another program called whoami.
+    tools = Path(os.environ.get("SYSTEMROOT", "C:/Windows")) / "System32"
     said = subprocess.run(
-        ["whoami", "/user", "/fo", "csv", "/nh"], stdin=subprocess.DEVNULL, capture_output=True, check=True
+        [str(tools / "whoami.exe"), "/user", "/fo", "csv", "/nh"],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        check=True,
     ).stdout.decode(errors="replace")
     person = re.search(r"S-1-[\d-]+", said)
     if not person:
@@ -144,7 +149,7 @@ def _keep_private(folder: Path) -> None:
     # The other two are the system and the administrators, by their fixed numbers.
     rights = [f"*{who}:(OI)(CI)F" for who in (person[0], "S-1-5-18", "S-1-5-32-544")]
     done = subprocess.run(
-        ["icacls", str(folder), "/inheritance:r", "/grant:r", *rights],
+        [str(tools / "icacls.exe"), str(folder), "/inheritance:r", "/grant:r", *rights],
         stdin=subprocess.DEVNULL,
         capture_output=True,
         check=False,
