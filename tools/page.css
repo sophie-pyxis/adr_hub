@@ -19,7 +19,7 @@ a { color: var(--sky); }
 /* The bar at the top shows how much of the page was read. */
 .progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--mint); z-index: 8; }
 /* The menu stays in sight and scrolls sideways on a phone. */
-nav { position: sticky; top: 0; z-index: 7; display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; padding: .7rem 1rem; background: rgb(11 13 14 / .94); border-bottom: 1px solid var(--line); white-space: nowrap; }
+nav { position: sticky; top: 0; z-index: 7; display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: .7rem 1rem; background: rgb(11 13 14 / .94); border-bottom: 1px solid var(--line); white-space: nowrap; }
 /* Menu links are quiet until they are current. */
 nav a { color: var(--soft); text-decoration: none; padding: .3rem 0; border-bottom: 2px solid transparent; }
 /* The current section has a line as well as a colour. */

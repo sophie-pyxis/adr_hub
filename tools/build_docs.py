@@ -686,6 +686,8 @@ def page(results: Any) -> Page:
         limits=CONTENT["limits"],  # what is missing
         # Each choice with its reason.
         decisions=decisions,
+        # The version in development, apart from the measured one.
+        following=(CONTENT["version4"]["title"], CONTENT["version4"]["lead"], CONTENT["version4"]["rows"]),
         simulator_title="Try it: which rule counted that day?",  # the question of the simulator
         pictures=[("img/dev/archive-to-building.jpeg", PICTURE, ARTICLE)],  # one picture that explains the idea
         data=data,  # the invented year

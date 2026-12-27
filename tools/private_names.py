@@ -21,7 +21,9 @@ def main() -> int:
     exact = "|".join(re.escape(t) for t in common)
     loose = "|".join(re.escape(t) for t in terms if t not in common)
     found = 0
-    names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], check=True, capture_output=True, text=True).stdout.splitlines()
+    names = subprocess.run(
+        ["git", "ls-files", "-co", "--exclude-standard"], check=True, capture_output=True, text=True
+    ).stdout.splitlines()
     for name in names:
         try:
             text = Path(name).read_text(encoding="utf-8")
@@ -30,7 +32,9 @@ def main() -> int:
         for phrase in phrases:
             text = text.replace(phrase, "")
         for number, line in enumerate(text.splitlines(), 1):
-            if re.search(rf"(?<![A-Za-z0-9])(?:{exact})(?![A-Za-z0-9])", line) or re.search(rf"(?<![a-z0-9])(?:{loose})(?![a-z0-9])", line, re.I):
+            if re.search(rf"(?<![A-Za-z0-9])(?:{exact})(?![A-Za-z0-9])", line) or re.search(
+                rf"(?<![a-z0-9])(?:{loose})(?![a-z0-9])", line, re.I
+            ):
                 found += 1
                 print(f"{name}:{number}: a private name")
     return 1 if found else 0

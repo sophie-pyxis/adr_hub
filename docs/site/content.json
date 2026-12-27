@@ -61,6 +61,31 @@
    "file": "0010-sealed-history",
    "choice": "Each event seals the ones before.",
    "reason": "Triggers stop code, not people with the file."
+  },
+  {
+   "file": "0011-decisions-as-twins",
+   "choice": "A decision lives in its repository and in the hub.",
+   "reason": "Files are where people edit; the hub is where people ask."
+  },
+  {
+   "file": "0012-postgres-for-the-hub",
+   "choice": "The hub of version 4 uses Postgres.",
+   "reason": "Many agents write at the same time."
+  },
+  {
+   "file": "0013-the-person-decides",
+   "choice": "Agents infer; a person decides in the conversation.",
+   "reason": "A model must not approve its own work."
+  },
+  {
+   "file": "0014-never-more-certain-than-the-evidence",
+   "choice": "No answer is more certain than what was seen.",
+   "reason": "A green light on partial data is a guess."
+  },
+  {
+   "file": "0015-knowledge-is-not-a-decision",
+   "choice": "Knowledge has sources and a date, and binds nobody.",
+   "reason": "Laws and products change."
   }
  ],
  "limits": [
@@ -71,5 +96,35 @@
   "One writer at a time, on one computer. This mode of SQLite does not work on a network drive.",
   "History cannot be erased, so keep personal data out of the texts.",
   "The bank, the people and the decisions are invented. The counts show the mechanism, not a market average."
- ]
+ ],
+ "version4": {
+  "title": "Version 4: used by LLMs first",
+  "lead": "In development on the branch v4. It runs on one computer and was tried on copies of nine public repositories.",
+  "rows": [
+   [
+    "Twins",
+    "Each decision is one file in its repository and one record in the hub, with one identity."
+   ],
+   [
+    "Pulse",
+    "At the start of a session, your LLM brings at most five questions that really need you."
+   ],
+   [
+    "Scope",
+    "A decision counts everywhere, in an area, a project, a repository or a path, for some disciplines or for all."
+   ],
+   [
+    "Differences",
+    "A scan compares all code with the rules and shows each difference, with the decision beside it."
+   ],
+   [
+    "Knowledge",
+    "1,029 items with 3,003 sources inform the agents. Each says when to look again."
+   ],
+   [
+    "Principal architects",
+    "Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers."
+   ]
+  ]
+ }
 }

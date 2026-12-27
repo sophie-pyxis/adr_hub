@@ -198,7 +198,9 @@ def source_files(root: Path) -> list[Path]:
     # Make each name a full path.
     names = [root / name for name in listed.stdout.splitlines()]
     # Version 4 is a product, not a study case: its comments give reasons only, not one per line.
-    names = [p for p in names if not {"architecture_hub", "suite"} & set(p.relative_to(root).parts)]
+    product = {"architecture_hub", "suite", "private_names.py", "build_pack.py"}
+    # A file is left out when any part of its path is on that list.
+    names = [p for p in names if not product & set(p.relative_to(root).parts)]
     # Keep the languages we know, plus the Makefile, and skip deleted files.
     return [p for p in names if (p.suffix in MARKS or p.name == "Makefile") and p.is_file()]
 

@@ -83,6 +83,26 @@ Speed depends on the computer. On an Apple M4 with 10,000 accepted decisions, a 
 | [0008](docs/adr/0008-two-dates.md) | Approval and effect are two dates. | The newest document is not always the rule. |
 | [0009](docs/adr/0009-local-keys.md) | Keys are shown once and stored as hashes. | A copied file must not open the door. |
 | [0010](docs/adr/0010-sealed-history.md) | Each event seals the ones before. | Triggers stop code, not people with the file. |
+| [0011](docs/adr/0011-decisions-as-twins.md) | A decision lives in its repository and in the hub. | Files are where people edit; the hub is where people ask. |
+| [0012](docs/adr/0012-postgres-for-the-hub.md) | The hub of version 4 uses Postgres. | Many agents write at the same time. |
+| [0013](docs/adr/0013-the-person-decides.md) | Agents infer; a person decides in the conversation. | A model must not approve its own work. |
+| [0014](docs/adr/0014-never-more-certain-than-the-evidence.md) | No answer is more certain than what was seen. | A green light on partial data is a guess. |
+| [0015](docs/adr/0015-knowledge-is-not-a-decision.md) | Knowledge has sources and a date, and binds nobody. | Laws and products change. |
+
+## Version 4: used by LLMs first
+
+In development on the branch `v4`, in [src/architecture_hub](src/architecture_hub). Version 3, described above, still runs as before.
+
+| Part | What it does |
+|---|---|
+| Twins | Each decision is one file in its repository and one record in the hub, with one identity. |
+| Pulse | At the start of a session, your LLM brings at most five questions that really need you. |
+| Scope | A decision counts everywhere, in an area, a project, a repository or a path, for some disciplines or for all. |
+| Differences | A scan compares all code with the rules and shows each difference, with the decision beside it. |
+| Knowledge | 1,029 items with 3,003 sources inform the agents. Each says when to look again. |
+| Principal architects | Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers. |
+
+Start here: [Architecture hub](docs/architecture-hub.md). What it does not do yet is in the same document.
 
 ## Limits
 

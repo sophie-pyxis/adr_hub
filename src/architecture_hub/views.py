@@ -11,13 +11,7 @@ from .scope import DISCIPLINES, WHERE
 from .visuals import diagram, diagram_catalog
 
 Spec = dict[str, Any]
-KIND = {
-    "accepted": "platform",
-    "proposed": "step",
-    "superseded": "external",
-    "rejected": "external",
-    "retired": "external",
-}
+KIND = {"accepted": "inforce", "proposed": "waiting", "superseded": "closed", "rejected": "closed", "retired": "closed"}
 
 
 def render(spec: Spec, target: str = "svg") -> str:
@@ -34,14 +28,27 @@ def _node(db: Db, name: str, col: int, focus: bool = False) -> Spec:
             "SELECT d.*, s.name AS home FROM decision d JOIN source s ON s.id = d.source WHERE d.id = %s", (name,)
         ).fetchone()
         assert row
-        label = one_line(row["title"], 44)
+        label = one_line(row["title"], 72)
         return {
             "id": name,
             "label": label,
             "sub": f"{row['home']}:{row['number']} {row['status']}",
-            "kind": KIND.get(row["status"], "step"),
+            "kind": KIND.get(row["status"], "waiting"),
             "col": col,
             "focus": focus,
+        }
+    if name.startswith("K-"):
+        item = db.execute(
+            "SELECT title, checked_on FROM knowledge WHERE id = %s ORDER BY state = 'current' DESC, version DESC LIMIT 1",
+            (name,),
+        ).fetchone()
+        assert item
+        return {
+            "id": name,
+            "label": one_line(item["title"], 72),
+            "sub": f"checked {item['checked_on']}",
+            "kind": "known",
+            "col": col,
         }
     kind, _, rest = name.partition(":")
     text = rest.partition(":")[2] if kind == "code" else rest
@@ -49,9 +56,14 @@ def _node(db: Db, name: str, col: int, focus: bool = False) -> Spec:
         "id": name,
         "label": one_line(text.rsplit("/", 1)[-1], 34),
         "sub": "code" if kind == "code" else "named in the text",
-        "kind": "source" if kind == "code" else "process",
+        "kind": "code" if kind == "code" else "thing",
         "col": col,
     }
+
+
+def _part(part: str | None) -> str:
+    """`a share of it` is our own note for a replacement that several decisions divide between them."""
+    return "" if not part else " in part" if part in ("a share of it", "?") else f": {one_line(part, 22)}"
 
 
 def neighbourhood(db: Db, node: str) -> Spec:
@@ -65,7 +77,7 @@ def neighbourhood(db: Db, node: str) -> Spec:
     for r in rows:
         other, col = (r["target_node"], 2) if r["origin_node"] == node else (r["origin_node"], 0)
         nodes.setdefault(other, _node(db, other, col))
-        label = r["relation"].replace("_", " ") + (f": {one_line(r['part'], 22)}" if r["part"] else "")
+        label = r["relation"].replace("_", " ") + _part(r["part"])
         edges.append(
             {
                 "from": r["origin_node"],
@@ -74,7 +86,7 @@ def neighbourhood(db: Db, node: str) -> Spec:
                 "kind": "was" if r["relation"] == "supersedes" else "data",
             }
         )
-    title = f"{len(rows)} known links" if rows else "No known links yet"
+    title = f"{len(rows)} known link{'s' if len(rows) != 1 else ''}" if rows else "No known links yet"
     return {
         "title": title,
         "represents": "the links of this decision that are more than an inference",

@@ -166,7 +166,9 @@ class KnowledgeHub(ScanHub):
                 lines.append(
                     f"! law as read on {r['checked_on']}; look again by {r['review_by']}; this is not legal advice"
                 )
-            sources = r["sources"] if full else r["sources"][:1]
+            # The law itself comes first when the statement rests on it.
+            ordered = sorted(r["sources"], key=lambda s: r["kind"] == "rule of law" and s["kind"] != "law")
+            sources = ordered if full else ordered[:1]
             for s in sources:
                 lines.append(
                     f"  source {s['kind']}{'' if s['known'] else ' (unknown site)'} {s['url']} {quoted(s['title'], 160)}"

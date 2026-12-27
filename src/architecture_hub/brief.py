@@ -11,6 +11,8 @@ from .db import Db, Row
 from .notation import one_line, quoted
 
 SHOWN = ("stated", "extracted", "cross-checked", "supported by memory", "confirmed")
+# A replacement that several decisions divide, or whose part nobody has named yet.
+UNNAMED = ("a share of it", "?")
 STOP = frozenset(
     [
         "a",
@@ -157,7 +159,7 @@ class Lines:
 
     def link(self, row: Row) -> None:
         start, end = self.name(row["origin_node"]), self.name(row["target_node"])
-        part = f" ({one_line(row['part'], 60)})" if row["part"] else ""
+        part = "" if not row["part"] else " (in part)" if row["part"] in UNNAMED else f" ({one_line(row['part'], 60)})"
         self.out.append(f"{start} -{row['relation']}-> {end}{part} [{row['origin']} L{row['id']}]")
 
     def links(self, node: str, relations: tuple[str, ...] = (), both: bool = True) -> None:
@@ -189,7 +191,13 @@ class Lines:
             (node, list(SHOWN)),
         ).fetchall()
         for row in rows:
-            what = f'the part "{one_line(row["part"], 60)}" of ' if row["part"] else ""
+            what = (
+                ""
+                if not row["part"]
+                else "a part of "
+                if row["part"] in UNNAMED
+                else f'the part "{one_line(row["part"], 60)}" of '
+            )
             name, other = self.name(node), self.name(row["origin_node"])
             self.out.append(f"! {what}{name} is replaced by {other}")
 

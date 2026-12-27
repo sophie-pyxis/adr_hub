@@ -84,6 +84,12 @@ def prose(text: str) -> str:
     return "".join(out)
 
 
+def _which(part: str | None) -> str:
+    if not part:
+        return "This decision is"
+    return "A part of this decision is" if part in ("a share of it", "?") else f"The part “{e(part)}” is"
+
+
 def make_app(hub: KnowledgeHub) -> FastAPI:
     app = FastAPI(title="Architecture hub", docs_url=None, redoc_url=None, openapi_url=None)
     sessions: dict[str, Actor] = {}
@@ -232,7 +238,7 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
                 (d["id"], list(brief.SHOWN)),
             ).fetchall()
             note = "".join(
-                f'<div class="card">{"The part “" + e(r["part"]) + "” is" if r["part"] else "This decision is"} replaced by <a href="/decisions/{r["id"]}">{e(r["title"])}</a>.</div>'
+                f'<div class="card">{_which(r["part"])} replaced by <a href="/decisions/{r["id"]}">{e(r["title"])}</a>.</div>'
                 for r in replaced
             )
             drawing = figure(views.neighbourhood(db, d["id"]))

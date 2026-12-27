@@ -63,6 +63,8 @@ class Page:
     limits: list[str]
     # Decisions: number, choice, reason and link to the record.
     decisions: list[tuple[str, str, str, str]]
+    # The next version: title, sentence and rows of part and meaning; an empty list hides it.
+    following: tuple[str, str, list[list[str]]] = ("", "", [])
     # Title over the simulator.
     simulator_title: str = "Try it"
     # Pictures from the author's articles: file, caption, article address.
@@ -215,6 +217,16 @@ def render(page: Page) -> str:
         # Limits close the page, in plain sight.
         ("limits", "Limits", f'<ul class="list">{limits}</ul>'),
     ]
+    # A next version is announced before the limits, so nobody takes it for the released one.
+    if page.following[2]:
+        # Title for the menu, then the sentence that says how far it is.
+        title, sentence, rows = page.following
+        # One row per part of the next version.
+        table = _table(title, ["Part", "What it does"], rows)
+        # The sentence comes first, because it says that this is not finished.
+        announced = f"<p>{_t(sentence)}</p>{table}"
+        # The limits stay last.
+        sections.insert(-1, ("next", "What is new", announced))
     # The menu is built from the same list, so it cannot go out of date.
     menu = "".join(f'<a href="#{name}">{_t(title)}</a>' for name, title, _ in sections)
     # All sections in one text.

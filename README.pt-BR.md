@@ -83,6 +83,26 @@ A velocidade depende do computador. Em um Apple M4 com 10.000 decisões aceitas,
 | [0008](docs/pt-BR/adr/0008-two-dates.md) | Aprovação e vigência são duas datas. | O documento mais recente nem sempre é a regra. |
 | [0009](docs/pt-BR/adr/0009-local-keys.md) | As chaves aparecem uma vez e são guardadas como hash. | Um arquivo copiado não pode abrir a porta. |
 | [0010](docs/pt-BR/adr/0010-sealed-history.md) | Cada evento sela os anteriores. | Gatilhos param código, não pessoas com o arquivo na mão. |
+| [0011](docs/pt-BR/adr/0011-decisions-as-twins.md) | Uma decisão mora no repositório e no hub. | Nos arquivos as pessoas editam; no hub elas perguntam. |
+| [0012](docs/pt-BR/adr/0012-postgres-for-the-hub.md) | O hub da versão 4 usa Postgres. | Muitos agentes escrevem ao mesmo tempo. |
+| [0013](docs/pt-BR/adr/0013-the-person-decides.md) | Agentes inferem; uma pessoa decide na conversa. | Um modelo não pode aprovar o próprio trabalho. |
+| [0014](docs/pt-BR/adr/0014-never-more-certain-than-the-evidence.md) | Nenhuma resposta é mais certa do que o que foi visto. | Luz verde sobre dado parcial é palpite. |
+| [0015](docs/pt-BR/adr/0015-knowledge-is-not-a-decision.md) | Conhecimento tem fontes e data, e não obriga ninguém. | Leis e produtos mudam. |
+
+## Versão 4: usada primeiro por LLMs
+
+Em desenvolvimento no branch `v4`, em [src/architecture_hub](src/architecture_hub). A versão 3, descrita acima, continua funcionando como antes.
+
+| Parte | O que faz |
+|---|---|
+| Gêmeos | Cada decisão é um arquivo no repositório e um registro no hub, com uma só identidade. |
+| Pulso | No início da sessão, seu LLM traz no máximo cinco perguntas que de fato precisam de você. |
+| Escopo | Uma decisão vale em tudo, em uma área, um projeto, um repositório ou uma pasta, para algumas disciplinas ou para todas. |
+| Diferenças | Uma varredura compara todo o código com as regras e mostra cada diferença, com a decisão ao lado. |
+| Conhecimento | 1.029 itens com 3.003 fontes informam os agentes. Cada um diz quando olhar de novo. |
+| Arquitetos principais | Todo agente trabalha como arquiteto principal de um tipo, e pesquisa leis, normas, teses e artigos. |
+
+Comece aqui: [Hub de arquitetura](docs/pt-BR/architecture-hub.md). O que ele ainda não faz está no mesmo documento.
 
 ## Limites
 

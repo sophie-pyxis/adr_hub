@@ -93,7 +93,7 @@ def test_the_code_belongs_to_the_question(hub: KnowledgeHub, screen: TestClient)
 def test_a_figure_comes_from_the_graph(hub: KnowledgeHub) -> None:
     with transaction(hub.dsn) as db:
         spec = neighbourhood(db, first(hub, "2"))
-    assert spec["title"] == "1 known links" and len(spec["nodes"]) == 2
+    assert spec["title"] == "1 known link" and len(spec["nodes"]) == 2
     assert EVIL not in render(spec)
 
 
