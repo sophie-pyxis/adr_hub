@@ -64,6 +64,9 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--sarif", help="also write the result for code scanning")
     key = sub.add_parser("key", help="create the key of one agent")
     key.add_argument("name")
+    sub.add_parser("screen-key", help="create your own key for the screens")
+    screens = sub.add_parser("screens", help="open the read-only screens on this computer")
+    screens.add_argument("--port", type=int, default=8020)
     sub.add_parser("verify", help="check the seals of the history")
     sub.add_parser("mcp", help="serve MCP on standard input and output; needs ADR_HUB_KEY")
     sub.add_parser("stop", help="stop the local Postgres")
@@ -153,6 +156,15 @@ def run(arguments: list[str] | None = None) -> int:
         print(hub.code(o.person, o.question))
     elif o.command == "key":
         print(create(hub.dsn, o.name, o.person, "agent"))
+    elif o.command == "screen-key":
+        print(create(hub.dsn, f"{o.person} screen", o.person, "person"))
+    elif o.command == "screens":
+        import uvicorn
+
+        from .web import make_app
+
+        print(f"http://127.0.0.1:{o.port}")
+        uvicorn.run(make_app(hub), host="127.0.0.1", port=o.port, log_level="warning")
     elif o.command == "verify":
         with transaction(hub.dsn) as db:
             event = broken_event(db)

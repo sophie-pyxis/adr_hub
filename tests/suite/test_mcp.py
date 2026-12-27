@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -108,7 +109,7 @@ def test_no_tool_takes_an_answer_from_the_model(hub: ScanHub) -> None:
     tools = asyncio.run(names())
     assert tools["arch_decide"] == {"questions"}
     assert not {"arch_connect", "arch_code", "arch_delete"} & tools.keys()
-    assert len(tools) == 10
+    assert len(tools) == 11
 
 
 def test_text_from_files_stays_quoted_data(hub: ScanHub) -> None:
@@ -253,3 +254,11 @@ def test_rules_and_scans_through_the_front_door(hub: ScanHub) -> None:
     )
     assert "! broken by rule src/load.py:1" in call(hub, "arch_check", {"repository": "shop", "mode": "full"})
     assert "for src/load.py: D1 D2" in call(hub, "arch_check", {"repository": "shop", "files": ["src/load.py"]})
+
+
+def test_drawing(hub: ScanHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("architecture_hub.server.HOME", tmp_path)
+    assert "decision |" in call(hub, "arch_draw", {"need": "compare options with weights"})
+    file = Path(call(hub, "arch_draw", {"decision": "shop:1"}).split("file ")[1])
+    assert "<svg" in file.read_text(encoding="utf-8")
+    assert "the spec is not complete" in call(hub, "arch_draw", {"spec": {"type": "matrix", "title": "x"}})

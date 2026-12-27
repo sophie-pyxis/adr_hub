@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import functools
+import hashlib
+import json
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
@@ -10,8 +12,8 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp_types import ElicitRequest, ElicitRequestFormParams, ElicitResult, InputRequiredResult, ToolAnnotations
 from pydantic import BaseModel, Field
 
-from . import brief
-from .db import Actor, transaction
+from . import brief, views
+from .db import HOME, Actor, transaction
 from .hub import Hub, Refused, twin_state
 from .identity import short_revision
 from .notation import LEGEND, fit, one_line, quoted
@@ -414,6 +416,46 @@ def make_server(hub: ScanHub, actor: Actor) -> MCPServer[None]:
             evidence=evidence,
         )
         return f"drafted {identity}; bring {question} to the person with arch_decide"
+
+    @server.tool(annotations=ADD, structured_output=False)
+    @_refusals
+    def arch_draw(
+        need: str = "",
+        decision: str = "",
+        kind: Literal["links", "scope"] = "links",
+        spec: dict[str, Any] | None = None,
+    ) -> str:
+        """Draw a figure in the house style. `decision` draws its links from the graph, `kind="scope"` draws where all decisions count, and `spec`
+        draws your own figure. With only `need`, it says which kinds of figure answer that need and what their spec holds."""
+        if spec is None and not decision and kind == "links":
+            if not need:
+                raise Refused("say what the reader needs to see, name a decision, or send a spec")
+            from .visuals.examples import EXAMPLES
+
+            lines = []
+            for choice in views.pick(need):
+                lines.append(f"{choice['id']} | {choice['job']}; use for {choice['use']}; not for {choice['avoid']}")
+                if example := EXAMPLES.get(choice["id"]):
+                    lines.append(f"  example spec {json.dumps(example, ensure_ascii=False)[:700]}")
+            return "\n".join(lines) or "no figure fits these words; a table may be better"
+        if spec is None:
+            with transaction(hub.dsn) as db:
+                spec = (
+                    views.by_scope(db) if kind == "scope" else views.neighbourhood(db, hub.decision(db, decision)["id"])
+                )
+        try:
+            text = views.render(spec, "page")
+        except (KeyError, TypeError, IndexError, AttributeError, StopIteration) as error:
+            raise Refused(
+                f"the spec is not complete: {type(error).__name__} {error}; ask with `need` for an example"
+            ) from None
+        folder = HOME / "figures"
+        folder.mkdir(parents=True, exist_ok=True)
+        file = folder / f"{hashlib.sha256(text.encode()).hexdigest()[:12]}.html"
+        file.write_text(text, encoding="utf-8")
+        return (
+            f"{one_line(str(spec.get('title', 'figure')))} | {one_line(str(spec.get('represents', '')))}\nfile {file}"
+        )
 
     @server.tool(
         annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False),
