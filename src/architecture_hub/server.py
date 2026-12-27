@@ -213,8 +213,10 @@ def make_server(hub: KnowledgeHub, actor: Actor) -> MCPServer[None]:
                     lines.in_force(row["id"])
                     if n < 3:
                         lines.section(row["id"], "decision", 300)
+                shared = hub.learn(db, question, 2)
+                out = lines.out or ["no decision uses these words"]
                 return fit(
-                    lines.out or ["nothing found | no decision uses these words"], budget, head=f"found={len(hits)}"
+                    [*out, *hub.knowledge_lines(shared)], budget, head=f"decisions={len(hits)} knowledge={len(shared)}"
                 )
             if decision:
                 node = hub.decision(db, decision)["id"]
@@ -398,15 +400,15 @@ def make_server(hub: KnowledgeHub, actor: Actor) -> MCPServer[None]:
                 for r in s.resources
             ]
             out.append(one(functools.partial(hub.observe, who(), "agent", s.scope, shaped, complete=False)))
-        for r in research or []:
-            found = [s.model_dump() for s in r.sources]
+        for study in research or []:
+            found = [s.model_dump() for s in study.sources]
             told: dict[str, Any] = {
-                "disciplines": r.disciplines,
-                "refreshes": r.refreshes,
-                "law": r.law,
-                "jurisdiction": r.jurisdiction,
+                "disciplines": study.disciplines,
+                "refreshes": study.refreshes,
+                "law": study.law,
+                "jurisdiction": study.jurisdiction,
             }
-            out.append(one(functools.partial(hub.research, who(), r.says, r.title, found, **told)))
+            out.append(one(functools.partial(hub.research, who(), study.says, study.title, found, **told)))
         return "\n".join(out) or "nothing was sent"
 
     @server.tool(annotations=ADD, structured_output=False)
