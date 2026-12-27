@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from architecture_hub.db import Actor, transaction
 from architecture_hub.keys import create
 from architecture_hub.scans import ScanHub
-from architecture_hub.views import neighbourhood, pick, render
+from architecture_hub.views import neighbourhood, numbers, pick, render
 from architecture_hub.visuals.examples import EXAMPLES
 from architecture_hub.web import make_app
 
@@ -107,3 +107,10 @@ def test_every_kind_of_figure_renders(name: str, width: int | None) -> None:
 def test_the_chooser_speaks_two_languages() -> None:
     assert pick("compare options with weights")[0]["id"] == "decision"
     assert pick("quem é dono de quê")[0]["id"] == "matrix"
+
+
+def test_no_rule_means_nobody_knows(hub: ScanHub) -> None:
+    hub.scan(Actor("ana"), "shop", full=True)
+    with transaction(hub.dsn) as db:
+        tile = numbers(db)["items"][-1]
+    assert (tile["value"], tile["note"]) == ("?", "no rule is in force yet")

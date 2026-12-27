@@ -11,7 +11,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from architecture_hub.db import LocalServer, prepare
+from architecture_hub.db import LocalServer, binaries, prepare
 
 ADR = """# {number}: {title}
 
@@ -71,6 +71,10 @@ def server() -> Iterator[str]:
     if named := os.environ.get("ADR_HUB_TEST_DSN"):
         yield named
         return
+    try:
+        binaries()
+    except RuntimeError as error:
+        pytest.skip(str(error))
     # A socket path has a limit of about 100 characters, so the folder is short.
     folder = Path(tempfile.mkdtemp(prefix="ah-", dir="/tmp"))
     local = LocalServer(folder)

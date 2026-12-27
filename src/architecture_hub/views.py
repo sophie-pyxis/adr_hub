@@ -107,7 +107,8 @@ def by_scope(db: Db) -> Spec:
     }
 
 
-def numbers(db: Db, differences: int | None) -> Spec:
+def numbers(db: Db) -> Spec:
+    differences, basis = last_scan(db)
     row = db.execute(
         "SELECT count(*) FILTER (WHERE status = 'accepted') AS force, count(*) FILTER (WHERE status = 'superseded') AS old, count(*) FILTER (WHERE confirmed) AS sure, "
         "count(*) AS n, (SELECT count(*) FROM question WHERE state = 'open') AS open FROM decision"
@@ -126,7 +127,7 @@ def numbers(db: Db, differences: int | None) -> Spec:
             "label": "Differences",
             "value": "?" if differences is None else differences,
             "tone": "bad" if differences else "",
-            "note": "in the last scan" if differences is not None else "nothing was scanned",
+            "note": basis,
         },
     ]
     return {
@@ -137,9 +138,17 @@ def numbers(db: Db, differences: int | None) -> Spec:
     }
 
 
-def last_scan(db: Db) -> int | None:
-    """Differences of the newest full scan of each repository, added up."""
+def last_scan(db: Db) -> tuple[int | None, str]:
+    """Differences of the newest full scan of each repository, and what that number rests on. Without a rule, nobody knows."""
     rows: list[Row] = db.execute(
         "SELECT DISTINCT ON (subject) (detail->>'differences')::int AS n FROM event WHERE action = 'scanned' AND (detail->>'full')::boolean ORDER BY subject, id DESC"
     ).fetchall()
-    return sum(r["n"] for r in rows) if rows else None
+    one = db.execute(
+        "SELECT (SELECT count(*) FROM source) AS sources, (SELECT count(*) FROM rule WHERE state = 'accepted') AS rules"
+    ).fetchone()
+    assert one
+    if not one["rules"]:
+        return None, "no rule is in force yet"
+    if not rows:
+        return None, "nothing was scanned"
+    return sum(r["n"] for r in rows), f"{len(rows)} of {one['sources']} repositories, {one['rules']} rules"

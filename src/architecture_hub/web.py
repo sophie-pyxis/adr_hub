@@ -155,7 +155,7 @@ def make_app(hub: ScanHub) -> FastAPI:
     @app.get("/")
     def overview() -> HTMLResponse:
         with transaction(hub.dsn) as db:
-            body = figure(views.numbers(db, views.last_scan(db))) + figure(views.by_scope(db))
+            body = figure(views.numbers(db)) + figure(views.by_scope(db))
         return page(
             "Do our decisions still hold?",
             "What is in force, what waits for you, and where reality differs.",
