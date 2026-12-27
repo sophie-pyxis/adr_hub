@@ -44,6 +44,8 @@ class Work:
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Test")
         self.git("config", "user.email", "test@example.invalid")
+        # A test decides its own line ends; Git on Windows would change them.
+        self.git("config", "core.autocrlf", "false")
 
     def git(self, *words: str) -> str:
         return subprocess.run(
