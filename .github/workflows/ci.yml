@@ -1,9 +1,9 @@
 # Checks every push with the same commands that a person runs.
 name: ci
-# The two moments when code can break the main branch.
+# The two moments when code can bring a problem.
 on:
-  # After each push to the main branch, and to version 4 while it is in development.
-  push: { branches: [main, v4] }
+  # After each push, so that a problem is seen before it reaches the main branch.
+  push: { branches: ["**"] }
   # Before a contribution from somebody else is merged.
   pull_request:
 # The job only reads the code, so a stolen token could not write.

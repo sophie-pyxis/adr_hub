@@ -109,7 +109,7 @@
  ],
  "version4": {
   "title": "Version 4: used by LLMs first",
-  "lead": "In development on the branch v4. It runs on one computer and was tried on copies of nine public repositories.",
+  "lead": "In development. It runs on Windows, macOS and Linux and was tried on copies of nine public repositories.",
   "rows": [
    [
     "Twins",

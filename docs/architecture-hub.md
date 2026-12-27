@@ -42,7 +42,7 @@ sudo dnf install git postgresql-server pipx   # Fedora, Red Hat
 Then, on every system:
 
 ```sh
-git clone --branch v4 https://github.com/sophie-pyxis/adr_hub
+git clone https://github.com/sophie-pyxis/adr_hub
 cd adr_hub
 uv tool install .                    # or: pipx install .
 adr-hub check                        # says what it found, or the command for what is missing
@@ -149,4 +149,4 @@ On 27 December 2026, on temporary copies of 11 public repositories of the author
 - The company login was checked with invented tokens, not with a real company. The load balancer of AWS signs in another form and is not supported.
 - Roles inside the hub, an end date for agent keys, and a limit of calls.
 - The dense notation saves tokens (31% against JSON on the 74 decisions), but nobody measured yet whether an LLM answers as well with it.
-- Alpine and Windows on ARM. Each push installs and uses the hub on Windows, macOS, Ubuntu and Fedora: [results](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml?query=branch%3Av4).
+- Alpine and Windows on ARM. Each push installs and uses the hub on Windows, macOS, Ubuntu and Fedora: [results](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml?query=branch%3Amain).

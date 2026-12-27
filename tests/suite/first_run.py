@@ -21,6 +21,8 @@ ADR = "# 0001: Uma decisão\n\n**Status:** accepted\n\n## Context\n\nPor quê.\n
 
 
 def main(command: str) -> None:
+    # The commands run in another folder, so a path from here would be lost.
+    command = os.path.abspath(shutil.which(command) or sys.exit(f"{command} was not found"))
     home = Path(tempfile.mkdtemp(prefix="ah-first-", dir="/tmp" if os.name == "posix" else None))
     env = os.environ | {
         "ADR_HUB_HOME": str(home / "hub data"),

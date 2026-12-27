@@ -129,6 +129,30 @@ def _alone(file: Path) -> Iterator[None]:
             yield
 
 
+def _keep_private(folder: Path) -> None:
+    """Only this person, and the system itself, may read the folder."""
+    if not WINDOWS:
+        folder.chmod(0o700)
+        return
+    said = subprocess.run(
+        ["whoami", "/user", "/fo", "csv", "/nh"], stdin=subprocess.DEVNULL, capture_output=True, check=True
+    ).stdout.decode(errors="replace")
+    person = re.search(r"S-1-[\d-]+", said)
+    if not person:
+        raise RuntimeError("Windows did not say who you are, so the folder of the hub cannot be made private")
+    # The person is named, and not only the group of administrators: Postgres gives up the rights of that group.
+    # The other two are the system and the administrators, by their fixed numbers.
+    rights = [f"*{who}:(OI)(CI)F" for who in (person[0], "S-1-5-18", "S-1-5-32-544")]
+    done = subprocess.run(
+        ["icacls", str(folder), "/inheritance:r", "/grant:r", *rights],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        check=False,
+    )
+    if done.returncode:
+        raise RuntimeError(f"the folder {folder} could not be made private: {done.stderr.decode(errors='replace')}")
+
+
 class LocalServer:
     """A Postgres of our own, for this person on this computer.
 
@@ -225,8 +249,8 @@ class LocalServer:
 
     def start(self, *options: str) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
-        # Windows keeps the folder of a person private by itself.
-        self.folder.chmod(0o700)
+        if not self.data.exists():
+            _keep_private(self.folder)
         with _alone(self.folder / "starting"):
             if not self.data.exists():
                 self._create()

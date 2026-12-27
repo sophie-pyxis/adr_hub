@@ -374,7 +374,7 @@
  "Knowledge has sources and a date, and binds nobody.": "Conhecimento tem fontes e data, e não obriga ninguém.",
  "Laws and products change.": "Leis e produtos mudam.",
  "Version 4: used by LLMs first": "Versão 4: usada primeiro por LLMs",
- "In development on the branch v4. It runs on one computer and was tried on copies of nine public repositories.": "Em desenvolvimento no branch v4. Roda em um computador e foi testada em cópias de nove repositórios públicos.",
+ "In development. It runs on Windows, macOS and Linux and was tried on copies of nine public repositories.": "Em desenvolvimento. Roda em Windows, macOS e Linux e foi testada em cópias de nove repositórios públicos.",
  "Part": "Parte",
  "What it does": "O que faz",
  "What is new": "O que há de novo",

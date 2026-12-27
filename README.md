@@ -93,7 +93,7 @@ Speed depends on the computer. On an Apple M4 with 10,000 accepted decisions, a 
 
 ## Version 4: used by LLMs first
 
-In development on the branch `v4`, in [src/architecture_hub](src/architecture_hub). Version 3, described above, still runs as before.
+In development, in [src/architecture_hub](src/architecture_hub). Version 3, described above, still runs as before.
 
 | Part | What it does |
 |---|---|

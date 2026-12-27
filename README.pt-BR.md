@@ -93,7 +93,7 @@ A velocidade depende do computador. Em um Apple M4 com 10.000 decisões aceitas,
 
 ## Versão 4: usada primeiro por LLMs
 
-Em desenvolvimento no branch `v4`, em [src/architecture_hub](src/architecture_hub). A versão 3, descrita acima, continua funcionando como antes.
+Em desenvolvimento, em [src/architecture_hub](src/architecture_hub). A versão 3, descrita acima, continua funcionando como antes.
 
 | Parte | O que faz |
 |---|---|

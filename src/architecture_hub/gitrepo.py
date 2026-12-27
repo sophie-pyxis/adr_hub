@@ -11,6 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+# Git on Windows changes line ends by default; what we write must arrive byte for byte.
+EXACT = ("-c", "core.autocrlf=false")
+
+
 class GitError(RuntimeError):
     """Git refused; the message says what to do."""
 
@@ -39,7 +43,7 @@ class GitRepo:
         # Never our own input: it may carry MCP, and on Windows a program that shares it can wait for ever.
         done = subprocess.run(command, input=(data or "").encode(), capture_output=True, check=False)
         if done.returncode:
-            raise GitError(done.stderr.decode(errors="replace").strip() or f"git {words[0]} failed")
+            raise GitError(done.stderr.decode(errors="replace").strip() or f"git {' '.join(words[:3])} failed")
         return done.stdout.decode(errors="replace")
 
     def root_commit(self) -> str:
@@ -179,8 +183,8 @@ class GitRepo:
 
     def _commit(self, folder: Path, files: dict[str, str], message: str) -> str:
         self._write(folder, files)
-        self._git("add", "--", *files, at=folder)
-        self._git("commit", "-q", "-m", message, "--", *files, at=folder)
+        self._git(*EXACT, "add", "--", *files, at=folder)
+        self._git(*EXACT, "commit", "-q", "-m", message, "--", *files, at=folder)
         return self._git("rev-parse", "HEAD", at=folder).strip()
 
     @staticmethod
@@ -202,7 +206,7 @@ class GitRepo:
         with tempfile.TemporaryDirectory(prefix="adr-hub-") as holder:
             folder = str(Path(holder) / "tree")
             words = [folder, *start] if len(start) == 1 else [*start, folder, "HEAD"]
-            self._git("worktree", "add", "-q", *words)
+            self._git(*EXACT, "worktree", "add", "-q", *words)
             try:
                 return branch, self._commit(Path(folder), files, message)
             finally:
