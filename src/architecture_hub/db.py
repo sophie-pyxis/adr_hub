@@ -154,3 +154,18 @@ def broken_event(db: Db) -> int | None:
             return int(row["id"])
         previous, expected = row["seal"], expected + 1
     return None
+
+
+def backup(dsn: str, file: Path) -> None:
+    """A full copy that `pg_restore` can read. It never replaces a file."""
+    if file.exists():
+        raise RuntimeError(f"{file} exists; choose another name")
+    done = subprocess.run(
+        [str(binaries() / "pg_dump"), "--format=custom", f"--file={file}", dsn],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode:
+        raise RuntimeError(done.stderr.strip())
+    file.chmod(0o600)

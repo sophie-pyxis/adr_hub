@@ -43,7 +43,7 @@ adr-hub = "architecture_hub.cli:main"
 # Tools for people who change the code.
 [project.optional-dependencies]
 # httpx2 is the client that the test tool of Starlette asks for.
-dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "httpx2>=2"]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "httpx2>=2", "pyyaml>=6", "types-pyyaml>=6"]
 
 # Where the code lives, for the wheel.
 [tool.setuptools.packages.find]
@@ -55,7 +55,7 @@ where = ["src"]
 # Without this line a normal install would have no web page and no sample.
 adr_hub = ["web/*", "sample.json"]
 # The tables of version 4 are created from this file.
-architecture_hub = ["schema.sql", "visuals/*.js", "visuals/icons/*.json"]
+architecture_hub = ["schema.sql", "screens.pt-BR.json", "packs/*.json", "visuals/*.js", "visuals/icons/*.json"]
 
 # How the tests are found and run.
 [tool.pytest.ini_options]

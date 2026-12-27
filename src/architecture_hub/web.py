@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 import secrets
-from datetime import datetime
+from contextvars import ContextVar
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import Cookie, FastAPI, Form, Request, Response
@@ -16,9 +18,13 @@ from .adrfile import parse
 from .db import Actor, Db, transaction
 from .hub import Refused, twin_state
 from .keys import find
-from .knowledge import KnowledgeHub, due
+from .knowledge import due
+from .texts import NAMES, page_text, question, written
+from .welcome import ArchitectureHub
 
 e = html.escape
+TONGUE: ContextVar[str | None] = ContextVar("tongue", default=None)
+STAY = timedelta(hours=8)
 COLOURS = {
     "accepted": "ok",
     "proposed": "wait",
@@ -44,7 +50,7 @@ button,input{font:inherit;color:var(--ink);background:#1d2530;border:1px solid v
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}pre{white-space:pre-wrap;margin:0;font:13px/1.55 ui-monospace,Menlo,monospace}.fig{overflow-x:auto}.fig figure{margin:0}.fig svg{display:block;max-width:none}
 .code{font:700 44px ui-monospace,Menlo,monospace;letter-spacing:.18em}.empty{color:var(--ink2);padding:22px 0}form.find{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}form.find input{flex:1 1 260px}
 """
-SCRIPT = "document.addEventListener('click',async v=>{const b=v.target.closest('[data-copy]');if(!b)return;await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)})"
+SCRIPT = "document.addEventListener('click',async v=>{const b=v.target.closest('[data-copy]');if(!b)return;await navigator.clipboard.writeText(b.dataset.copy);const w=b.textContent;b.textContent='✓';setTimeout(()=>b.textContent=w,1500)})"
 PAGES = (
     ("/", "Overview"),
     ("/pulse", "Pulse"),
@@ -55,21 +61,26 @@ PAGES = (
 )
 
 
+def t(text: str, **parts: object) -> str:
+    """A fixed sentence in the language of the person who looks."""
+    return page_text(text, TONGUE.get()).format(**parts) if parts else page_text(text, TONGUE.get())
+
+
 def chip(text: str) -> str:
-    return f'<span class="chip {COLOURS.get(text, "")}">{e(text)}</span>'
+    return f'<span class="chip {COLOURS.get(text, "")}">{e(t(text))}</span>'
 
 
 def say(sentence: str) -> str:
     """In place of a button that changes something: words for the LLM."""
-    return f'<div class="say">Say to your LLM: <q>{e(sentence)}</q><button type="button" data-copy="{e(sentence)}">Copy</button></div>'
+    return f'<div class="say">{e(t("Say to your LLM:"))} <q>{e(sentence)}</q><button type="button" data-copy="{e(sentence)}">{e(t("Copy"))}</button></div>'
 
 
 def figure(spec: dict[str, Any]) -> str:
-    return f'<div class="card fig" tabindex="0" role="region" aria-label="{e(str(spec["title"]))}">{views.render(spec)}</div>'
+    return f'<div class="card fig" tabindex="0" role="region" aria-label="{e(str(spec["title"]))}">{views.render(spec, language=TONGUE.get())}</div>'
 
 
 def when(moment: datetime | None) -> str:
-    return f"{moment:%-d %b %Y}" if moment else ""
+    return "" if not moment else f"{moment:%d/%m/%Y}" if written(TONGUE.get()) == "pt-BR" else f"{moment:%-d %b %Y}"
 
 
 def prose(text: str) -> str:
@@ -86,23 +97,43 @@ def prose(text: str) -> str:
 
 def _which(part: str | None) -> str:
     if not part:
-        return "This decision is"
-    return "A part of this decision is" if part in ("a share of it", "?") else f"The part “{e(part)}” is"
+        return e(t("This decision is replaced by"))
+    return e(
+        t("A part of this decision is replaced by")
+        if part in brief.UNNAMED
+        else t("The part “{part}” is replaced by", part=part)
+    )
 
 
-def make_app(hub: KnowledgeHub) -> FastAPI:
+def heads(*names: str) -> str:
+    return "<tr>" + "".join(f"<th>{e(t(name))}" for name in names) + "</tr>"
+
+
+def where_words(decision: dict[str, Any]) -> str:
+    named = ", ".join(t(d) for d in decision["disciplines"]) or t("all disciplines")
+    return f"{t(decision['scope_where'])}, {named}"
+
+
+def in_tongue(row: dict[str, Any], field: str) -> str:
+    """Knowledge is kept in two languages; the other one is better than nothing."""
+    first, second = (f"{field}_pt", field) if written(TONGUE.get()) == "pt-BR" else (field, f"{field}_pt")
+    return str(row.get(first) or row.get(second) or "")
+
+
+def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool = False) -> FastAPI:
+    """`hosts` are the names that this address may be called by; `secure` keeps the cookie on HTTPS."""
+    known_hosts = set(hosts or ["127.0.0.1", "localhost", "testserver"])
     app = FastAPI(title="Architecture hub", docs_url=None, redoc_url=None, openapi_url=None)
-    sessions: dict[str, Actor] = {}
     Session = Annotated[str | None, Cookie(alias="ah_session")]
 
     def page(title: str, sub: str, body: str, here: str = "", status: int = 200) -> HTMLResponse:
         nav = "".join(
-            f'<a href="{path}"{" aria-current=page" if path == here else ""}>{name}</a>' for path, name in PAGES
+            f'<a href="{path}"{" aria-current=page" if path == here else ""}>{e(t(name))}</a>' for path, name in PAGES
         )
         nonce = secrets.token_urlsafe(12)
         text = (
-            f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{e(title)}</title><style>{CSS}</style></head>'
-            f"<body><header><b>Architecture hub</b><nav>{nav if here != 'login' else ''}</nav></header><main><h1>{e(title)}</h1><p class=sub>{e(sub)}</p>{body}</main>"
+            f'<!doctype html><html lang="{written(TONGUE.get())}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{e(title)}</title><style>{CSS}</style></head>'
+            f"<body><header><b>{e(t('Architecture hub'))}</b><nav>{nav if here != 'login' else ''}</nav></header><main><h1>{e(title)}</h1><p class=sub>{e(sub)}</p>{body}</main>"
             f'<script nonce="{nonce}">{SCRIPT}</script></body></html>'
         )
         policy = f"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{nonce}'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -117,56 +148,91 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
             },
         )
 
+    def person_of(cookie: str | None) -> str | None:
+        if not cookie:
+            return None
+        with transaction(hub.dsn) as db:
+            row = db.execute(
+                "SELECT person FROM session WHERE hash = %s AND until > now()",
+                (hashlib.sha256(cookie.encode()).hexdigest(),),
+            ).fetchone()
+        return str(row["person"]) if row else None
+
     @app.middleware("http")
     async def only_people(request: Request, call_next: Any) -> Response:
         """No page without a person, and no other host name: a web page elsewhere must not reach this server."""
         host = request.headers.get("host", "").rsplit(":", 1)[0]
-        if host not in ("127.0.0.1", "localhost", "testserver"):
+        if host not in known_hosts:
             return Response("unknown host", 421)
-        if request.url.path != "/login" and request.cookies.get("ah_session") not in sessions:
+        person = person_of(request.cookies.get("ah_session"))
+        if request.url.path != "/login" and not person:
             return RedirectResponse("/login", 303)
+        profile = hub.profile(person) if person else None
+        TONGUE.set(
+            profile["language"] if profile else request.headers.get("accept-language", "en").split(",")[0].split(";")[0]
+        )
         answer: Response = await call_next(request)
         return answer
 
     @app.exception_handler(Refused)
     async def refused(_: Request, error: Refused) -> HTMLResponse:
-        return page("Not found", str(error), '<p><a href="/decisions">All decisions</a></p>', status=404)
+        return page(t("Not found"), str(error), f'<p><a href="/decisions">{e(t("All decisions"))}</a></p>', status=404)
 
     @app.get("/login")
     def login() -> HTMLResponse:
-        form = '<form method="post" class="find"><input type="password" name="key" aria-label="Your key" placeholder="Your key" autofocus required><button>Open</button></form>'
+        near = written(TONGUE.get())
+        choices = "".join(
+            f'<option value="{tag}"{" selected" if tag == near else ""}>{e(name)}</option>'
+            for tag, name in NAMES.items()
+        )
+        form = (
+            f'<form method="post" class="find"><input type="password" name="key" aria-label="{e(t("Your key"))}" placeholder="{e(t("Your key"))}" autofocus required>'
+            f'<select name="language" aria-label="{e(t("Your language"))}">{choices}</select><button>{e(t("Open"))}</button></form>'
+        )
         return page(
-            "Who are you?",
-            "Paste your own key. The command `adr-hub screen-key` makes one. The key of an agent does not open these pages.",
+            t("Who are you?"),
+            t(
+                "Paste your own key; `adr-hub screen-key` makes one. The key of an agent does not open these pages. Choose the language that you want to read."
+            ),
             form,
             "login",
         )
 
     @app.post("/login")
-    def enter(key: Annotated[str, Form()]) -> Response:
+    def enter(key: Annotated[str, Form()], language: Annotated[str, Form()] = "") -> Response:
         person = find(hub.dsn, key.strip(), "person")
         if not person:
             return page(
-                "This key does not open the screens",
-                "Use the key of a person.",
-                '<p><a href="/login">Try again</a></p>',
+                t("This key does not open the screens"),
+                t("Use the key of a person."),
+                f'<p><a href="/login">{e(t("Try again"))}</a></p>',
                 "login",
                 403,
             )
+        # The language is the one thing that a person may set here: it changes only what they see.
+        if language and language != (hub.profile(person.person) or {}).get("language"):
+            hub.set_language(person, language)
         token = secrets.token_urlsafe(32)
-        sessions[token] = person
+        with transaction(hub.dsn) as db:
+            db.execute("DELETE FROM session WHERE until < now()")
+            db.execute(
+                "INSERT INTO session VALUES (%s, %s, %s)",
+                (hashlib.sha256(token.encode()).hexdigest(), person.person, datetime.now(UTC) + STAY),
+            )
         answer = RedirectResponse("/", 303)
-        answer.set_cookie("ah_session", token, httponly=True, samesite="strict", max_age=8 * 3600)
+        answer.set_cookie(
+            "ah_session", token, httponly=True, samesite="strict", secure=secure, max_age=int(STAY.total_seconds())
+        )
         return answer
 
     @app.get("/")
     def overview() -> HTMLResponse:
         with transaction(hub.dsn) as db:
-            body = figure(views.numbers(db)) + figure(views.by_scope(db))
+            body = figure(views.numbers(db, t)) + figure(views.by_scope(db, t))
         return page(
-            "Do our decisions still hold?",
-            "What is in force, what waits for you, and where reality differs.",
-            body + say("What does the architecture hub need from me today?"),
+            t("Do our decisions still hold?"),
+            t("What is in force, what waits for you, and where reality differs."),
+            body + say(t("What does the architecture hub need from me today?")),
             "/",
         )
 
@@ -175,20 +241,28 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
         found = hub.pulse(Actor("screen"))
         cards = []
         for q in found["questions"]:
-            memory = f"<p>Your memory: {chip(q['memory'])} {e(q['memory_note'] or '')}</p>" if q["memory"] else ""
+            memory = (
+                f"<p>{e(t('Your memory:'))} {chip(q['memory'])} {e(q['memory_note'] or '')}</p>" if q["memory"] else ""
+            )
             proof = f"<pre>{e(str(q['payload']['evidence']))}</pre>" if q["payload"].get("evidence") else ""
             lines = "".join(
                 f"<li>{e(str(t))}</li>" for t in q["payload"].get("lines", q["payload"].get("files", []))[:20]
             )
-            code = f'<p><a href="/code/{e(q["id"])}">Show the one-time code</a></p>' if hub.needs_code(q["id"]) else ""
+            code = (
+                f'<p><a href="/code/{e(q["id"])}">{e(t("Show the one-time code"))}</a></p>'
+                if hub.needs_code(q["id"])
+                else ""
+            )
             cards.append(
-                f'<div class="card"><b>{e(q["prompt"])}</b>{memory}{proof}{f"<ul>{lines}</ul>" if lines else ""}{code}{say(f"Bring me question {q['id']} of the architecture hub")}</div>'
+                f'<div class="card"><b>{e(question(q["kind"], q["payload"]["facts"], TONGUE.get()))}</b>{memory}{proof}{f"<ul>{lines}</ul>" if lines else ""}{code}{say(t("Bring me question {id} of the architecture hub", id=q["id"]))}</div>'
             )
         left = found["open"] - len(found["questions"])
-        body = "".join(cards) or '<p class="empty">Nothing needs you now.</p>'
+        body = "".join(cards) or f'<p class="empty">{e(t("Nothing needs you now."))}</p>'
         return page(
-            f"{found['open']} questions need a person",
-            f"The most important first{f'; {left} more come after these' if left else ''}.",
+            t("{n} questions need a person", n=found["open"]),
+            t("The most important first; {n} more come after these.", n=left)
+            if left
+            else t("The most important first."),
             body,
             "/pulse",
         )
@@ -197,10 +271,10 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
     def code(question: str, ah_session: Session = None) -> HTMLResponse:
         if not hub.needs_code(question):
             raise Refused("this question needs no code")
-        number = hub.code(sessions[ah_session or ""].person, question)
+        number = hub.code(person_of(ah_session) or "", question)
         return page(
-            "Tell this code to your LLM",
-            "It works once, for this question and for you, during ten minutes.",
+            t("Tell this code to your LLM"),
+            t("It works once, for this question and for you, during ten minutes."),
             f'<div class="card code">{number}</div>',
         )
 
@@ -211,16 +285,16 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
         rows = [r for r in rows if status in ("", r["status"])]
         lines = "".join(
             f'<tr><td><a href="/decisions/{r["id"]}">{e(r["title"])}</a></td><td>{e(r["source_name"])}:{e(r["number"] or "-")}</td><td>{chip(r["status"])}</td>'
-            f"<td>{e(r['scope_where'])}{', ' + e(', '.join(r['disciplines'])) if r['disciplines'] else ''}</td><td>{when(r['born_at'])}</td></tr>"
+            f"<td>{e(where_words(r))}</td><td>{when(r['born_at'])}</td></tr>"
             for r in rows
         )
-        form = f'<form class="find"><input name="q" value="{e(q)}" placeholder="Search in English or Portuguese" aria-label="Search"><button>Search</button></form>'
+        form = f'<form class="find"><input name="q" value="{e(q)}" placeholder="{e(t("Search in English or Portuguese"))}" aria-label="{e(t("Search"))}"><button>{e(t("Search"))}</button></form>'
         table = (
-            f"<table><tr><th>Decision<th>Where<th>Status<th>Counts in<th>First recorded</tr>{lines}</table>"
+            f"<table>{heads('Decision', 'Where', 'Status', 'Counts in', 'First recorded')}{lines}</table>"
             if rows
-            else '<p class="empty">No decision uses these words.</p>'
+            else f'<p class="empty">{e(t("No decision uses these words."))}</p>'
         )
-        return page("Decisions", f"{len(rows)} shown", form + table, "/decisions")
+        return page(t("Decisions"), t("{n} shown", n=len(rows)), form + table, "/decisions")
 
     @app.get("/decisions/{name}")
     def decision(name: str) -> HTMLResponse:
@@ -232,16 +306,16 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
             ).fetchall()
             text = hub._current_text(db, d["id"]).split("\n# ", 2)
             adr = parse("\n# ".join(text[:2]) if len(text) > 1 else text[0])
-            sections = "".join(f"<h2>{e(k.capitalize())}</h2>{prose(v)}" for k, v in adr.sections.items())
+            sections = "".join(f"<h2>{e(t(k.capitalize()))}</h2>{prose(v)}" for k, v in adr.sections.items())
             replaced = db.execute(
                 "SELECT l.part, d.id, d.title FROM link l JOIN decision d ON d.id = l.origin_node WHERE l.target_node = %s AND l.relation = 'supersedes' AND l.valid_to IS NULL AND l.origin = ANY(%s)",
                 (d["id"], list(brief.SHOWN)),
             ).fetchall()
             note = "".join(
-                f'<div class="card">{_which(r["part"])} replaced by <a href="/decisions/{r["id"]}">{e(r["title"])}</a>.</div>'
+                f'<div class="card">{_which(r["part"])} <a href="/decisions/{r["id"]}">{e(r["title"])}</a>.</div>'
                 for r in replaced
             )
-            drawing = figure(views.neighbourhood(db, d["id"]))
+            drawing = figure(views.neighbourhood(db, d["id"], t))
             links = _links(db, d["id"])
             history = db.execute(
                 "SELECT * FROM event WHERE subject = %s ORDER BY id DESC LIMIT 20", (d["id"],)
@@ -251,10 +325,10 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
             for x in editions
         )
         events = "".join(
-            f"<tr><td>{e(h['at'][:16].replace('T', ' '))}</td><td>{e(h['action'])}</td><td>{e(h['agent'] or h['person'])}</td></tr>"
+            f"<tr><td>{e(h['at'][:16].replace('T', ' '))}</td><td>{e(t(h['action']))}</td><td>{e(h['agent'] or h['person'])}</td></tr>"
             for h in history
         )
-        side = f"<h2>Twin</h2><table>{twins}</table><h2>Links</h2>{links}<h2>History</h2><table>{events}</table>"
+        side = f"<h2>{e(t('Twin'))}</h2><table>{twins}</table><h2>{e(t('Links'))}</h2>{links}<h2>{e(t('History'))}</h2><table>{events}</table>"
         sure = (
             "confirmed"
             if d["confirmed"]
@@ -262,12 +336,12 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
             if d["status"] == "accepted"
             else "not confirmed"
         )
-        scope = f"{d['scope_where']}{', ' + ', '.join(d['disciplines']) if d['disciplines'] else ', all disciplines'} ({d['scope_origin']})"
+        scope = f"{where_words(d)} ({t(d['scope_origin'])})"
         top = f"<p>{chip(d['status'])} {chip(sure)} {chip(scope)}</p>{note}"
-        ask = say(f"What would change if we replaced {source['name']}:{d['number']}?")
+        ask = say(t("What would change if we replaced {name}?", name=f"{source['name']}:{d['number']}"))
         return page(
             d["title"],
-            f"{source['name']}:{d['number']} · {d['id']} · first recorded {when(d['born_at'])}",
+            f"{source['name']}:{d['number']} · {d['id']} · {t('first recorded')} {when(d['born_at'])}",
             f'{top}{drawing}{ask}<div class="grid"><div>{sections}</div><div>{side}</div></div>',
         )
 
@@ -283,14 +357,14 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
             row = db.execute("SELECT title FROM decision WHERE id = %s", (other,)).fetchone()
             name = f'<a href="/decisions/{other}">{e(row["title"])}</a>' if row else e(lines.name(other))
             way = (
-                r["relation"].replace("_", " ")
+                t(r["relation"].replace("_", " "))
                 if r["origin_node"] == node
-                else f"{r['relation'].replace('_', ' ')} this, from"
+                else t(f"{r['relation'].replace('_', ' ')} this, from")
             )
             out.append(
                 f"<tr><td>{e(way)}{' (' + e(r['part']) + ')' if r['part'] else ''}</td><td>{name}</td><td>{chip(r['origin'])}</td></tr>"
             )
-        return f"<table>{''.join(out)}</table>" if out else '<p class="empty">No links yet.</p>'
+        return f"<table>{''.join(out)}</table>" if out else f'<p class="empty">{e(t("No links yet."))}</p>'
 
     @app.get("/knowledge")
     def knowledge(q: str = "") -> HTMLResponse:
@@ -301,7 +375,7 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
                 "min(review_by) AS next FROM knowledge WHERE state = 'current'"
             ).fetchone()
             topics = db.execute(
-                "SELECT k.title, count(l.origin) AS n FROM knowledge k JOIN knowledge_link l ON l.target = k.id AND l.relation = 'broader' WHERE k.kind = 'topic' AND k.state = 'current' AND k.key LIKE 'block/%' GROUP BY k.id, k.version, k.title ORDER BY k.key"
+                "SELECT k.title, k.title_pt, count(l.origin) AS n FROM knowledge k JOIN knowledge_link l ON l.target = k.id AND l.relation = 'broader' WHERE k.kind = 'topic' AND k.state = 'current' AND k.key LIKE 'block/%' GROUP BY k.id, k.version, k.title, k.title_pt ORDER BY k.key"
             ).fetchall()
         assert one
         cards = []
@@ -310,20 +384,24 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
                 f'<li>{chip(s["kind"])} <a href="{e(s["url"])}" rel="noopener noreferrer">{e(s["title"])}</a>{": " + e(s["supports"]) if s["supports"] else ""}</li>'
                 for s in r["sources"]
             )
-            late = f"<p>{chip('look again before use')} its review was due on {r['review_by']}</p>" if due(r) else ""
+            late = (
+                f"<p>{chip('look again before use')} {e(t('Its review was due on {day}.', day=r['review_by']))}</p>"
+                if due(r)
+                else ""
+            )
             law = (
-                '<p class="sub">Law as read on that day. This is not legal advice.</p>'
+                f'<p class="sub">{e(t("Law as read on that day. This is not legal advice."))}</p>'
                 if r["kind"] == "rule of law"
                 else ""
             )
             cards.append(
-                f'<div class="card"><b>{e(r["title"])}</b> {chip(r["kind"])} {chip(f"checked {r['checked_on']}")} {chip(f"review by {r['review_by']}")}<p>{e(r["says"] or r["says_pt"])}</p>{late}{law}<ul>{sources}</ul></div>'
+                f'<div class="card"><b>{e(in_tongue(r, "title"))}</b> {chip(r["kind"])} {chip(t("checked {day}", day=r["checked_on"]))} {chip(t("review by {day}", day=r["review_by"]))}<p>{e(in_tongue(r, "says"))}</p>{late}{law}<ul>{sources}</ul></div>'
             )
-        form = f'<form class="find"><input name="q" value="{e(q)}" placeholder="Search in English or Portuguese" aria-label="Search"><button>Search</button></form>'
+        form = f'<form class="find"><input name="q" value="{e(q)}" placeholder="{e(t("Search in English or Portuguese"))}" aria-label="{e(t("Search"))}"><button>{e(t("Search"))}</button></form>'
         empty = (
-            '<p class="empty">Nothing here yet. Load the common pack: <code>adr-hub knowledge</code></p>'
+            f'<p class="empty">{e(t("Nothing here yet. Load the common pack:"))} <code>adr-hub knowledge</code></p>'
             if not one["n"]
-            else '<p class="empty">No item uses these words.</p>'
+            else f'<p class="empty">{e(t("No item uses these words."))}</p>'
             if q
             else ""
         )
@@ -332,12 +410,19 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
             if q
             else "<p>"
             + " ".join(
-                f'<a class="chip" href="/knowledge?q={e(t["title"])}">{e(t["title"])} {t["n"]}</a>' for t in topics
+                f'<a class="chip" href="/knowledge?q={e(in_tongue(k, "title"))}">{e(in_tongue(k, "title"))} {k["n"]}</a>'
+                for k in topics
             )
             + "</p>"
         )
-        sub = f"{one['n']} items that inform and bind nobody. {one['law']} rest on law, {one['late']} are past their review, and the next review is on {one['next'] or '-'}."
-        return page("Common knowledge", sub, form + ("".join(cards) or empty) + listed, "/knowledge")
+        sub = t(
+            "{n} items that inform and bind nobody. {law} rest on law, {late} are past their review, and the next review is on {next}.",
+            n=one["n"],
+            law=one["law"],
+            late=one["late"],
+            next=one["next"] or "-",
+        )
+        return page(t("Common knowledge"), sub, form + ("".join(cards) or empty) + listed, "/knowledge")
 
     @app.get("/sources")
     def sources() -> HTMLResponse:
@@ -347,29 +432,29 @@ def make_app(hub: KnowledgeHub) -> FastAPI:
                 "FROM source s LEFT JOIN decision d ON d.source = s.id GROUP BY s.id ORDER BY s.name"
             ).fetchall()
         lines = "".join(
-            f"<tr><td>{e(r['name'])}</td><td>{r['n']}</td><td>{e(r['area'] or '-')} / {e(r['project'] or '-')}</td><td>{e(', '.join(r['disciplines']) or 'not said')}</td>"
-            f"<td>{e(r['mode'])}{' private' if r['private'] else ''}</td><td>{e((r['seen'] or '')[:16].replace('T', ' '))}</td><td><code>{e((r['synced'] or '')[:7])}</code></td></tr>"
+            f"<tr><td>{e(r['name'])}</td><td>{r['n']}</td><td>{e(r['area'] or '-')} / {e(r['project'] or '-')}</td><td>{e(', '.join(t(d) for d in r['disciplines']) or t('not said'))}</td>"
+            f"<td>{e(t(r['mode']))}{' ' + e(t('private')) if r['private'] else ''}</td><td>{e((r['seen'] or '')[:16].replace('T', ' '))}</td><td><code>{e((r['synced'] or '')[:7])}</code></td></tr>"
             for r in rows
         )
         table = (
-            f"<table><tr><th>Repository<th>Decisions<th>Area / project<th>Disciplines<th>Writes<th>Last change seen<th>Commit</tr>{lines}</table>"
+            f"<table>{heads('Repository', 'Decisions', 'Area / project', 'Disciplines', 'Writes', 'Last change seen', 'Commit')}{lines}</table>"
             if rows
-            else '<p class="empty">Connect the first one: <code>adr-hub connect &lt;folder&gt;</code></p>'
+            else f'<p class="empty">{e(t("Connect the first one:"))} <code>adr-hub connect &lt;folder&gt;</code></p>'
         )
-        return page("Sources", "Repositories whose decisions have a twin here.", table, "/sources")
+        return page(t("Sources"), t("Repositories whose decisions have a twin here."), table, "/sources")
 
     @app.get("/activity")
     def activity() -> HTMLResponse:
         with transaction(hub.dsn) as db:
             rows = db.execute("SELECT * FROM event ORDER BY id DESC LIMIT 150").fetchall()
         lines = "".join(
-            f"<tr><td>{r['id']}</td><td>{e(r['at'][:19].replace('T', ' '))}</td><td>{e(r['agent'] or '-')}</td><td>{e(r['person'])}</td><td>{e(r['action'])}</td><td>{e(r['subject'])}</td></tr>"
+            f"<tr><td>{r['id']}</td><td>{e(r['at'][:19].replace('T', ' '))}</td><td>{e(r['agent'] or '-')}</td><td>{e(r['person'])}</td><td>{e(t(r['action']))}</td><td>{e(r['subject'])}</td></tr>"
             for r in rows
         )
         return page(
-            "Activity",
-            "Who did what, and for whom. This history only grows, and each line seals the ones before.",
-            f"<table><tr><th>#<th>UTC<th>Agent<th>For<th>What<th>About</tr>{lines}</table>",
+            t("Activity"),
+            t("Who did what, and for whom. This history only grows, and each line seals the ones before."),
+            f"<table>{heads('#', 'UTC', 'Agent', 'For', 'What', 'About')}{lines}</table>",
             "/activity",
         )
 

@@ -88,6 +88,8 @@ Speed depends on the computer. On an Apple M4 with 10,000 accepted decisions, a 
 | [0013](docs/adr/0013-the-person-decides.md) | Agents infer; a person decides in the conversation. | A model must not approve its own work. |
 | [0014](docs/adr/0014-never-more-certain-than-the-evidence.md) | No answer is more certain than what was seen. | A green light on partial data is a guess. |
 | [0015](docs/adr/0015-knowledge-is-not-a-decision.md) | Knowledge has sources and a date, and binds nobody. | Laws and products change. |
+| [0016](docs/adr/0016-two-readers-two-languages.md) | LLMs read dense English; people read their own language. | A token costs, and a person needs full sentences. |
+| [0017](docs/adr/0017-the-person-chooses-where-it-runs.md) | The person chooses where the hub runs. | Budgets and limits differ. |
 
 ## Version 4: used by LLMs first
 
@@ -101,6 +103,8 @@ In development on the branch `v4`, in [src/architecture_hub](src/architecture_hu
 | Differences | A scan compares all code with the rules and shows each difference, with the decision beside it. |
 | Knowledge | 1,029 items with 3,003 sources inform the agents. Each says when to look again. |
 | Principal architects | Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers. |
+| Two languages | The first question is your language. LLMs get a dense notation instead. |
+| Where it runs | You say what you can spend and what binds you, and choose among ways that are ready. |
 
 Start here: [Architecture hub](docs/architecture-hub.md). What it does not do yet is in the same document.
 

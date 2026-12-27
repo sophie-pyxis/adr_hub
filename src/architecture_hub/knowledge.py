@@ -14,7 +14,7 @@ from typing import Any
 from .brief import _same, words
 from .db import Actor, Db, Row, record, transaction
 from .hub import Refused
-from .notation import one_line, quoted
+from .notation import KIND, one_line, quoted, short_id
 from .scans import ScanHub
 from .scope import disciplines as read_disciplines
 from .sources import Source, check, review_by
@@ -151,28 +151,23 @@ class KnowledgeHub(ScanHub):
 
     @staticmethod
     def knowledge_lines(rows: Sequence[Row], full: bool = False) -> list[str]:
-        """Knowledge always says that it is knowledge, when it was checked, and when somebody must look again."""
+        """Knowledge always carries its kind, the day it was checked and the day of review."""
         lines = []
         for r in rows:
             place = f" {r['jurisdiction']}" if r["jurisdiction"] else ""
-            state = " not-checked-yet" if r["state"] == "proposed" else ""
+            state = " unchecked" if r["state"] == "proposed" else ""
             lines.append(
-                f"{r['id']} {r['kind'].replace(' ', '-')}{place}{state} checked {r['checked_on']} | {one_line(r['title'])}"
+                f"{short_id(r['id'])} {KIND[r['kind']]}{place}{state} @{r['checked_on']} rev<{r['review_by']}|{one_line(r['title'])}"
             )
-            lines.append(f"  says {quoted(r['says'] or r['says_pt'], 700 if full else 260)}")
+            lines.append(f" {quoted(r['says'] or r['says_pt'], 700 if full else 260)}")
             if due(r):
-                lines.append(f"! look again before you use it: its review was due on {r['review_by']}")
-            elif r["kind"] == "rule of law":
-                lines.append(
-                    f"! law as read on {r['checked_on']}; look again by {r['review_by']}; this is not legal advice"
-                )
+                lines.append(f"!recheck online before use: review was due {r['review_by']}")
             # The law itself comes first when the statement rests on it.
             ordered = sorted(r["sources"], key=lambda s: r["kind"] == "rule of law" and s["kind"] != "law")
-            sources = ordered if full else ordered[:1]
-            for s in sources:
+            for s in ordered if full else ordered[:1]:
                 lines.append(
-                    f"  source {s['kind']}{'' if s['known'] else ' (unknown site)'} {s['url']} {quoted(s['title'], 160)}"
-                    + (f" supports {quoted(s['supports'], 240)}" if full and s["supports"] else "")
+                    f" {s['kind']}{'' if s['known'] else '(unknown site)'} {s['url']}"
+                    + (f" {quoted(s['title'], 160)}: {quoted(s['supports'], 240)}" if full else "")
                 )
         return lines
 
@@ -183,12 +178,12 @@ class KnowledgeHub(ScanHub):
             "SELECT l.relation, k.id, k.title FROM knowledge_link l JOIN knowledge k ON k.id = l.target AND k.state = 'current' WHERE l.origin = %s ORDER BY l.relation, k.title",
             (identity,),
         ):
-            lines.append(f"  {r['relation']} {r['id']} | {one_line(r['title'])}")
+            lines.append(f" {r['relation']} {short_id(r['id'])}|{one_line(r['title'])}")
         for r in db.execute(
             "SELECT l.id, l.origin, d.id AS decision, d.title FROM link l JOIN decision d ON d.id = l.origin_node WHERE l.target_node = %s AND l.valid_to IS NULL AND l.origin <> 'inferred'",
             (identity,),
         ):
-            lines.append(f"  followed by {r['decision']} | {one_line(r['title'])}")
+            lines.append(f" followed by {short_id(r['decision'])}|{one_line(r['title'])}")
         return lines
 
     # ------------------------------------------------------------------ research

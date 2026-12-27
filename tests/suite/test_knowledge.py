@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from importlib.resources import files
@@ -13,11 +14,12 @@ from mcp.client.client import Client
 from architecture_hub.db import Actor, transaction
 from architecture_hub.hub import Refused
 from architecture_hub.keys import create
-from architecture_hub.knowledge import KnowledgeHub, due
-from architecture_hub.notation import tokens
+from architecture_hub.knowledge import due
+from architecture_hub.notation import LEGEND, tokens
 from architecture_hub.personas import PERSONAS
 from architecture_hub.server import make_server
 from architecture_hub.sources import check, host_of, kind_of
+from architecture_hub.welcome import ArchitectureHub
 
 from .conftest import Work, adr
 from .test_mcp import call
@@ -35,8 +37,8 @@ SAID = {
 
 
 @pytest.fixture
-def hub(dsn: str) -> KnowledgeHub:
-    hub = KnowledgeHub(dsn)
+def hub(dsn: str) -> ArchitectureHub:
+    hub = ArchitectureHub(dsn)
     hub.load_pack(ANA)
     return hub
 
@@ -123,7 +125,7 @@ def test_the_pack_links_only_what_it_holds_and_has_no_cycle() -> None:
                     stack.append((step, iter(after.get(step + relation, []))))
 
 
-def test_loading_twice_changes_nothing(hub: KnowledgeHub) -> None:
+def test_loading_twice_changes_nothing(hub: ArchitectureHub) -> None:
     assert hub.load_pack(ANA).startswith("0 new and 0 changed")
 
 
@@ -140,23 +142,24 @@ QUESTIONS = [
 
 
 @pytest.mark.parametrize(("question", "expected"), QUESTIONS)
-def test_search_finds_the_subject(hub: KnowledgeHub, question: str, expected: tuple[str, ...]) -> None:
+def test_search_finds_the_subject(hub: ArchitectureHub, question: str, expected: tuple[str, ...]) -> None:
     with transaction(hub.dsn) as db:
         found = hub.learn(db, question, 5)
     text = " ".join(f"{r['title']} {r['title_pt']} {r['key']}" for r in found).lower()
     assert any(word in text for word in expected), text
 
 
-def test_law_says_when_it_was_read_and_that_it_is_not_advice(hub: KnowledgeHub) -> None:
+def test_law_says_when_it_was_read_and_that_it_is_not_advice(hub: ArchitectureHub) -> None:
     with transaction(hub.dsn) as db:
         row = next(r for r in hub.learn(db, "Region and residency in Brazil", 9) if r["kind"] == "rule of law")
         text = "\n".join(hub.knowledge_lines([row]))
-        assert "law as read on" in text and "not legal advice" in text
+        assert re.search(r"^K-\w+ law BR @\d{4}-\d\d-\d\d rev<\d{4}-\d\d-\d\d\|", text)
+        assert "not legal advice" in LEGEND
         late = row | {"review_by": date(2020, 1, 1)}
-        assert due(late) and "look again before you use it" in "\n".join(hub.knowledge_lines([late]))
+        assert due(late) and "!recheck online before use" in "\n".join(hub.knowledge_lines([late]))
 
 
-def test_research_counts_only_after_another_agent(hub: KnowledgeHub) -> None:
+def test_research_counts_only_after_another_agent(hub: ArchitectureHub) -> None:
     says = "A record of the reasons makes later changes safer for the people who come after."
     with pytest.raises(Refused, match="at least one source"):
         hub.research(BOT, says, "Reasons in records", [])
@@ -174,7 +177,7 @@ def test_research_counts_only_after_another_agent(hub: KnowledgeHub) -> None:
         assert key in [r["id"] for r in hub.learn(db, "Reasons in records", 9)]
 
 
-def test_a_refreshed_item_keeps_its_past_and_survives_a_reload(hub: KnowledgeHub) -> None:
+def test_a_refreshed_item_keeps_its_past_and_survives_a_reload(hub: ArchitectureHub) -> None:
     with transaction(hub.dsn) as db:
         old = hub.learn(db, "data residency", 1)[0]
     hub.research(
@@ -196,18 +199,18 @@ def test_a_refreshed_item_keeps_its_past_and_survives_a_reload(hub: KnowledgeHub
     assert now["checked_on"] == datetime.now(UTC).date() and "new year" in now["says"]
 
 
-def test_knowledge_is_never_shown_as_a_decision(hub: KnowledgeHub, work: Callable[[str], Work]) -> None:
+def test_knowledge_is_never_shown_as_a_decision(hub: ArchitectureHub, work: Callable[[str], Work]) -> None:
     one = work("shop")
     one.commit({"docs/adr/0001-a.md": adr("0001", "Residency of data")})
     hub.connect(one.path, ANA)
     out = call(hub, "arch_ask", {"question": "data residency", "budget": 900}, actor=BOT)
     assert "decisions=1 knowledge=2" in out and tokens(out) <= 900
-    assert [line[:2] for line in out.splitlines() if "| " in line][0] == "D1"
+    assert [line[:2] for line in out.splitlines() if "|" in line][0] == "D1"
     listed = call(hub, "arch_check", {"repository": "shop", "files": ["a.py"]}, actor=BOT)
     assert "K-" not in listed
 
 
-def test_a_decision_may_follow_knowledge(hub: KnowledgeHub, work: Callable[[str], Work]) -> None:
+def test_a_decision_may_follow_knowledge(hub: ArchitectureHub, work: Callable[[str], Work]) -> None:
     one = work("shop")
     one.commit({"docs/adr/0001-a.md": adr("0001", "Residency of data")})
     hub.connect(one.path, ANA)
@@ -223,7 +226,7 @@ def test_a_decision_may_follow_knowledge(hub: KnowledgeHub, work: Callable[[str]
     assert hub.infer(BOT, [link])[0].startswith("inferred")
 
 
-def test_every_agent_is_a_principal_architect(hub: KnowledgeHub) -> None:
+def test_every_agent_is_a_principal_architect(hub: ArchitectureHub) -> None:
     with pytest.raises(ValueError, match="principal architect"):
         create(hub.dsn, "helper", "ana", "agent")
     assert all(p.title.startswith("Principal ") for p in PERSONAS.values())
@@ -234,15 +237,15 @@ def test_every_agent_is_a_principal_architect(hub: KnowledgeHub) -> None:
 
     text = asyncio.run(told(BOT))
     for words in (
-        "You work as a Principal Data Architect",
+        "ROLE Principal Data Architect",
         "Never Wikipedia",
-        "theses and dissertations",
+        "theses, dissertations",
         "`not checked online`",
     ):
         assert words in text
 
 
-def test_a_draft_needs_research_or_a_reason(hub: KnowledgeHub, work: Callable[[str], Work]) -> None:
+def test_a_draft_needs_research_or_a_reason(hub: ArchitectureHub, work: Callable[[str], Work]) -> None:
     one = work("shop")
     one.commit({"docs/adr/0001-a.md": adr("0001", "Start")})
     hub.connect(one.path, ANA)

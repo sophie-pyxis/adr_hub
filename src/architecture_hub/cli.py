@@ -10,18 +10,26 @@ import os
 import sys
 from pathlib import Path
 
-from .db import Actor, LocalServer, broken_event, transaction
+from . import deploy
+from .db import Actor, LocalServer, backup, broken_event, prepare, transaction
 from .hub import Refused
 from .keys import create, find
-from .knowledge import KnowledgeHub
+from .paths import BUDGETS, ENVIRONMENTS, LIMITS, NEEDS, way
 from .personas import PERSONAS
 from .report import markdown, sarif
 from .scans import pipeline
 from .scope import DISCIPLINES
+from .texts import NAMES, question, valid
+from .welcome import ArchitectureHub
 
 
-def _dsn() -> str:
-    if named := os.environ.get("ADR_HUB_DSN"):
+def _dsn(environment: str | None) -> str:
+    """The named environment, the address in ADR_HUB_DSN, or our own Postgres on this computer."""
+    named = deploy.address(environment) or (
+        deploy.safe_address(os.environ["ADR_HUB_DSN"]) if os.environ.get("ADR_HUB_DSN") else None
+    )
+    if named:
+        prepare(named)
         return named
     server = LocalServer()
     server.start()
@@ -33,6 +41,11 @@ def _parser() -> argparse.ArgumentParser:
         prog="adr-hub", description="Architecture decisions as digital twins of the files in your repositories."
     )
     top.add_argument("--person", default=os.environ.get("ADR_HUB_PERSON") or getpass.getuser())
+    top.add_argument(
+        "--env",
+        default=os.environ.get("ADR_HUB_ENV"),
+        help="an environment of environments.toml, such as dev, uat or prod",
+    )
     sub = top.add_subparsers(dest="command", required=True)
     connect = sub.add_parser("connect", help="register a repository and find its decisions")
     connect.add_argument("folder", nargs="+")
@@ -78,15 +91,53 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("screen-key", help="create your own key for the screens")
     screens = sub.add_parser("screens", help="open the read-only screens on this computer")
     screens.add_argument("--port", type=int, default=8020)
+    me = sub.add_parser("me", help="your language, what you can spend, what binds you, and how you want to run the hub")
+    me.add_argument("--language", help=", ".join(NAMES))
+    me.add_argument("--budget", choices=list(BUDGETS))
+    me.add_argument("--serves", choices=list(NEEDS), default="me")
+    me.add_argument("--limits", default="", help=", ".join(LIMITS))
+    me.add_argument("--environments", choices=list(ENVIRONMENTS), default="one")
+    me.add_argument("--way", help="the way that you choose")
+    files = sub.add_parser("deploy", help="write the files for the way that you chose; nothing is created in any cloud")
+    files.add_argument("--out", default="deploy")
+    sub.add_parser("check", help="check the database of an environment")
+    web = sub.add_parser("serve", help="one address for a team: MCP and screens")
+    web.add_argument("--bind", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8080)
+    web.add_argument("--host", action="append", default=[], help="a public name of this address")
+    sub.add_parser("backup", help="save the whole database to a file").add_argument("file")
     sub.add_parser("verify", help="check the seals of the history")
     sub.add_parser("mcp", help="serve MCP on standard input and output; needs ADR_HUB_KEY")
     sub.add_parser("stop", help="stop the local Postgres")
     return top
 
 
-def _names(hub: KnowledgeHub, chosen: str) -> list[str]:
+def _names(hub: ArchitectureHub, chosen: str) -> list[str]:
     with transaction(hub.dsn) as db:
         return [chosen] if chosen else [r["name"] for r in db.execute("SELECT name FROM source ORDER BY name")]
+
+
+def _me(hub: ArchitectureHub, me: Actor, o: argparse.Namespace) -> None:
+    """The first visit without an LLM."""
+    if o.language:
+        hub.set_language(me, valid(o.language))
+    profile = hub.profile(me.person)
+    if not profile:
+        raise Refused(f"choose a language first: `adr-hub me --language <{' | '.join(NAMES)}>`")
+    n = 1 if profile["language"].startswith("pt") else 0
+    if o.budget:
+        hub.set_situation(me, o.budget, o.serves, [x.strip() for x in o.limits.split(",") if x.strip()], o.environments)
+    if o.way:
+        hub.choose_way(me, o.way)
+    profile = hub.profile(me.person)
+    assert profile
+    print(f"{NAMES.get(profile['language'], profile['language'])} | {profile['way'] or '-'}")
+    if profile["situation"]:
+        for fit in hub.ways(me.person):
+            print(
+                f"{'*' if fit.fits else ' '} {fit.way.id}: {fit.way.name[n]}. {fit.way.cost[n]}"
+                + ("" if fit.fits else f" ({'; '.join(r[n] for r in fit.reasons)})")
+            )
 
 
 def run(arguments: list[str] | None = None) -> int:
@@ -100,7 +151,7 @@ def run(arguments: list[str] | None = None) -> int:
         if o.sarif:
             Path(o.sarif).write_text(sarif(found), encoding="utf-8")
         return 1 if found else 0
-    hub = KnowledgeHub(_dsn())
+    hub = ArchitectureHub(_dsn(o.env))
     me = Actor(o.person)
     if o.command == "connect":
         for folder in o.folder:
@@ -145,8 +196,17 @@ def run(arguments: list[str] | None = None) -> int:
         from .server import pulse_text
 
         text = pulse_text(hub, me)
+        if not o.hook:
+            tongue = (hub.profile(me.person) or {}).get("language")
+            text = (
+                "\n".join(
+                    f"{q['id']}  {question(q['kind'], q['payload']['facts'], tongue)}"
+                    for q in hub.pulse(me)["questions"]
+                )
+                or "-"
+            )
         if o.hook:
-            text = f"Architecture hub. Compare these questions with the memory you can reach, then show the person only what is left.\n{text}"
+            text = f"HUB pulse. Compare q_ w/ memory you can reach -> show person only what is left, in their lang.\n{text}"
             text = json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
         print(text)
     elif o.command == "scan":
@@ -173,6 +233,47 @@ def run(arguments: list[str] | None = None) -> int:
         else:
             with transaction(hub.dsn) as db:
                 print("\n".join(hub.knowledge_lines(hub.learn(db, " ".join(o.question)))) or "nothing found")
+    elif o.command == "me":
+        _me(hub, me, o)
+    elif o.command == "deploy":
+        profile = hub.profile(o.person)
+        if not profile or not profile["way"]:
+            raise Refused(
+                "first choose a way: `adr-hub me --language pt-BR --budget nothing --serves team`, then `adr-hub me --way <name>`"
+            )
+        for name, text in deploy.plan(
+            way(profile["way"]), profile["situation"]["environments"], profile["language"]
+        ).items():
+            file = Path(o.out) / name
+            if file.exists() and file.read_text(encoding="utf-8") != text:
+                raise Refused(f"{file} exists and is different; move it, or use --out")
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text, encoding="utf-8")
+            print(file)
+    elif o.command == "check":
+        with transaction(hub.dsn) as db:
+            row = db.execute(
+                "SELECT split_part(version(), ' ', 2) AS postgres, (SELECT count(*) FROM decision) AS n, coalesce((SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()), false) AS ssl"
+            ).fetchone()
+        assert row
+        print(
+            f"ok: Postgres {row['postgres']}, {row['n']} decisions, {'encrypted' if row['ssl'] else 'local connection'}"
+        )
+    elif o.command == "serve":
+        import uvicorn
+
+        from .serve import make_site
+
+        uvicorn.run(
+            make_site(hub, o.host or ["127.0.0.1", "localhost"]),
+            host=o.bind,
+            port=o.port,
+            log_level="warning",
+            proxy_headers=True,
+        )
+    elif o.command == "backup":
+        backup(hub.dsn, Path(o.file))
+        print(o.file)
     elif o.command == "screen-key":
         print(create(hub.dsn, f"{o.person} screen", o.person, "person"))
     elif o.command == "screens":

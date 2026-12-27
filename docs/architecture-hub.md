@@ -16,6 +16,29 @@ adr-hub pulse
 
 The hub starts its own Postgres in `~/.local/share/adr-hub`. It listens on a socket in that private folder and on no network port.
 
+## Your first visit
+
+The first question is your language. Questions and screens then use it; English and Portuguese are written, and your LLM translates into any other. LLMs always get a dense English notation, because each token costs.
+
+```sh
+adr-hub me --language en
+adr-hub me --budget nothing --serves team --limits data-in-brazil --environments three
+adr-hub me --way shared-database     # you choose; the list says why each way fits or not
+adr-hub deploy                       # writes the files; creates nothing in any cloud
+```
+
+Your LLM can ask the same with `arch_setup`, after it looks at what you already run.
+
+| Way | Budget | For |
+|---|---|---|
+| `local` | Nothing | Only you, on this computer |
+| `shared-database` | Nothing | A team, each person on their own computer, with one free Neon database |
+| `web-google` | Nothing, for light use | People and LLMs over the web: Neon and Cloud Run |
+| `own-server` | The server | Any Linux server, also at Magalu Cloud, Oracle or in your building |
+| `web-azure`, `web-aws` | Paid by use | Who must stay inside one of these clouds |
+
+With `dev`, `uat` and `prod`, each environment has its own database, keys and address: `adr-hub --env uat check`. Git stays on the computers that have the folders, so a hosted hub never sees your code. `ADR_HUB_KEY` and the addresses are secrets: keep them out of files.
+
 ## Open the door for your LLM
 
 ```sh
@@ -40,6 +63,8 @@ Then say: "Work as the central agent of the architecture hub." It reads decision
 | `adr-hub ci --since origin/main` | For a build: needs no server and no database, and fails when a rule breaks |
 | `adr-hub knowledge "data residency"` | Searches the common knowledge, in English or Portuguese |
 | `adr-hub screens` | Opens the read-only screens; `adr-hub screen-key` makes your key |
+| `adr-hub serve --host hub.example.org` | One address for a team: MCP at `/mcp/` with an agent key, and the screens |
+| `adr-hub backup copy.dump` | Saves the whole database |
 | `adr-hub verify` | Checks every seal |
 
 ## What was tried
@@ -55,5 +80,7 @@ On 27 December 2026, on temporary copies of 11 public repositories of the author
 - Live inventories of clouds. `infrastructure` reads Terraform files only.
 - Search by meaning. It finds words, also without accents, in both languages of a decision.
 - Connectors to boards and business systems. An agent may record what it saw there; that never proves that something is absent.
-- A measured comparison of its short notation with JSON, and of the answers of an LLM with and without the hub.
+- The files for the clouds were checked for form only; none was run on a real cloud yet.
+- A login of your company. Until then, put a gateway in front of a public address.
+- The dense notation saves tokens (31% against JSON on the 74 decisions), but nobody measured yet whether an LLM answers as well with it.
 - Linux and Windows were not tried.

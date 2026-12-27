@@ -88,6 +88,8 @@ A velocidade depende do computador. Em um Apple M4 com 10.000 decisões aceitas,
 | [0013](docs/pt-BR/adr/0013-the-person-decides.md) | Agentes inferem; uma pessoa decide na conversa. | Um modelo não pode aprovar o próprio trabalho. |
 | [0014](docs/pt-BR/adr/0014-never-more-certain-than-the-evidence.md) | Nenhuma resposta é mais certa do que o que foi visto. | Luz verde sobre dado parcial é palpite. |
 | [0015](docs/pt-BR/adr/0015-knowledge-is-not-a-decision.md) | Conhecimento tem fontes e data, e não obriga ninguém. | Leis e produtos mudam. |
+| [0016](docs/pt-BR/adr/0016-two-readers-two-languages.md) | LLMs leem inglês denso; pessoas leem a própria língua. | Um token custa, e uma pessoa precisa de frases completas. |
+| [0017](docs/pt-BR/adr/0017-the-person-chooses-where-it-runs.md) | A pessoa escolhe onde o hub roda. | Orçamentos e limites variam. |
 
 ## Versão 4: usada primeiro por LLMs
 
@@ -101,6 +103,8 @@ Em desenvolvimento no branch `v4`, em [src/architecture_hub](src/architecture_hu
 | Diferenças | Uma varredura compara todo o código com as regras e mostra cada diferença, com a decisão ao lado. |
 | Conhecimento | 1.029 itens com 3.003 fontes informam os agentes. Cada um diz quando olhar de novo. |
 | Arquitetos principais | Todo agente trabalha como arquiteto principal de um tipo, e pesquisa leis, normas, teses e artigos. |
+| Duas línguas | A primeira pergunta é a sua língua. Os LLMs recebem uma notação densa. |
+| Onde roda | Você diz quanto pode gastar e o que limita você, e escolhe entre caminhos prontos. |
 
 Comece aqui: [Hub de arquitetura](docs/pt-BR/architecture-hub.md). O que ele ainda não faz está no mesmo documento.
 

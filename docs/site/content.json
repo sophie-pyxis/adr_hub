@@ -86,6 +86,16 @@
    "file": "0015-knowledge-is-not-a-decision",
    "choice": "Knowledge has sources and a date, and binds nobody.",
    "reason": "Laws and products change."
+  },
+  {
+   "file": "0016-two-readers-two-languages",
+   "choice": "LLMs read dense English; people read their own language.",
+   "reason": "A token costs, and a person needs full sentences."
+  },
+  {
+   "file": "0017-the-person-chooses-where-it-runs",
+   "choice": "The person chooses where the hub runs.",
+   "reason": "Budgets and limits differ."
   }
  ],
  "limits": [
@@ -124,6 +134,14 @@
    [
     "Principal architects",
     "Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers."
+   ],
+   [
+    "Two languages",
+    "The first question is your language. LLMs get a dense notation instead."
+   ],
+   [
+    "Where it runs",
+    "You say what you can spend and what binds you, and choose among ways that are ready."
    ]
   ]
  }

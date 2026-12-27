@@ -389,5 +389,13 @@
  "Knowledge": "Conhecimento",
  "1,029 items with 3,003 sources inform the agents. Each says when to look again.": "1.029 itens com 3.003 fontes informam os agentes. Cada um diz quando olhar de novo.",
  "Principal architects": "Arquitetos principais",
- "Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers.": "Todo agente trabalha como arquiteto principal de um tipo, e pesquisa leis, normas, teses e artigos."
+ "Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers.": "Todo agente trabalha como arquiteto principal de um tipo, e pesquisa leis, normas, teses e artigos.",
+ "LLMs read dense English; people read their own language.": "LLMs leem inglês denso; pessoas leem a própria língua.",
+ "A token costs, and a person needs full sentences.": "Um token custa, e uma pessoa precisa de frases completas.",
+ "The person chooses where the hub runs.": "A pessoa escolhe onde o hub roda.",
+ "Budgets and limits differ.": "Orçamentos e limites variam.",
+ "Two languages": "Duas línguas",
+ "The first question is your language. LLMs get a dense notation instead.": "A primeira pergunta é a sua língua. Os LLMs recebem uma notação densa.",
+ "Where it runs": "Onde roda",
+ "You say what you can spend and what binds you, and choose among ways that are ready.": "Você diz quanto pode gastar e o que limita você, e escolhe entre caminhos prontos."
 }

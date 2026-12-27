@@ -119,12 +119,14 @@ class DecisionHub(Hub):
                 replaces=old["id"] if old else None,
                 evidence=evidence or [],
             )
-            prompt = f"Accept {home['name']}:{number} ({title}), level {scope.level}?" + (
-                f" It replaces {old['number']} ({old['title']})." if old else ""
-            )
+            facts = {
+                "label": f"{home['name']}:{number} ({title})",
+                "level": scope.level,
+                "old": f"{old['number']} ({old['title']})" if old else None,
+            }
             payload = {"id": short(identity), "replaces": old["id"] if old else None, "level": scope.level}
             question = self._put(
-                db, "accept", home["id"], short(identity), prompt, ["accept", "reject"], [new], 8, **payload
+                db, "accept", home["id"], short(identity), facts, ["accept", "reject"], [new], 8, **payload
             )
             self._ask_write(db, home["id"])
         return short(identity), question
@@ -231,9 +233,9 @@ class DecisionHub(Hub):
                 (old["id"],),
             ).fetchall():
                 kid = self.decision(db, child["origin_node"])
-                prompt = f"{kid['number']} ({kid['title']}) belongs to {old['number']}, which was replaced. Does it still hold?"
+                facts = {"label": f"{kid['number']} ({kid['title']})", "old": old["number"]}
                 self._put(
-                    db, "recheck", kid["source"], kid["id"], prompt, ["yes", "no"], [decision["id"]], 7, id=kid["id"]
+                    db, "recheck", kid["source"], kid["id"], facts, ["yes", "no"], [decision["id"]], 7, id=kid["id"]
                 )
             if old["source"] != decision["source"]:
                 self._ask_write(db, old["source"])

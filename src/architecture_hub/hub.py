@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -20,7 +21,10 @@ from .identity import decision_identity, normalise, revision_hash, short, short_
 from .relations import stated_relations
 from .scope import WHERE, Place, Scope, applies, inside
 from .scope import disciplines as read_disciplines
+from .texts import answer_of, question
 
+# Where each repository is on this computer. The shared database cannot know that for everybody.
+PLACES = Path(os.environ.get("ADR_HUB_PLACES", "~/.config/adr-hub/places.json")).expanduser()
 BRANCH_TOPIC = "sync"
 ASK_AT_ONCE = 5
 # Only these can be settled by the memory of the user; they are easy to undo.
@@ -66,6 +70,23 @@ def _key(*parts: object) -> str:
 class Hub:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
+
+    @staticmethod
+    def _places() -> dict[str, str]:
+        return dict(json.loads(PLACES.read_text(encoding="utf-8"))) if PLACES.exists() else {}
+
+    def _repo(self, source: Row) -> GitRepo:
+        """The folder of a repository on this computer. A hosted hub has none, and says so."""
+        path = str(self._places().get(source["id"]) or source["path"])
+        if not Path(path).is_dir():
+            raise Refused(
+                f"{source['name']} is not on this computer; do this where its folder is, after `adr-hub connect <folder>`"
+            )
+        return GitRepo(path)
+
+    def _remember_place(self, source: str, path: Path) -> None:
+        PLACES.parent.mkdir(parents=True, exist_ok=True)
+        PLACES.write_text(json.dumps({**self._places(), source: str(path)}, indent=1), encoding="utf-8")
 
     # ------------------------------------------------------------------ connect and sync
 
@@ -115,6 +136,7 @@ class Hub:
                 source,
                 **{k: v for k, v in row.items() if k not in ("id", "root", "path")},
             )
+        self._remember_place(source, repo.path)
         return self.sync(source, actor)
 
     def _root_for(self, repo: GitRepo) -> str:
@@ -122,7 +144,8 @@ class Hub:
         root = repo.root_commit()
         with transaction(self.dsn) as db:
             row = db.execute("SELECT * FROM source WHERE root = %s", (root,)).fetchone()
-        if not row or not Path(row["path"]).is_dir() or repo.is_copy_of(GitRepo(row["path"])):
+        path = Path(self._places().get(row["id"], row["path"])) if row else None
+        if not path or not path.is_dir() or repo.is_copy_of(GitRepo(path)):
             return root
         return hashlib.sha256(f"adr-hub derived 1\n{root}\n{repo.origin() or repo.path.name}".encode()).hexdigest()
 
@@ -139,7 +162,7 @@ class Hub:
             # Two syncs of one repository take turns.
             db.execute("SELECT pg_advisory_xact_lock(4712, hashtext(%s))", (source["id"],))
             source = self.source(db, name)
-            repo = GitRepo(source["path"])
+            repo = self._repo(source)
             if source["root"] not in (repo.root_commit(), self._root_for(repo)):
                 raise Refused(f"{source['path']} is now another repository: its first commit changed")
             report = SyncReport(source["id"])
@@ -580,7 +603,7 @@ class Hub:
                 self._check_child(db, decision, other)
         elif relation == "governs":
             source = self.source(db, decision["source"])
-            if target.partition("#")[0] not in GitRepo(source["path"]).files():
+            if target.partition("#")[0] not in self._repo(source).files():
                 raise Refused(f"{target.partition('#')[0]} is not a tracked file of {source['name']}")
             target = f"code:{source['id']}:{target}"
         else:
@@ -676,7 +699,7 @@ class Hub:
         kind: str,
         source: str | None,
         subject: str,
-        prompt: str,
+        facts: dict[str, Any],
         options: list[str],
         seen: object,
         weight: int,
@@ -691,7 +714,17 @@ class Hub:
         db.execute(
             "INSERT INTO question (id, kind, source, subject, prompt, options, payload, seen, weight) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (id) DO UPDATE SET state = CASE WHEN question.state = 'withdrawn' THEN 'open' ELSE question.state END",
-            (key, kind, source, subject, prompt, options, json.dumps(payload), json.dumps(seen, default=str), weight),
+            (
+                key,
+                kind,
+                source,
+                subject,
+                question(kind, facts),
+                options,
+                json.dumps({**payload, "facts": facts}),
+                json.dumps(seen, default=str),
+                weight,
+            ),
         )
         return key
 
@@ -703,7 +736,7 @@ class Hub:
                 "doubtful",
                 source,
                 f"{source}:{path}",
-                f"Is {name}/{path} an architecture decision?",
+                {"repo": name, "path": path},
                 ["yes", "no"],
                 path,
                 2,
@@ -715,14 +748,13 @@ class Hub:
         ).fetchall()
         if waiting:
             count = {s: sum(r["status"] == s for r in waiting) for s in sorted({r["status"] for r in waiting})}
-            words = ", ".join(f"{n} {status}" for status, n in count.items())
             seen = [[r["id"], r["status"]] for r in waiting]
             self._put(
                 db,
                 "adopt",
                 source,
                 source,
-                f"{name} says that it has {words}. Are these twins right?",
+                {"repo": name, "counts": [[s, n] for s, n in count.items()]},
                 ["yes", "no"],
                 seen,
                 5,
@@ -734,13 +766,13 @@ class Hub:
             "JOIN decision b ON b.id = l.target_node WHERE a.source = %s AND l.part = '?' AND l.valid_to IS NULL",
             (source,),
         ).fetchall():
-            prompt = f"{name}: {row['an']} ({row['at']}) replaces a part of {row['bn']} ({row['bt']}). Which part?"
+            facts = {"repo": name, "a": row["an"], "at": row["at"], "b": row["bn"], "bt": row["bt"]}
             self._put(
                 db,
                 "part",
                 source,
                 f"link:{row['origin_node']}:{row['target_node']}",
-                prompt,
+                facts,
                 [],
                 row["evidence"],
                 4,
@@ -761,7 +793,7 @@ class Hub:
                     "conflict",
                     source,
                     subject,
-                    f"{label} changed in the file and in the hub. Which text stays?",
+                    {"label": label},
                     ["file", "hub"],
                     seen,
                     9,
@@ -772,7 +804,7 @@ class Hub:
                     "missing",
                     source,
                     subject,
-                    f"{label} is gone from the repository. Restore the file or retire the decision?",
+                    {"label": label},
                     ["restore", "retire"],
                     seen,
                     7,
@@ -812,7 +844,7 @@ class Hub:
                 "scope",
                 source,
                 source,
-                f"I read the scope of {len(rows)} decisions of {name}. Is it right?",
+                {"repo": name, "n": len(rows)},
                 ["yes", "no"],
                 seen,
                 3,
@@ -822,11 +854,14 @@ class Hub:
         )
 
     def _ask_write(self, db: Db, source: str) -> None:
-        plan = self._plan(db, source)
+        try:
+            plan = self._plan(db, source)
+        except Refused:
+            return  # the folder is on another computer; the next sync there asks
         self._withdraw_empty(db, "write", source, bool(plan))
         if plan:
             row = self.source(db, source)
-            how = "on the branch adr-hub/" + BRANCH_TOPIC if row["mode"] == "branch" else "on the current branch"
+            branch = f"adr-hub/{BRANCH_TOPIC}" if row["mode"] == "branch" else self._repo(row).branch()
             seen = {
                 path: hashlib.sha256(text.encode()).hexdigest()[:16]
                 for path, text in plan.items()
@@ -837,7 +872,7 @@ class Hub:
                 "write",
                 source,
                 source,
-                f"May I write {len(plan)} files in {row['name']}, {how}?",
+                {"repo": row["name"], "n": len(plan), "branch": branch},
                 ["yes", "no"],
                 seen,
                 6,
@@ -891,7 +926,7 @@ class Hub:
         """Record the answer of the person, and do what it says. `channel` says how the person was asked."""
         with transaction(self.dsn) as db:
             row = self._open(db, question)
-            answer = answer.strip()
+            answer = answer_of(row["options"], answer)
             if row["options"] and answer not in row["options"]:
                 raise Refused(f"answer with one of: {', '.join(row['options'])}")
             if not answer:
@@ -1065,7 +1100,7 @@ class Hub:
     def _plan(self, db: Db, source_id: str) -> dict[str, str]:
         """Every file that must change so that the source holds the confirmed facts."""
         source = self.source(db, source_id)
-        repo = GitRepo(source["path"])
+        repo = self._repo(source)
         base = repo.pending(BRANCH_TOPIC) or "HEAD"
         rows = db.execute(
             "SELECT e.*, d.confirmed FROM edition e JOIN decision d ON d.id = e.decision WHERE e.source = %s ORDER BY e.path",
@@ -1166,7 +1201,7 @@ class Hub:
         with transaction(self.dsn) as db:
             source = self.source(db, name)
             plan = self._plan(db, source["id"])
-            repo = GitRepo(source["path"])
+            repo = self._repo(source)
             now = repo.read(plan, repo.pending(BRANCH_TOPIC) or "HEAD")
         return {path: (now.get(path), text) for path, text in plan.items()}
 
@@ -1175,7 +1210,7 @@ class Hub:
         plan = self._plan(db, source_id)
         if not plan:
             return "nothing to write"
-        repo = GitRepo(source["path"])
+        repo = self._repo(source)
         message = f"Record the identity and scope of decisions in {len(plan)} files"
         commit_with = (
             repo.commit_direct if source["mode"] == "direct" else lambda f, m: repo.commit_on_branch(BRANCH_TOPIC, f, m)

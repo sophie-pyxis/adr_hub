@@ -2,19 +2,30 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from .brief import SHOWN
 from .db import Db, Row
 from .notation import one_line
 from .scope import DISCIPLINES, WHERE
+from .texts import written
 from .visuals import diagram, diagram_catalog
 
 Spec = dict[str, Any]
+Say = Callable[..., str]
+
+
+def english(text: str, **parts: object) -> str:
+    return text.format(**parts) if parts else text
+
+
 KIND = {"accepted": "inforce", "proposed": "waiting", "superseded": "closed", "rejected": "closed", "retired": "closed"}
 
 
-def render(spec: Spec, target: str = "svg") -> str:
+def render(spec: Spec, target: str = "svg", language: str | None = None) -> str:
+    if written(language) == "pt-BR":
+        spec = {**spec, "lang": "pt"}
     return str(diagram.render(spec, target=target))
 
 
@@ -22,7 +33,7 @@ def pick(need: str, how_many: int = 3) -> list[dict[str, Any]]:
     return list(diagram_catalog.pick(need, how_many))
 
 
-def _node(db: Db, name: str, col: int, focus: bool = False) -> Spec:
+def _node(db: Db, name: str, col: int, focus: bool = False, say: Say = english) -> Spec:
     if name.startswith("D-"):
         row = db.execute(
             "SELECT d.*, s.name AS home FROM decision d JOIN source s ON s.id = d.source WHERE d.id = %s", (name,)
@@ -32,7 +43,7 @@ def _node(db: Db, name: str, col: int, focus: bool = False) -> Spec:
         return {
             "id": name,
             "label": label,
-            "sub": f"{row['home']}:{row['number']} {row['status']}",
+            "sub": f"{row['home']}:{row['number']} {say(row['status'])}",
             "kind": KIND.get(row["status"], "waiting"),
             "col": col,
             "focus": focus,
@@ -46,7 +57,7 @@ def _node(db: Db, name: str, col: int, focus: bool = False) -> Spec:
         return {
             "id": name,
             "label": one_line(item["title"], 72),
-            "sub": f"checked {item['checked_on']}",
+            "sub": say("checked {day}", day=item["checked_on"]),
             "kind": "known",
             "col": col,
         }
@@ -55,7 +66,7 @@ def _node(db: Db, name: str, col: int, focus: bool = False) -> Spec:
     return {
         "id": name,
         "label": one_line(text.rsplit("/", 1)[-1], 34),
-        "sub": "code" if kind == "code" else "named in the text",
+        "sub": say("code") if kind == "code" else say("named in the text"),
         "kind": "code" if kind == "code" else "thing",
         "col": col,
     }
@@ -66,18 +77,24 @@ def _part(part: str | None) -> str:
     return "" if not part else " in part" if part in ("a share of it", "?") else f": {one_line(part, 22)}"
 
 
-def neighbourhood(db: Db, node: str) -> Spec:
+def neighbourhood(db: Db, node: str, say: Say = english) -> Spec:
     """One decision, with what points to it on the left and what it points to on the right."""
     rows = db.execute(
         "SELECT * FROM link WHERE valid_to IS NULL AND origin = ANY(%s) AND (origin_node = %s OR target_node = %s) ORDER BY id LIMIT 14",
         (list(SHOWN), node, node),
     ).fetchall()
-    nodes = {node: _node(db, node, 1, True)}
+    nodes = {node: _node(db, node, 1, True, say)}
     edges = []
     for r in rows:
         other, col = (r["target_node"], 2) if r["origin_node"] == node else (r["origin_node"], 0)
-        nodes.setdefault(other, _node(db, other, col))
-        label = r["relation"].replace("_", " ") + _part(r["part"])
+        nodes.setdefault(other, _node(db, other, col, say=say))
+        label = say(r["relation"].replace("_", " ")) + (
+            say(" in part")
+            if r["part"] in ("a share of it", "?")
+            else f": {one_line(r['part'], 22)}"
+            if r["part"]
+            else ""
+        )
         edges.append(
             {
                 "from": r["origin_node"],
@@ -86,17 +103,23 @@ def neighbourhood(db: Db, node: str) -> Spec:
                 "kind": "was" if r["relation"] == "supersedes" else "data",
             }
         )
-    title = f"{len(rows)} known link{'s' if len(rows) != 1 else ''}" if rows else "No known links yet"
+    title = (
+        say("No known links yet")
+        if not rows
+        else say("1 known link")
+        if len(rows) == 1
+        else say("{n} known links", n=len(rows))
+    )
     return {
         "title": title,
-        "represents": "the links of this decision that are more than an inference",
+        "represents": say("the links of this decision that are more than an inference"),
         "layout": "flow",
         "nodes": list(nodes.values()),
         "edges": edges,
     }
 
 
-def by_scope(db: Db) -> Spec:
+def by_scope(db: Db, say: Say = english) -> Spec:
     """Where decisions count, against their disciplines."""
     rows = db.execute("SELECT scope_where, disciplines FROM decision WHERE status = 'accepted'").fetchall()
     used = [d for d in DISCIPLINES if any(d in r["disciplines"] for r in rows)]
@@ -111,32 +134,32 @@ def by_scope(db: Db) -> Spec:
     open_ones = sum(not r["disciplines"] for r in rows)
     return {
         "type": "heatmap",
-        "title": f"{open_ones} of {len(rows)} decisions in force name no discipline",
-        "represents": "decisions in force, by where they count and for whom",
-        "rows": list(WHERE),
-        "cols": cols,
+        "title": say("{a} of {b} decisions in force name no discipline", a=open_ones, b=len(rows)),
+        "represents": say("decisions in force, by where they count and for whom"),
+        "rows": [say(w) for w in WHERE],
+        "cols": [say(c) for c in cols],
         "values": values,
     }
 
 
-def numbers(db: Db) -> Spec:
-    differences, basis = last_scan(db)
+def numbers(db: Db, say: Say = english) -> Spec:
+    differences, basis = last_scan(db, say)
     row = db.execute(
         "SELECT count(*) FILTER (WHERE status = 'accepted') AS force, count(*) FILTER (WHERE status = 'superseded') AS old, count(*) FILTER (WHERE confirmed) AS sure, "
         "count(*) AS n, (SELECT count(*) FROM question WHERE state = 'open') AS open FROM decision"
     ).fetchone()
     assert row
     items: list[Spec] = [
-        {"label": "In force", "value": row["force"], "note": f"{row['old']} replaced"},
-        {"label": "Confirmed by a person", "value": row["sure"], "note": f"of {row['n']} twins"},
+        {"label": say("In force"), "value": row["force"], "note": say("{n} replaced", n=row["old"])},
+        {"label": say("Confirmed by a person"), "value": row["sure"], "note": say("of {n} twins", n=row["n"])},
         {
-            "label": "Wait for you",
+            "label": say("Wait for you"),
             "value": row["open"],
             "tone": "watch" if row["open"] else "good",
-            "note": "questions in the pulse",
+            "note": say("questions in the pulse"),
         },
         {
-            "label": "Differences",
+            "label": say("Differences"),
             "value": "?" if differences is None else differences,
             "tone": "bad" if differences else "",
             "note": basis,
@@ -144,13 +167,13 @@ def numbers(db: Db) -> Spec:
     ]
     return {
         "type": "kpis",
-        "title": f"{row['open']} questions wait for a person",
-        "represents": "the state of the hub now",
+        "title": say("{n} questions wait for a person", n=row["open"]),
+        "represents": say("the state of the hub now"),
         "items": items,
     }
 
 
-def last_scan(db: Db) -> tuple[int | None, str]:
+def last_scan(db: Db, say: Say = english) -> tuple[int | None, str]:
     """Differences of the newest full scan of each repository, and what that number rests on. Without a rule, nobody knows."""
     rows: list[Row] = db.execute(
         "SELECT DISTINCT ON (subject) (detail->>'differences')::int AS n FROM event WHERE action = 'scanned' AND (detail->>'full')::boolean ORDER BY subject, id DESC"
@@ -160,7 +183,9 @@ def last_scan(db: Db) -> tuple[int | None, str]:
     ).fetchone()
     assert one
     if not one["rules"]:
-        return None, "no rule is in force yet"
+        return None, say("no rule is in force yet")
     if not rows:
-        return None, "nothing was scanned"
-    return sum(r["n"] for r in rows), f"{len(rows)} of {one['sources']} repositories, {one['rules']} rules"
+        return None, say("nothing was scanned")
+    return sum(r["n"] for r in rows), say(
+        "{a} of {b} repositories, {c} rules", a=len(rows), b=one["sources"], c=one["rules"]
+    )

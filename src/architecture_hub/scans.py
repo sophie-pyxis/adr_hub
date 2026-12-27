@@ -69,32 +69,54 @@ class ScanHub(DecisionHub):
             if not done.rowcount:
                 return f"known: {key} exists already"
             today = self._today(db, rule, row)
-            prompt = f"Check this rule for {rule.label}? {self._words(rule)} Today it finds {today}."
-            self._put(db, "rule", row["source"], key, prompt, ["yes", "no"], [key], 4, rule=key, evidence=says)
+            what, what_pt = self._words(rule)
+            facts = {"label": rule.label, "what": what, "found": today[0], "what_pt": what_pt, "found_pt": today[1]}
+            self._put(db, "rule", row["source"], key, facts, ["yes", "no"], [key], 4, rule=key, evidence=says)
             record(db, actor, "rule proposed", key, decision=row["id"], body=body)
-        return f"proposed: {key}; today it finds {today}"
+        return f"proposed: {key}; today it finds {today[0]}"
 
-    def _today(self, db: Db, rule: Rule, decision: Row) -> str:
+    def _today(self, db: Db, rule: Rule, decision: Row) -> tuple[str, str]:
+        """What the rule would find now, in both languages, so that nobody accepts it blindly."""
         if rule.check == "resource":
-            return "what the infrastructure shows at the next check"
+            return (
+                "what the infrastructure shows at the next check",
+                "o que a infraestrutura mostrar na próxima checagem",
+            )
         count, names = 0, []
         for source in db.execute("SELECT * FROM source ORDER BY name").fetchall():
-            files = self._files(GitRepo(source["path"]), None)
+            try:
+                files = self._files(self._repo(source), None)
+            except Refused:
+                continue  # that folder is on another computer
             found = checks.check([rule], self._scoped(source, decision, files))
             count += len(found)
             names += [source["name"]] if found else []
-        return f"{count} differences" + (f" in {', '.join(names)}" if names else "")
+        where = f" in {', '.join(names)}" if names else ""
+        return f"{count} differences{where}", f"{count} diferenças{where.replace(' in ', ' em ', 1)}"
 
     @staticmethod
-    def _words(rule: Rule) -> str:
-        where = f" in {', '.join(rule.paths)}" if rule.paths != ("**",) else ""
+    def _words(rule: Rule) -> tuple[str, str]:
+        paths, names = ", ".join(rule.paths), ", ".join(rule.names)
+        here, aqui = (f" in {paths}", f" em {paths}") if rule.paths != ("**",) else ("", "")
+        value = f" = {json.dumps(rule.equals)}" if rule.equals is not None else ""
         return {
-            "forbid-text": f"No line may match `{rule.pattern}`{where}.",
-            "require-text": f"Every file{where} must match `{rule.pattern}`.",
-            "forbid-import": f"Nothing may import {', '.join(rule.names)}{where}.",
-            "forbid-dependency": f"No package file may list {', '.join(rule.names)}.",
-            "resource": f"Declared resources need {', '.join(rule.fields)}"
-            + (f" to be {json.dumps(rule.equals)}." if rule.equals is not None else "."),
+            "forbid-text": (
+                f"No line may match `{rule.pattern}`{here}.",
+                f"Nenhuma linha pode conter `{rule.pattern}`{aqui}.",
+            ),
+            "require-text": (
+                f"Every file{here} must match `{rule.pattern}`.",
+                f"Todo arquivo{aqui} precisa conter `{rule.pattern}`.",
+            ),
+            "forbid-import": (f"Nothing may import {names}{here}.", f"Nada pode importar {names}{aqui}."),
+            "forbid-dependency": (
+                f"No package file may list {names}.",
+                f"Nenhum arquivo de pacotes pode listar {names}.",
+            ),
+            "resource": (
+                f"Declared resources need {', '.join(rule.fields)}{value}.",
+                f"Recursos declarados precisam de {', '.join(rule.fields)}{value}.",
+            ),
         }[rule.check]
 
     def _label(self, db: Db, decision: Row) -> str:
@@ -133,7 +155,7 @@ class ScanHub(DecisionHub):
                 continue
             if self._reaches(source, decision):
                 chosen.append(rule)
-        known = GitRepo(source["path"]).read([checks.RULES_FILE])
+        known = self._repo(source).read([checks.RULES_FILE])
         return {checks.RULES_FILE: checks.dump(chosen, self._exceptions(db, source["id"]))} if chosen or known else {}
 
     def _reaches(self, source: Row, decision: Row) -> bool:
@@ -163,13 +185,18 @@ class ScanHub(DecisionHub):
                 (rule, source["id"], path, reason, end),
             ).fetchone()
             assert row
-            prompt = f"Allow {source['name']}/{path} to differ from {known.label} until {until}? Reason: {one_line(reason, 200)}"
+            facts = {
+                "where": f"{source['name']}/{path}",
+                "label": known.label,
+                "until": until,
+                "reason": one_line(reason, 200),
+            }
             key = self._put(
                 db,
                 "exception",
                 source["id"],
                 f"exception:{row['id']}",
-                prompt,
+                facts,
                 ["yes", "no"],
                 [rule, path, until],
                 5,
@@ -208,7 +235,7 @@ class ScanHub(DecisionHub):
         """Everyday: only what changed since `since` or since the map. Full: every tracked text file."""
         with transaction(self.dsn) as db:
             source = self.source(db, name)
-            repo = GitRepo(source["path"])
+            repo = self._repo(source)
             changed = None if full else self._changed(repo, since)
             files = self._files(repo, changed)
             result = Scan(source["id"], repo.head(), len(files))
@@ -324,7 +351,7 @@ class ScanHub(DecisionHub):
         """An agent read the code and thinks that it differs. It stays a suspicion until a person says yes."""
         with transaction(self.dsn) as db:
             source, row = self.source(db, repository), self.decision(db, decision)
-            text = GitRepo(source["path"]).read([path]).get(path)
+            text = self._repo(source).read([path]).get(path)
             if not checks.readable(path) or text is None:
                 raise Refused(f"{path} is not a readable tracked file of {source['name']}")
             if not found.strip() or found not in text:
@@ -340,13 +367,13 @@ class ScanHub(DecisionHub):
             ).fetchone()
             if not made:
                 return "known: this place was reported before"
-            prompt = f"Does {source['name']}/{path} differ from {self._label(db, row)}? {one_line(why, 300)}"
+            facts = {"where": f"{source['name']}/{path}", "label": self._label(db, row), "why": one_line(why, 300)}
             self._put(
                 db,
                 "difference",
                 source["id"],
                 f"suspicion:{made['id']}",
-                prompt,
+                facts,
                 ["yes", "no"],
                 [found],
                 3,

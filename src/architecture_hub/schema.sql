@@ -188,6 +188,22 @@ CREATE TABLE suspicion (
     UNIQUE (decision, source, path, found)
 );
 
+-- What each person chose when they came in for the first time.
+CREATE TABLE profile (
+    person    text PRIMARY KEY,
+    language  text NOT NULL,
+    way       text,                          -- how this person wants to run the hub
+    situation jsonb NOT NULL DEFAULT '{}',   -- budget, people, limits, environments, and what they have today
+    made_at   timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+-- Open screens. Only a hash of the cookie is kept.
+CREATE TABLE session (
+    hash   text PRIMARY KEY,
+    person text NOT NULL,
+    until  timestamptz NOT NULL
+);
+
 -- What is known in general. It is never a decision: it informs one. Laws and products change, so every version has a day of review.
 CREATE TABLE knowledge (
     id          text NOT NULL CHECK (id ~ '^K-[0-9a-f]{12}$'),

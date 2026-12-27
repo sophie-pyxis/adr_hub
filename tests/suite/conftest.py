@@ -108,3 +108,10 @@ def fresh(server: str) -> Iterator[Callable[[], str]]:
 @pytest.fixture
 def dsn(fresh: Callable[[], str]) -> str:
     return fresh()
+
+
+@pytest.fixture(autouse=True)
+def own_places(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never touch the settings of the person who runs them."""
+    monkeypatch.setattr("architecture_hub.hub.PLACES", tmp_path / "places.json")
+    monkeypatch.setattr("architecture_hub.deploy.SETTINGS", tmp_path / "environments.toml")

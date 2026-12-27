@@ -8,10 +8,11 @@ from collections import Counter, deque
 
 from .adrfile import fold, parse
 from .db import Db, Row
-from .notation import one_line, quoted
+from .notation import ORIGIN, STATUS, one_line, quoted, short_id
 
 SHOWN = ("stated", "extracted", "cross-checked", "supported by memory", "confirmed")
 # A replacement that several decisions divide, or whose part nobody has named yet.
+SHORT = {"decision": "dec", "context": "ctx", "options": "opt", "consequences": "con"}
 UNNAMED = ("a share of it", "?")
 STOP = frozenset(
     [
@@ -151,16 +152,21 @@ class Lines:
             self.names[node] = f"D{len(self.names) + 1}"
             if row:
                 born = f" {row['born_at']:%Y-%m-%d}" if row["born_at"] else ""
-                state = row["status"] if row["confirmed"] else f"{row['status']}-at-source"
+                state = str(STATUS.get(row["status"], row["status"])) + (
+                    "?" if row["status"] == "accepted" and not row["confirmed"] else ""
+                )
+                number = str(row["number"] or "-").lstrip("0") or "0"
                 self.out.append(
-                    f"{self.names[node]} {node} {row['source_name']}:{row['number'] or '-'} {state}{born} | {one_line(row['title'])}"
+                    f"{self.names[node]}={short_id(node)} {row['source_name']}:{number} {state}{born}|{one_line(row['title'])}"
                 )
         return self.names[node]
 
     def link(self, row: Row) -> None:
         start, end = self.name(row["origin_node"]), self.name(row["target_node"])
         part = "" if not row["part"] else " (in part)" if row["part"] in UNNAMED else f" ({one_line(row['part'], 60)})"
-        self.out.append(f"{start} -{row['relation']}-> {end}{part} [{row['origin']} L{row['id']}]")
+        self.out.append(
+            f"{start} {row['relation']} {end}{part} L{row['id']} {ORIGIN.get(row['origin'], row['origin'])}"
+        )
 
     def links(self, node: str, relations: tuple[str, ...] = (), both: bool = True) -> None:
         rows = self.db.execute(
@@ -172,7 +178,7 @@ class Lines:
             if row["origin"] in SHOWN:
                 self.link(row)
         if hidden := sum(r["origin"] == "inferred" for r in chosen):
-            self.out.append(f"? {hidden} inferred links of {self.name(node)} wait for a check")
+            self.out.append(f"?{hidden} inferred on {self.name(node)}, unchecked")
 
     def section(self, node: str, key: str, limit: int = 600) -> None:
         row = self.db.execute(
@@ -182,7 +188,7 @@ class Lines:
         ).fetchone()
         text = parse(row["content"]).sections.get(key) if row else None
         if text:
-            self.out.append(f"{self.name(node)}.{key} {quoted(text, limit)}")
+            self.out.append(f"{self.name(node)}.{SHORT[key]} {quoted(text, limit)}")
 
     def in_force(self, node: str) -> None:
         """Say plainly when a decision was replaced, in whole or in part, and by what."""
@@ -191,15 +197,9 @@ class Lines:
             (node, list(SHOWN)),
         ).fetchall()
         for row in rows:
-            what = (
-                ""
-                if not row["part"]
-                else "a part of "
-                if row["part"] in UNNAMED
-                else f'the part "{one_line(row["part"], 60)}" of '
-            )
             name, other = self.name(node), self.name(row["origin_node"])
-            self.out.append(f"! {what}{name} is replaced by {other}")
+            part = "" if not row["part"] else "(part)" if row["part"] in UNNAMED else f"({one_line(row['part'], 60)})"
+            self.out.append(f"!{name}{part} replaced by {other}")
 
 
 def status(db: Db, node: str) -> list[str]:
@@ -254,21 +254,19 @@ def impact(db: Db, node: str, steps: int = 3) -> list[str]:
                             and shared["origin_node"] not in seen
                             and shared["origin"] in SHOWN
                         ):
-                            lines.out.append(
-                                f"{lines.name(shared['origin_node'])} also decides about {lines.name(other)}"
-                            )
+                            lines.out.append(f"{lines.name(shared['origin_node'])} also governs {lines.name(other)}")
     for row in rows:
         if (
             node in (row["origin_node"], row["target_node"])
             and row["relation"] == "conflicts_with"
             and row["origin"] in SHOWN
         ):
-            lines.out.append("! conflict")
+            lines.out.append("!conflict")
             lines.link(row)
     if not found:
-        lines.out.append(f"no known links | nothing recorded says what {lines.names[node]} touches")
+        lines.out.append("no known links")
     if hidden:
-        lines.out.append(f"? {hidden} inferred links wait for a check")
+        lines.out.append(f"?{hidden} inferred, unchecked")
     return lines.out
 
 
@@ -288,7 +286,7 @@ def tree(db: Db, node: str) -> list[str]:
         for row in rows:
             lines.link(row)
     if len(lines.out) == 1:
-        lines.out.append("no parent, no child, and nothing replaced")
+        lines.out.append("no parent/child/replacement")
     return lines.out
 
 
@@ -311,7 +309,7 @@ def path(db: Db, start: str, end: str) -> list[str]:
     if end not in came:
         lines.name(start)
         lines.name(end)
-        return [*lines.out, "no known path between them"]
+        return [*lines.out, "no known path"]
     chain, here = [], end
     while step := came[here]:
         chain.append(step)

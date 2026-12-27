@@ -16,6 +16,29 @@ adr-hub pulse
 
 O hub inicia um Postgres próprio em `~/.local/share/adr-hub`. Ele escuta em um socket dentro dessa pasta privada e em nenhuma porta de rede.
 
+## A sua primeira visita
+
+A primeira pergunta é a sua língua. As perguntas e as telas passam a usá-la; inglês e português estão escritos, e o seu LLM traduz para qualquer outra. Os LLMs recebem sempre uma notação densa em inglês, porque cada token custa.
+
+```sh
+adr-hub me --language pt-BR
+adr-hub me --budget nothing --serves team --limits data-in-brazil --environments three
+adr-hub me --way shared-database     # você escolhe; a lista diz por que cada caminho serve ou não
+adr-hub deploy                       # escreve os arquivos; não cria nada em nenhuma nuvem
+```
+
+O seu LLM pode perguntar o mesmo com `arch_setup`, depois de olhar o que você já usa.
+
+| Caminho | Orçamento | Para |
+|---|---|---|
+| `local` | Nada | Só você, neste computador |
+| `shared-database` | Nada | Um time, cada pessoa no próprio computador, com um banco gratuito na Neon |
+| `web-google` | Nada, para uso leve | Pessoas e LLMs pela web: Neon e Cloud Run |
+| `own-server` | O servidor | Qualquer servidor Linux, também na Magalu Cloud, na Oracle ou no seu prédio |
+| `web-azure`, `web-aws` | Pago pelo uso | Quem precisa ficar dentro de uma dessas nuvens |
+
+Com `dev`, `uat` e `prod`, cada ambiente tem banco, chaves e endereço próprios: `adr-hub --env uat check`. O Git fica nos computadores que têm as pastas, e assim um hub hospedado nunca vê o seu código. `ADR_HUB_KEY` e os endereços são segredos: deixe-os fora de arquivos.
+
 ## Abra a porta para o seu LLM
 
 ```sh
@@ -40,6 +63,8 @@ Depois diga: "Trabalhe como agente central do hub de arquitetura." Ele lê as de
 | `adr-hub ci --since origin/main` | Para um build: não precisa de servidor nem de banco, e falha quando uma regra é quebrada |
 | `adr-hub knowledge "residência de dados"` | Busca no conhecimento comum, em português ou inglês |
 | `adr-hub screens` | Abre as telas, que só mostram; `adr-hub screen-key` cria a sua chave |
+| `adr-hub serve --host hub.exemplo.org` | Um endereço para o time: MCP em `/mcp/`, com chave de agente, e as telas |
+| `adr-hub backup copia.dump` | Salva o banco inteiro |
 | `adr-hub verify` | Confere todos os selos |
 
 ## O que foi testado
@@ -55,5 +80,7 @@ Em 27 de dezembro de 2026, em cópias temporárias de 11 repositórios públicos
 - Inventário de clouds ao vivo. `infrastructure` lê só arquivos do Terraform.
 - Busca por significado. Ele encontra palavras, também sem acento, nas duas línguas de uma decisão.
 - Conectores para quadros de tarefas e sistemas de negócio. Um agente pode registrar o que viu ali; isso nunca prova que algo não existe.
-- Uma comparação medida da notação curta com JSON, e das respostas de um LLM com e sem o hub.
+- Os arquivos para as nuvens foram conferidos só na forma; nenhum rodou em uma nuvem real.
+- Login da sua empresa. Até lá, ponha um portão na frente de um endereço público.
+- A notação densa economiza tokens (31% contra JSON nas 74 decisões), mas ninguém mediu ainda se um LLM responde tão bem com ela.
 - Linux e Windows não foram testados.
