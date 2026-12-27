@@ -104,7 +104,7 @@ Em desenvolvimento no branch `v4`, em [src/architecture_hub](src/architecture_hu
 | Conhecimento | 1.029 itens com 3.003 fontes informam os agentes. Cada um diz quando olhar de novo. |
 | Arquitetos principais | Todo agente trabalha como arquiteto principal de um tipo, e pesquisa leis, normas, teses e artigos. |
 | Duas línguas | A primeira pergunta é a sua língua. Os LLMs recebem uma notação densa. |
-| Onde roda | Você diz quanto pode gastar e o que limita você, e escolhe entre caminhos prontos. |
+| Onde roda | No seu computador (Windows, macOS ou Linux), em qualquer nuvem em plano grátis ou barato, ou na nuvem de uma empresa. Você escolhe. |
 
 Comece aqui: [Hub de arquitetura](docs/pt-BR/architecture-hub.md). O que ele ainda não faz está no mesmo documento.
 

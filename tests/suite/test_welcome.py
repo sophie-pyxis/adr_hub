@@ -166,10 +166,10 @@ CASES = [
     ("nothing", "team", ["no-new-vendor"], []),
     ("nothing", "me", ["stay-on-my-computer"], ["local"]),
     ("small", "team", ["own-servers-only", "data-in-brazil"], ["own-server"]),
-    ("company", "web", ["only-aws"], ["own-server", "web-aws"]),
-    ("company", "web", ["only-azure", "always-on"], ["own-server", "web-azure"]),
+    ("company", "web", ["only-aws"], ["own-server", "web-aws", "company"]),
+    ("company", "web", ["only-azure", "always-on"], ["own-server", "web-azure", "company"]),
     ("nothing", "web", ["always-on"], []),
-    ("company", "web", ["company-login"], []),
+    ("company", "web", ["company-login"], ["company"]),
 ]
 
 
@@ -186,7 +186,8 @@ def test_prices_have_an_official_source() -> None:
     for way in paths.WAYS:
         for url in way.sources:
             assert re.match(
-                r"https://(neon\.com|cloud\.google\.com|learn\.microsoft\.com|docs\.aws\.amazon\.com)/", url
+                r"https://(neon\.com|(docs\.)?cloud\.google\.com|kubernetes\.io|oauth2-proxy\.github\.io|learn\.microsoft\.com|docs\.aws\.amazon\.com)/",
+                url,
             )
         assert way.vendors == () or way.sources, way.id
 

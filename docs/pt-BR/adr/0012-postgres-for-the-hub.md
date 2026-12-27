@@ -10,7 +10,7 @@ Vários agentes e pessoas escrevem ao mesmo tempo, e o grafo precisa recusar um 
 
 ## Decisão
 
-Usar um só Postgres para decisões, ligações, histórico e conhecimento. O programa inicia um servidor próprio em um socket dentro de uma pasta privada, sem porta de rede. Gatilhos mantêm o histórico só crescendo e recusam ciclos sob uma trava.
+Usar um só Postgres para decisões, ligações, histórico e conhecimento. O programa acha o Postgres que o sistema instalou e inicia um servidor próprio: no macOS e no Linux, em um socket dentro de uma pasta privada, sem porta de rede; no Windows, em uma porta que só este computador alcança, com senha. Gatilhos mantêm o histórico só crescendo e recusam ciclos sob uma trava.
 
 ## Opções recusadas
 
@@ -19,7 +19,7 @@ Usar um só Postgres para decisões, ligações, histórico e conhecimento. O pr
 
 ## Consequências
 
-- O Postgres precisa estar instalado.
+- O Postgres precisa estar instalado, pelo pacote oficial de cada sistema. Um pacote pequeno que traz o Postgres dentro do Python pouparia esse passo, e traria programas de um mantenedor que ninguém aqui conhece.
 - Oito pares de ligações opostas, cada par escrito no mesmo instante, sempre deixaram uma ligação e uma recusa.
 - A versão 3 continua no SQLite, e a 0004 ainda vale nela.
 

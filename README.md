@@ -104,7 +104,7 @@ In development on the branch `v4`, in [src/architecture_hub](src/architecture_hu
 | Knowledge | 1,029 items with 3,003 sources inform the agents. Each says when to look again. |
 | Principal architects | Every agent works as a principal architect of one kind, and searches laws, standards, theses and papers. |
 | Two languages | The first question is your language. LLMs get a dense notation instead. |
-| Where it runs | You say what you can spend and what binds you, and choose among ways that are ready. |
+| Where it runs | On your computer (Windows, macOS or Linux), in any cloud on a free or cheap plan, or in the cloud of a company. You choose. |
 
 Start here: [Architecture hub](docs/architecture-hub.md). What it does not do yet is in the same document.
 

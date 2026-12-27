@@ -46,7 +46,9 @@ class Work:
         self.git("config", "user.email", "test@example.invalid")
 
     def git(self, *words: str) -> str:
-        return subprocess.run(["git", "-C", str(self.path), *words], check=True, capture_output=True, text=True).stdout
+        return subprocess.run(
+            ["git", "-C", str(self.path), *words], check=True, capture_output=True, encoding="utf-8"
+        ).stdout
 
     def commit(self, files: dict[str, str | None], message: str = "change") -> None:
         for name, text in files.items():
@@ -75,15 +77,16 @@ def server() -> Iterator[str]:
         binaries()
     except RuntimeError as error:
         pytest.skip(str(error))
-    # A socket path has a limit of about 100 characters, so the folder is short.
-    folder = Path(tempfile.mkdtemp(prefix="ah-", dir="/tmp"))
-    local = LocalServer(folder)
+    # A socket path has a limit of about 100 characters, so the folder is short. Windows has no such place.
+    folder = Path(tempfile.mkdtemp(prefix="ah-", dir="/tmp" if os.name == "posix" else None))
+    # ADR_HUB_TEST_PORT=yes runs the way of Windows on any system.
+    local = LocalServer(folder, port=True if os.environ.get("ADR_HUB_TEST_PORT") else None)
     try:
         local.start("-c fsync=off", "-c full_page_writes=off")
         yield local.dsn
     finally:
         local.stop()
-        shutil.rmtree(folder)
+        shutil.rmtree(folder, ignore_errors=os.name == "nt")
 
 
 @pytest.fixture

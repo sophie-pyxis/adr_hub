@@ -6,6 +6,7 @@ import os
 import tomllib
 from pathlib import Path
 
+from . import company
 from .paths import ENVIRONMENTS, Way
 from .texts import written
 
@@ -135,19 +136,20 @@ def guide(chosen: Way, names: list[str], language: str | None) -> str:
     web = (
         [
             "Create the databases first and check them with `adr-hub --env dev check`.",
-            "Read the script for your provider, then run it for `dev`.",
+            "Read the script for your provider, then run it for `dev`. On Windows, use Git Bash, which comes with Git.",
             "Open the screens, enter with your key, and check that they answer.",
             "Repeat for the next environment only when the one before works.",
             "Reading and writing Git stays on the computers that have the folders: run `adr-hub sync` there, or in your pipeline.",
         ],
         [
             "Crie primeiro os bancos e confira com `adr-hub --env dev check`.",
-            "Leia o script do seu provedor e rode para `dev`.",
+            "Leia o script do seu provedor e rode para `dev`. No Windows, use o Git Bash, que vem com o Git.",
             "Abra as telas, entre com a sua chave e veja se elas respondem.",
             "Passe ao próximo ambiente só quando o anterior funcionar.",
             "Ler e gravar no Git continua nos computadores que têm as pastas: rode `adr-hub sync` ali, ou na sua esteira.",
         ],
     )
+    steps["company"] = company.STEPS
     chosen_steps = steps.get(chosen.id, web)[n]
     head = (
         (
@@ -197,9 +199,21 @@ def guide(chosen: Way, names: list[str], language: str | None) -> str:
 def plan(chosen: Way, environments: str, language: str | None) -> dict[str, str]:
     """File name and text, for the way and the environments of one person."""
     names = ENVIRONMENTS[environments]
-    makers = {"environments.toml": environments_toml, "compose.yaml": compose, "google.sh": google, "azure.sh": azure}
+    makers = {
+        "environments.toml": environments_toml,
+        "compose.yaml": compose,
+        "google.sh": google,
+        "azure.sh": azure,
+        "company.sh": company.promote,
+    }
     out = {"README.md": guide(chosen, names, language)}
     for file in chosen.files:
+        if file == "kubernetes":
+            out |= {f"kubernetes-{name}.yaml": company.kubernetes(name) for name in names}
+            continue
+        if file == "SECURITY.md":
+            out[file] = company.SECURITY[1 if written(language) == "pt-BR" else 0]
+            continue
         out[file] = DOCKERFILE if file == "Dockerfile" else makers[file](names)
     if "compose.yaml" in chosen.files:
         out[".env.example"] = "".join(f"{n.upper()}_HOST=hub-{n}.example.org\n{n.upper()}_PASSWORD=\n" for n in names)

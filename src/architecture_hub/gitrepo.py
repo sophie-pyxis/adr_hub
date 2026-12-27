@@ -36,7 +36,8 @@ class GitRepo:
     def _git(self, *words: str, data: str | None = None, at: Path | None = None) -> str:
         # core.hooksPath and fsmonitor are cleared: a repository must not run code because it was read.
         command = ["git", "-c", "core.fsmonitor=", "-c", "core.quotePath=false", "-C", str(at or self.path), *words]
-        done = subprocess.run(command, input=None if data is None else data.encode(), capture_output=True, check=False)
+        # Never our own input: it may carry MCP, and on Windows a program that shares it can wait for ever.
+        done = subprocess.run(command, input=(data or "").encode(), capture_output=True, check=False)
         if done.returncode:
             raise GitError(done.stderr.decode(errors="replace").strip() or f"git {words[0]} failed")
         return done.stdout.decode(errors="replace")
@@ -55,7 +56,11 @@ class GitRepo:
     def origin(self) -> str:
         """The address of the shared copy, in one form for https and ssh; empty when there is none."""
         done = self._git("config", "--default", "", "--get", "remote.origin.url").strip()
-        done = re.sub(r"^(?:\w+://)?(?:[^@/]+@)?", "", done).replace(":", "/") if not done.startswith("/") else done
+        if re.match(r"[A-Za-z]:[\\/]", done):
+            # A folder on Windows, in the form that Path gives it.
+            done = str(Path(done))
+        elif not done.startswith("/"):
+            done = re.sub(r"^(?:\w+://)?(?:[^@/]+@)?", "", done).replace(":", "/")
         return done.removesuffix("/").removesuffix(".git")
 
     def is_copy_of(self, other: GitRepo) -> bool:

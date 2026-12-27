@@ -218,7 +218,8 @@ class DecisionHub(Hub):
         old = (
             self.decision(db, row["payload"]["replaces"]) if row["payload"]["replaces"] and answer == "accept" else None
         )
-        today = f"{datetime.now(UTC):%-d %B %Y}"
+        now = datetime.now(UTC)
+        today = f"{now.day} {now:%B %Y}"
         word = "accepted" if answer == "accept" else "rejected"
         line = f"{word} on {today}"
         if old:

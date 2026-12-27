@@ -5,8 +5,11 @@ from __future__ import annotations
 import argparse
 import difflib
 import getpass
+import io
 import json
 import os
+import platform
+import shutil
 import sys
 from pathlib import Path
 
@@ -14,7 +17,7 @@ from . import deploy
 from .db import Actor, LocalServer, backup, broken_event, prepare, transaction
 from .hub import Refused
 from .keys import create, find
-from .paths import BUDGETS, ENVIRONMENTS, LIMITS, NEEDS, way
+from .paths import BUDGETS, ENVIRONMENTS, FORMS, LIMITS, NEEDS, way
 from .personas import PERSONAS
 from .report import markdown, sarif
 from .scans import pipeline
@@ -93,6 +96,7 @@ def _parser() -> argparse.ArgumentParser:
     screens.add_argument("--port", type=int, default=8020)
     me = sub.add_parser("me", help="your language, what you can spend, what binds you, and how you want to run the hub")
     me.add_argument("--language", help=", ".join(NAMES))
+    me.add_argument("--form", choices=list(FORMS), help="local, cloud (free or cheap) or company")
     me.add_argument("--budget", choices=list(BUDGETS))
     me.add_argument("--serves", choices=list(NEEDS), default="me")
     me.add_argument("--limits", default="", help=", ".join(LIMITS))
@@ -125,6 +129,9 @@ def _me(hub: ArchitectureHub, me: Actor, o: argparse.Namespace) -> None:
     if not profile:
         raise Refused(f"choose a language first: `adr-hub me --language <{' | '.join(NAMES)}>`")
     n = 1 if profile["language"].startswith("pt") else 0
+    if o.form:
+        hub.set_form(me, o.form)
+        profile = hub.profile(me.person) or profile
     if o.budget:
         hub.set_situation(me, o.budget, o.serves, [x.strip() for x in o.limits.split(",") if x.strip()], o.environments)
     if o.way:
@@ -132,7 +139,15 @@ def _me(hub: ArchitectureHub, me: Actor, o: argparse.Namespace) -> None:
     profile = hub.profile(me.person)
     assert profile
     print(f"{NAMES.get(profile['language'], profile['language'])} | {profile['way'] or '-'}")
-    if profile["situation"]:
+    if hub.next_step(me.person) == "form":
+        print("\n".join(f"  adr-hub me --form {name}: {words[n]}" for name, words in FORMS.items()))
+    elif hub.next_step(me.person) == "situation":
+        print(
+            "  adr-hub me --budget <{}> --serves <{}> --environments <{}> --limits <{}>".format(
+                *("|".join(x) for x in (BUDGETS, NEEDS, ENVIRONMENTS)), ",".join(LIMITS)
+            )
+        )
+    if "budget" in profile["situation"]:
         for fit in hub.ways(me.person):
             print(
                 f"{'*' if fit.fits else ' '} {fit.way.id}: {fit.way.name[n]}. {fit.way.cost[n]}"
@@ -149,7 +164,7 @@ def run(arguments: list[str] | None = None) -> int:
         found, excused = pipeline(Path(o.folder), Path(o.plan).read_text(encoding="utf-8") if o.plan else None, o.since)
         print(markdown(Path(o.folder).resolve().name, found, [f"{excused} excused"]))
         if o.sarif:
-            Path(o.sarif).write_text(sarif(found), encoding="utf-8")
+            Path(o.sarif).write_text(sarif(found), encoding="utf-8", newline="\n")
         return 1 if found else 0
     hub = ArchitectureHub(_dsn(o.env))
     me = Actor(o.person)
@@ -239,7 +254,7 @@ def run(arguments: list[str] | None = None) -> int:
         profile = hub.profile(o.person)
         if not profile or not profile["way"]:
             raise Refused(
-                "first choose a way: `adr-hub me --language pt-BR --budget nothing --serves team`, then `adr-hub me --way <name>`"
+                "first choose a way: `adr-hub me --language en --form local`; `adr-hub me` shows what comes next"
             )
         for name, text in deploy.plan(
             way(profile["way"]), profile["situation"]["environments"], profile["language"]
@@ -248,7 +263,7 @@ def run(arguments: list[str] | None = None) -> int:
             if file.exists() and file.read_text(encoding="utf-8") != text:
                 raise Refused(f"{file} exists and is different; move it, or use --out")
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(text, encoding="utf-8")
+            file.write_text(text, encoding="utf-8", newline="\n")
             print(file)
     elif o.command == "check":
         with transaction(hub.dsn) as db:
@@ -257,15 +272,19 @@ def run(arguments: list[str] | None = None) -> int:
             ).fetchone()
         assert row
         print(
+            f"{platform.system()} {platform.machine()}, Python {platform.python_version()}, git {shutil.which('git') or 'MISSING: https://git-scm.com/downloads'}"
+        )
+        print(
             f"ok: Postgres {row['postgres']}, {row['n']} decisions, {'encrypted' if row['ssl'] else 'local connection'}"
         )
     elif o.command == "serve":
         import uvicorn
 
+        from .login import from_settings
         from .serve import make_site
 
         uvicorn.run(
-            make_site(hub, o.host or ["127.0.0.1", "localhost"]),
+            make_site(hub, o.host or ["127.0.0.1", "localhost"], from_settings()),
             host=o.bind,
             port=o.port,
             log_level="warning",
@@ -305,6 +324,10 @@ def run(arguments: list[str] | None = None) -> int:
 
 
 def main() -> None:
+    # A pipe on Windows uses an old alphabet, and one arrow or accent would stop the program.
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     try:
         sys.exit(run())
     except (Refused, RuntimeError, ValueError) as error:

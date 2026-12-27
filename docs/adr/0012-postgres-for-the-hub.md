@@ -10,7 +10,7 @@ Several agents and people write at the same time, and the graph must refuse a cy
 
 ## Decision
 
-Use one Postgres for decisions, links, history and knowledge. The program starts its own server on a socket in a private folder, with no network port. Triggers keep the history append-only and refuse cycles under a lock.
+Use one Postgres for decisions, links, history and knowledge. The program finds the Postgres that the system installed and starts its own server: on macOS and Linux on a socket in a private folder, with no network port; on Windows on a port that only this computer reaches, with a password. Triggers keep the history append-only and refuse cycles under a lock.
 
 ## Options refused
 
@@ -19,7 +19,7 @@ Use one Postgres for decisions, links, history and knowledge. The program starts
 
 ## Consequences
 
-- Postgres must be installed.
+- Postgres must be installed, from the official package of each system. A small package that carries Postgres inside Python would save this step, and would bring programs of a maintainer that nobody here knows.
 - Eight pairs of opposite links, each written at the same moment, always left one link and one refusal.
 - Version 3 stays on SQLite, and 0004 still holds there.
 

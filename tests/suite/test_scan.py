@@ -188,7 +188,7 @@ def test_a_suspicion_stays_one_until_a_person_says_yes(hub: ScanHub) -> None:
 def test_the_patch_applies(shop: Work) -> None:
     d = Difference("R", "D", "l", "s", "src/bad.py", 3, 3, "from pickle import load", instead="from json import load")
     subprocess.run(
-        ["git", "-C", str(shop.path), "apply", "-"], input=patch([d], {"src/bad.py": BAD}), text=True, check=True
+        ["git", "-C", str(shop.path), "apply", "-"], input=patch([d], {"src/bad.py": BAD}), encoding="utf-8", check=True
     )
     assert "from json import load" in (shop.path / "src/bad.py").read_text(encoding="utf-8")
 

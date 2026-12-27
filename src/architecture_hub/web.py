@@ -19,6 +19,7 @@ from .db import Actor, Db, transaction
 from .hub import Refused, twin_state
 from .keys import find
 from .knowledge import due
+from .login import CompanyLogin
 from .texts import NAMES, page_text, question, written
 from .welcome import ArchitectureHub
 
@@ -85,7 +86,13 @@ def figure(spec: dict[str, Any]) -> str:
 
 
 def when(moment: datetime | None) -> str:
-    return "" if not moment else f"{moment:%d/%m/%Y}" if written(TONGUE.get()) == "pt-BR" else f"{moment:%-d %b %Y}"
+    return (
+        ""
+        if not moment
+        else f"{moment:%d/%m/%Y}"
+        if written(TONGUE.get()) == "pt-BR"
+        else f"{moment.day} {moment:%b %Y}"
+    )
 
 
 def prose(text: str) -> str:
@@ -125,7 +132,9 @@ def in_tongue(row: dict[str, Any], field: str) -> str:
     return str(row.get(first) or row.get(second) or "")
 
 
-def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool = False) -> FastAPI:
+def make_app(
+    hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool = False, login: CompanyLogin | None = None
+) -> FastAPI:
     """`hosts` are the names that this address may be called by; `secure` keeps the cookie on HTTPS."""
     known_hosts = set(hosts or ["127.0.0.1", "localhost", "testserver"])
     app = FastAPI(title="Architecture hub", docs_url=None, redoc_url=None, openapi_url=None)
@@ -169,10 +178,16 @@ def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool 
         host = request.headers.get("host", "").rsplit(":", 1)[0]
         if host not in known_hosts:
             return Response("unknown host", 421)
-        person = person_of(request.cookies.get("ah_session"))
+        # With a company login the token counts at each request, and keys open nothing here.
+        person = login.person(request.headers) if login else person_of(request.cookies.get("ah_session"))
+        if login and not person:
+            return Response("the login of the company is required", 401)
         if request.url.path != "/login" and not person:
             return RedirectResponse("/login", 303)
         profile = hub.profile(person) if person else None
+        request.state.person = person
+        if login and not profile and request.url.path != "/login":
+            return RedirectResponse("/login", 303)
         TONGUE.set(
             profile["language"] if profile else request.headers.get("accept-language", "en").split(",")[0].split(";")[0]
         )
@@ -184,12 +199,19 @@ def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool 
         return page(t("Not found"), str(error), f'<p><a href="/decisions">{e(t("All decisions"))}</a></p>', status=404)
 
     @app.get("/login")
-    def login() -> HTMLResponse:
+    def door() -> HTMLResponse:
         near = written(TONGUE.get())
         choices = "".join(
             f'<option value="{tag}"{" selected" if tag == near else ""}>{e(name)}</option>'
             for tag, name in NAMES.items()
         )
+        if login:
+            return page(
+                t("Your language"),
+                "",
+                f'<form method="post" class="find"><select name="language" aria-label="{e(t("Your language"))}">{choices}</select><button>{e(t("Open"))}</button></form>',
+                "login",
+            )
         form = (
             f'<form method="post" class="find"><input type="password" name="key" aria-label="{e(t("Your key"))}" placeholder="{e(t("Your key"))}" autofocus required>'
             f'<select name="language" aria-label="{e(t("Your language"))}">{choices}</select><button>{e(t("Open"))}</button></form>'
@@ -204,7 +226,12 @@ def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool 
         )
 
     @app.post("/login")
-    def enter(key: Annotated[str, Form()], language: Annotated[str, Form()] = "") -> Response:
+    def enter(request: Request, key: Annotated[str, Form()] = "", language: Annotated[str, Form()] = "") -> Response:
+        if login:
+            if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+                return Response("this form was sent from another place", 403)
+            hub.set_language(Actor(request.state.person), language or "en")
+            return RedirectResponse("/", 303)
         person = find(hub.dsn, key.strip(), "person")
         if not person:
             return page(

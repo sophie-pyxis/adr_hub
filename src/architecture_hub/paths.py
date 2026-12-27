@@ -7,6 +7,18 @@ from dataclasses import dataclass, field
 from datetime import date
 
 CHECKED = date(2026, 12, 27)
+# The three forms. The person picks one first, and only the questions that matter for it follow.
+FORMS = {
+    "local": (
+        "On my computer: free, and nothing leaves it (Windows, macOS or Linux)",
+        "No meu computador: grátis, e nada sai dele (Windows, macOS ou Linux)",
+    ),
+    "cloud": ("In any cloud, on a free or cheap plan", "Em qualquer nuvem, em plano grátis ou barato"),
+    "company": (
+        "In the cloud of my company: its login, private network and several environments",
+        "Na nuvem da minha empresa: login dela, rede privada e vários ambientes",
+    ),
+}
 BUDGETS = {"nothing": 0, "small": 1, "medium": 2, "company": 3}
 BUDGET_WORDS = {
     "nothing": ("Nothing: only free plans", "Nada: só planos gratuitos"),
@@ -49,6 +61,8 @@ class Way:
     brazil: bool = False
     sleeps: bool = False
     own: bool = False
+    login: bool = False
+    form: str = "cloud"
     tested: str = "not run on the real service yet"
     files: tuple[str, ...] = field(default=())
 
@@ -64,6 +78,7 @@ WAYS = (
         *((), (), (("Back it up yourself: `adr-hub backup`", "Faça a sua cópia: `adr-hub backup`"),), ()),
         brazil=True,
         own=True,
+        form="local",
         tested="used in the tests of this repository",
     ),
     Way(
@@ -104,6 +119,20 @@ WAYS = (
         own=True,
         files=("environments.toml", "Dockerfile", "compose.yaml"),
     ),
+    Way(
+        *("company", ("The cloud of my company: Kubernetes of any provider", "A nuvem da minha empresa: Kubernetes de qualquer provedor"), ("me", "team", "web"), "company", ("Your company pays for a small share of a cluster and one Postgres for each environment.", "A empresa paga uma pequena parte de um cluster e um Postgres para cada ambiente.")),
+        *((), ("aws", "azure", "gcp"), (
+            ("Your platform and security teams must take part: start with `SECURITY.md`", "Os times de plataforma e de segurança precisam participar: comece pelo `SECURITY.md`"),
+            ("Everybody who comes in reads every decision of that hub", "Quem entra lê todas as decisões daquele hub"),
+            ("Works with a gateway that sends a signed token with public keys at an address, as Google IAP and OpenID Connect proxies do. The load balancer of AWS signs in another form and needs such a proxy", "Funciona com um portão que envia um token assinado e publica as chaves em um endereço, como o Google IAP e os proxies de OpenID Connect. O balanceador da AWS assina de outra forma e precisa de um proxy desses"),
+        )),
+        ("https://kubernetes.io/docs/concepts/security/pod-security-standards/", "https://docs.cloud.google.com/iap/docs/signed-headers-howto", "https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview/"),
+        brazil=True,
+        own=True,
+        login=True,
+        form="company",
+        files=("environments.toml", "Dockerfile", "kubernetes", "company.sh", "SECURITY.md"),
+    ),
 )  # fmt: skip
 
 
@@ -114,10 +143,12 @@ class Fit:
     reasons: tuple[tuple[str, str], ...]
 
 
-def judge(way: Way, budget: str, serves: str, limits: Sequence[str]) -> Fit:
+def judge(way: Way, budget: str, serves: str, limits: Sequence[str], form: str = "") -> Fit:
     """Every reason against a way, in both languages. No reason means that it fits."""
     against: list[tuple[str, str]] = []
     bound = set(limits)
+    if form and way.form != form:
+        against.append(("is not the form that you chose", "não é a forma que você escolheu"))
     if serves not in way.serves:
         against.append(("does not serve that many people", "não atende essas pessoas"))
     if BUDGETS[way.budget] > BUDGETS[budget]:
@@ -137,23 +168,25 @@ def judge(way: Way, budget: str, serves: str, limits: Sequence[str]) -> Fit:
         against.append(
             ("sleeps when nobody uses it, and wakes in seconds", "dorme quando ninguém usa, e acorda em segundos")
         )
-    if "company-login" in bound and serves == "web":
+    if "company-login" in bound and serves == "web" and not way.login:
         against.append(
             (
-                "the hub has no company login yet; it needs a gateway in front",
-                "o hub ainda não tem login da empresa; precisa de um portão na frente",
+                "these files do not connect the company login",
+                "estes arquivos não ligam o login da empresa",
             )
         )
     return Fit(way, not against, tuple(against))
 
 
-def options(budget: str = "nothing", serves: str = "me", limits: Sequence[str] = ()) -> list[Fit]:
+def options(budget: str = "nothing", serves: str = "me", limits: Sequence[str] = (), form: str = "") -> list[Fit]:
     """All ways: those that fit first, the cheapest first. Nothing is hidden, so the person may still disagree."""
     if budget not in BUDGETS or serves not in NEEDS:
         raise ValueError(f"budget is one of {', '.join(BUDGETS)}; serves is one of {', '.join(NEEDS)}")
     if unknown := set(limits) - LIMITS.keys():
         raise ValueError(f"unknown limit: {', '.join(sorted(unknown))}; use {', '.join(LIMITS)}")
-    judged = [judge(w, budget, serves, limits) for w in WAYS]
+    if form and form not in FORMS:
+        raise ValueError(f"the form is one of {', '.join(FORMS)}")
+    judged = [judge(w, budget, serves, limits, form) for w in WAYS]
     return sorted(judged, key=lambda f: (not f.fits, len(f.reasons), BUDGETS[f.way.budget], WAYS.index(f.way)))
 
 

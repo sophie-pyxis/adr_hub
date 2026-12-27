@@ -13,6 +13,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .db import Actor, transaction
 from .keys import find
+from .login import CompanyLogin
 from .personas import PERSONAS
 from .server import CALLER, make_server
 from .web import make_app
@@ -41,7 +42,7 @@ class Door:
             CALLER.reset(token)
 
 
-def make_site(hub: ArchitectureHub, hosts: list[str]) -> Starlette:
+def make_site(hub: ArchitectureHub, hosts: list[str], login: CompanyLogin | None = None) -> Starlette:
     """`hosts` are the public names of this address. A request for any other name is refused."""
     from mcp.server.transport_security import TransportSecuritySettings
 
@@ -67,7 +68,7 @@ def make_site(hub: ArchitectureHub, hosts: list[str]) -> Starlette:
             db.execute("SELECT 1")
         return PlainTextResponse("ok")
 
-    screens = make_app(hub, hosts=hosts, secure=not set(hosts) <= {"127.0.0.1", "localhost", "testserver"})
+    screens = make_app(hub, hosts=hosts, login=login, secure=not set(hosts) <= {"127.0.0.1", "localhost", "testserver"})
     return Starlette(
         routes=[Route("/health", health), Mount("/mcp", Door(hub, rooms)), Mount("/", screens)], lifespan=life
     )

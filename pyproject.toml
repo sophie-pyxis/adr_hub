@@ -33,6 +33,8 @@ dependencies = [
     "mcp>=2.4,<3",
     # Version 4 keeps its data in Postgres.
     "psycopg[binary]>=3.2",
+    # Checks the signed token of a company login.
+    "pyjwt[crypto]>=2.10",
 ]
 
 # The command of version 4.

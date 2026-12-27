@@ -10,7 +10,7 @@ from .db import Actor, Db, Row, record, transaction
 from .hub import Refused
 from .knowledge import KnowledgeHub
 from .notation import one_line
-from .paths import BUDGETS, ENVIRONMENTS, LIMITS, NEEDS, Fit, options, way
+from .paths import BUDGETS, ENVIRONMENTS, FORMS, LIMITS, NEEDS, Fit, options, way
 from .texts import valid
 
 
@@ -35,16 +35,41 @@ class ArchitectureHub(KnowledgeHub):
             record(db, actor, "language chosen", actor.person, language=tag)
         return tag
 
+    def set_form(self, actor: Actor, form: str) -> str:
+        """The first choice. On the own computer there is one way, so nothing else has to be asked."""
+        if form not in FORMS:
+            raise Refused(f"the form is one of {', '.join(FORMS)}")
+        if form == "local":
+            self.set_situation(actor, "nothing", "me", [], form=form)
+            return self.choose_way(actor, "local")
+        with transaction(self.dsn) as db:
+            self._known(db, actor)
+            db.execute(
+                "UPDATE profile SET situation = %s, way = NULL WHERE person = %s",
+                (json.dumps({"form": form}), actor.person),
+            )
+            record(db, actor, "form chosen", actor.person, form=form)
+        return form
+
     def set_situation(
-        self, actor: Actor, budget: str, serves: str, limits: Sequence[str], environments: str = "one", today: str = ""
+        self,
+        actor: Actor,
+        budget: str,
+        serves: str,
+        limits: Sequence[str],
+        environments: str = "one",
+        today: str = "",
+        form: str = "",
     ) -> list[Fit]:
         """Keep what binds this person, and return the ready ways with the reasons for and against."""
         if environments not in ENVIRONMENTS:
             raise Refused(f"environments is one of {', '.join(ENVIRONMENTS)}")
-        found = options(budget, serves, limits)
+        form = form or ((self.profile(actor.person) or {}).get("situation") or {}).get("form", "")
+        found = options(budget, serves, limits, form)
         with transaction(self.dsn) as db:
             self._known(db, actor)
             situation = {
+                "form": form,
                 "budget": budget,
                 "serves": serves,
                 "limits": sorted(set(limits)),
@@ -59,10 +84,10 @@ class ArchitectureHub(KnowledgeHub):
 
     def ways(self, person: str) -> list[Fit]:
         row = self.profile(person)
-        if not row or not row["situation"]:
+        if not row or "budget" not in row["situation"]:
             raise Refused("first say what you can spend and what binds you")
         s = row["situation"]
-        return options(s["budget"], s["serves"], s["limits"])
+        return options(s["budget"], s["serves"], s["limits"], s.get("form", ""))
 
     def choose_way(self, actor: Actor, name: str) -> str:
         """The person may also choose a way that does not fit; the reasons against it stay in the history."""
@@ -79,6 +104,8 @@ class ArchitectureHub(KnowledgeHub):
         if not row:
             return "language"
         if not row["situation"]:
+            return "form"
+        if "budget" not in row["situation"]:
             return "situation"
         return None if row["way"] else "way"
 

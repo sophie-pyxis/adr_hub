@@ -18,7 +18,7 @@ from .db import HOME, Actor, transaction
 from .hub import Refused, twin_state
 from .identity import short_revision
 from .notation import LEGEND, fit, one_line, quoted
-from .paths import BUDGET_WORDS, LIMITS, NEEDS
+from .paths import BUDGET_WORDS, FORMS, LIMITS, NEEDS
 from .personas import PERSONAS, brief_for
 from .sources import check as check_source
 from .texts import NAMES, WELCOME, choices, dense, question, written
@@ -559,7 +559,7 @@ def make_server(hub: ArchitectureHub, actor: Actor) -> MCPServer[None]:
         folder = HOME / "figures"
         folder.mkdir(parents=True, exist_ok=True)
         file = folder / f"{hashlib.sha256(text.encode()).hexdigest()[:12]}.html"
-        file.write_text(text, encoding="utf-8")
+        file.write_text(text, encoding="utf-8", newline="\n")
         return (
             f"{one_line(str(spec.get('title', 'figure')))} | {one_line(str(spec.get('represents', '')))}\nfile {file}"
         )
@@ -613,10 +613,10 @@ def make_server(hub: ArchitectureHub, actor: Actor) -> MCPServer[None]:
     @server.tool(annotations=ADD, structured_output=False)
     async def arch_setup(
         ctx: Context[Any, Any],
-        step: Literal["language", "situation", "way"] = "language",
+        step: Literal["language", "form", "situation", "way"] = "language",
         seen: Annotated[str, Field(max_length=400)] = "",
     ) -> str | InputRequiredResult:
-        """First visit; the person answers in their app. language -> situation (budget, who, limits, environments) -> way (ready ways to run the hub that fit).
+        """First visit; the person answers in their app. language -> form (local | cloud free/cheap | company; local ends here) -> situation (budget, who, limits, environments) -> way (ready ways that fit).
         Before situation: look at what they already run (terraform, cloud config, CI) if allowed, sum it up in `seen`. Never choose for them."""
         got = answered(ctx, step)
         if isinstance(got, str):
@@ -636,10 +636,20 @@ def make_server(hub: ArchitectureHub, actor: Actor) -> MCPServer[None]:
                     }
                     return form(WELCOME, fields, [], step)
                 tag = hub.set_language(who(), str(got.get("other") or got.get("language") or "en"))
-                return f"lang={tag}; speak it from now on. next: arch_setup(step=situation), when the person has time"
+                return f"lang={tag}; speak it from now on. next: arch_setup(step=form), when the person has time"
             if tongue is None:
                 raise Refused("ask the language first: arch_setup(step=language)")
+            if step == "form":
+                if got is None:
+                    where = "Onde o hub vai rodar" if portuguese else "Where the hub will run"
+                    field = {"type": "string", "title": where, "oneOf": _enum(FORMS, tongue), "default": "local"}
+                    return form(where + "?", {"form": field}, ["form"], step)
+                chosen = hub.set_form(who(), str(got["form"]))
+                if chosen == "local":
+                    return "chosen: local. it already runs here; nothing else to ask"
+                return f"form={chosen}. look at what they already run, if allowed; then arch_setup(step=situation)"
             if step == "situation":
+                company = ((hub.profile(who().person) or {}).get("situation") or {}).get("form") == "company"
                 if got is None:
                     title = (
                         ("Quanto você pode gastar", "Quem vai usar", "O que limita você", "Ambientes")
@@ -656,7 +666,7 @@ def make_server(hub: ArchitectureHub, actor: Actor) -> MCPServer[None]:
                             "type": "string",
                             "title": title[0],
                             "oneOf": _enum(BUDGET_WORDS, tongue),
-                            "default": "nothing",
+                            "default": "company" if company else "nothing",
                         },
                         "serves": {"type": "string", "title": title[1], "oneOf": _enum(NEEDS, tongue), "default": "me"},
                         "limits": {"type": "array", "title": title[2], "items": {"anyOf": _enum(LIMITS, tongue)}},
@@ -664,7 +674,7 @@ def make_server(hub: ArchitectureHub, actor: Actor) -> MCPServer[None]:
                             "type": "string",
                             "title": title[3],
                             "oneOf": _enum(names, tongue),
-                            "default": "one",
+                            "default": "three" if company else "one",
                         },
                     }
                     ask = (

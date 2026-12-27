@@ -335,12 +335,14 @@ class ScanHub(DecisionHub):
         folder = base / f"{datetime.now(UTC):%Y-%m-%d-%H%M%S}"
         folder.mkdir(parents=True, exist_ok=True)
         # The report may describe a weakness, so Git ignores it from the first moment.
-        (base / ".gitignore").write_text("*\n", encoding="utf-8")
+        (base / ".gitignore").write_text("*\n", encoding="utf-8", newline="\n")
         notes = [f"commit {result.commit[:12]}, {result.files} files, {result.rules} rules, {result.excused} excused"]
         notes += [f"no decision names code in: {', '.join(result.uncovered[:20])}"] if result.uncovered else []
         notes += [f"no code or rule is linked to: {', '.join(result.no_code[:30])}"] if result.no_code else []
-        (folder / "differences.md").write_text(report.markdown(source["name"], result.found, notes), encoding="utf-8")
-        (folder / "results.sarif").write_text(report.sarif(result.found), encoding="utf-8")
+        (folder / "differences.md").write_text(
+            report.markdown(source["name"], result.found, notes), encoding="utf-8", newline="\n"
+        )
+        (folder / "results.sarif").write_text(report.sarif(result.found), encoding="utf-8", newline="\n")
         if fixes := report.patch(result.found, files):
             (folder / "fixes.patch").write_text(fixes, encoding="utf-8", newline="")
         return str(folder)
