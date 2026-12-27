@@ -1,10 +1,17 @@
 """Small Git repositories for the tests of version 4."""
 
+import os
+import shutil
 import subprocess
-from collections.abc import Callable
+import tempfile
+import uuid
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
+import psycopg
 import pytest
+
+from architecture_hub.db import LocalServer, prepare
 
 ADR = """# {number}: {title}
 
@@ -56,3 +63,32 @@ class Work:
 @pytest.fixture
 def work(tmp_path: Path) -> Callable[[str], Work]:
     return lambda name: Work(tmp_path / name)
+
+
+@pytest.fixture(scope="session")
+def server() -> Iterator[str]:
+    """A Postgres that lives only for the tests, or the one named in ADR_HUB_TEST_DSN."""
+    if named := os.environ.get("ADR_HUB_TEST_DSN"):
+        yield named
+        return
+    # A socket path has a limit of about 100 characters, so the folder is short.
+    folder = Path(tempfile.mkdtemp(prefix="ah-", dir="/tmp"))
+    local = LocalServer(folder)
+    try:
+        local.start("-c fsync=off", "-c full_page_writes=off")
+        yield local.dsn
+    finally:
+        local.stop()
+        shutil.rmtree(folder)
+
+
+@pytest.fixture
+def dsn(server: str) -> Iterator[str]:
+    """One empty schema for each test."""
+    name = f"t_{uuid.uuid4().hex[:12]}"
+    with psycopg.connect(server, autocommit=True) as db:
+        db.execute(f"CREATE SCHEMA {name}")
+        inner = f"{server} options='-c search_path={name}'"
+        prepare(inner)
+        yield inner
+        db.execute(f"DROP SCHEMA {name} CASCADE")
