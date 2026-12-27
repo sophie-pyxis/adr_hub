@@ -6,17 +6,20 @@ import hashlib
 import secrets
 
 from .db import Actor, record, transaction
+from .personas import persona as check_persona
 
 
-def create(dsn: str, name: str, person: str, kind: str) -> str:
-    """Make a key, or replace the one with this name. It is shown once."""
+def create(dsn: str, name: str, person: str, kind: str, persona: str | None = None) -> str:
+    """Make a key, or replace the one with this name. It is shown once. An agent always gets a persona."""
+    if kind == "agent":
+        check_persona(persona or "")
     key = f"ah_{kind}_{secrets.token_urlsafe(32)}"
     with transaction(dsn) as db:
         db.execute(
-            "INSERT INTO access_key VALUES (%s, %s, %s, %s) ON CONFLICT (name) DO UPDATE SET hash = EXCLUDED.hash, person = EXCLUDED.person, kind = EXCLUDED.kind",
-            (hashlib.sha256(key.encode()).hexdigest(), name, person, kind),
+            "INSERT INTO access_key VALUES (%s, %s, %s, %s, %s) ON CONFLICT (name) DO UPDATE SET hash = EXCLUDED.hash, person = EXCLUDED.person, kind = EXCLUDED.kind, persona = EXCLUDED.persona",
+            (hashlib.sha256(key.encode()).hexdigest(), name, person, kind, persona),
         )
-        record(db, Actor(person), "key created", name, kind=kind)
+        record(db, Actor(person), "key created", name, kind=kind, persona=persona)
     return key
 
 
@@ -28,4 +31,4 @@ def find(dsn: str, key: str, kind: str) -> Actor | None:
         ).fetchone()
     if not row:
         return None
-    return Actor(row["person"], row["name"] if kind == "agent" else None)
+    return Actor(row["person"], row["name"] if kind == "agent" else None, persona=row["persona"])

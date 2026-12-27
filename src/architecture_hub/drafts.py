@@ -14,6 +14,7 @@ from .hub import Hub, Refused
 from .identity import normalise, short
 from .notation import one_line
 from .scope import Scope, disciplines
+from .sources import Source
 
 NEEDS = {1: ("context", "decision", "consequences"), 3: ("options",), 4: ("cost", "privacy")}
 TITLES = {
@@ -47,6 +48,8 @@ class DecisionHub(Hub):
         about: list[str] | None = None,
         replaces: str | None = None,
         evidence: list[str] | None = None,
+        sources: list[Source] | None = None,
+        not_checked: str = "",
     ) -> tuple[str, str]:
         """Draft a decision in one repository. Returns its identity and the question for the person."""
         title = one_line(title, 120)
@@ -54,6 +57,8 @@ class DecisionHub(Hub):
             raise Refused("the title is too short to find again")
         if unknown := sections.keys() - TITLES.keys():
             raise Refused(f"unknown section: {', '.join(sorted(unknown))}; use {', '.join(TITLES)}")
+        if actor.agent and not sources and len(not_checked.strip()) < 10:
+            raise Refused("add at least one source that you opened, or say in `not_checked` why you could not search")
         with transaction(self.dsn) as db:
             home = self.source(db, source)
             db.execute("SELECT pg_advisory_xact_lock(4712, hashtext(%s))", (home["id"],))
@@ -81,7 +86,7 @@ class DecisionHub(Hub):
             identity = hashlib.sha256(
                 f"adr-hub draft 1\n{home['id']}\n{path}\n{secrets.token_hex(16)}".encode()
             ).hexdigest()
-            text = self._render(number, title, sections, evidence or [])
+            text = self._render(number, title, sections, evidence or [], sources or [], not_checked)
             db.execute(
                 "INSERT INTO decision (id, fingerprint, source, number, title, status, status_line, author, drafted_by, level, scope_where, scope_at, disciplines, scope_origin, born_at) "
                 "VALUES (%s, %s, %s, %s, %s, 'proposed', 'proposed', %s, %s, %s, %s, %s, %s, 'confirmed', clock_timestamp())",
@@ -138,7 +143,9 @@ class DecisionHub(Hub):
         ).zfill(width)
 
     @staticmethod
-    def _render(number: str, title: str, sections: dict[str, str], evidence: list[str]) -> str:
+    def _render(
+        number: str, title: str, sections: dict[str, str], evidence: list[str], sources: list[Source], not_checked: str
+    ) -> str:
         lines = [f"# {number}: {title}", "", "**Status:** proposed", ""]
         for name in (
             TITLES
@@ -149,6 +156,20 @@ class DecisionHub(Hub):
                 lines += [f"## {TITLES[name]}", "", text, ""]
         if evidence:
             lines += ["## Evidence", "", *[f"- {one_line(item, 300)}" for item in evidence], ""]
+        if sources:
+            today = f"{datetime.now(UTC):%Y-%m-%d}"
+            lines += [
+                "## Sources",
+                "",
+                *[
+                    f"- {one_line(s.title, 200)} ({s.kind}, read on {today}). [Link]({s.url})"
+                    + (f" {one_line(s.supports, 200)}" if s.supports else "")
+                    for s in sources
+                ],
+                "",
+            ]
+        elif not_checked:
+            lines += ["## Sources", "", f"Not checked online: {one_line(not_checked, 200)}", ""]
         return "\n".join(lines)
 
     def code(self, person: str, question: str) -> str:

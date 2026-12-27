@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from architecture_hub.db import Actor, transaction
 from architecture_hub.keys import create
-from architecture_hub.scans import ScanHub
+from architecture_hub.knowledge import KnowledgeHub
 from architecture_hub.views import neighbourhood, numbers, pick, render
 from architecture_hub.visuals.examples import EXAMPLES
 from architecture_hub.web import make_app
@@ -21,7 +21,7 @@ EVIL = "<script>alert(1)</script>"
 
 
 @pytest.fixture
-def hub(dsn: str, work: Callable[[str], Work]) -> ScanHub:
+def hub(dsn: str, work: Callable[[str], Work]) -> KnowledgeHub:
     one = work("shop")
     one.commit(
         {
@@ -29,24 +29,24 @@ def hub(dsn: str, work: Callable[[str], Work]) -> ScanHub:
             B: adr("0002", f"New {EVIL}", "accepted, supersedes [0001](0001-a.md)"),
         }
     )
-    hub = ScanHub(dsn)
+    hub = KnowledgeHub(dsn)
     hub.connect(one.path, Actor("ana"))
     return hub
 
 
 @pytest.fixture
-def screen(hub: ScanHub) -> TestClient:
+def screen(hub: KnowledgeHub) -> TestClient:
     client = TestClient(make_app(hub))
     assert client.post("/login", data={"key": create(hub.dsn, "ana screen", "ana", "person")}).status_code == 200
     return client
 
 
-def first(hub: ScanHub, number: str) -> str:
+def first(hub: KnowledgeHub, number: str) -> str:
     with transaction(hub.dsn) as db:
         return str(hub.decision(db, f"shop:{number}")["id"])
 
 
-def test_every_page_opens_and_runs_no_text_from_files(hub: ScanHub, screen: TestClient) -> None:
+def test_every_page_opens_and_runs_no_text_from_files(hub: KnowledgeHub, screen: TestClient) -> None:
     for path in (
         "/",
         "/pulse",
@@ -64,13 +64,13 @@ def test_every_page_opens_and_runs_no_text_from_files(hub: ScanHub, screen: Test
     assert "is replaced by" in screen.get(f"/decisions/{first(hub, '1')}").text
 
 
-def test_an_agent_key_does_not_open_the_screens(hub: ScanHub) -> None:
+def test_an_agent_key_does_not_open_the_screens(hub: KnowledgeHub) -> None:
     client = TestClient(make_app(hub))
-    assert client.post("/login", data={"key": create(hub.dsn, "reader", "ana", "agent")}).status_code == 403
+    assert client.post("/login", data={"key": create(hub.dsn, "reader", "ana", "agent", "data")}).status_code == 403
     assert client.get("/pulse", follow_redirects=False).headers["location"] == "/login"
 
 
-def test_there_is_no_way_to_write(hub: ScanHub) -> None:
+def test_there_is_no_way_to_write(hub: KnowledgeHub) -> None:
     methods = {(getattr(route, "path", ""), m) for route in make_app(hub).routes for m in getattr(route, "methods", ())}
     assert {path for path, m in methods if m not in ("GET", "HEAD")} == {"/login"}
 
@@ -84,13 +84,13 @@ def test_an_unknown_decision_is_a_clear_page(screen: TestClient) -> None:
     assert answer.status_code == 404 and "no decision matches" in answer.text
 
 
-def test_the_code_belongs_to_the_question(hub: ScanHub, screen: TestClient) -> None:
+def test_the_code_belongs_to_the_question(hub: KnowledgeHub, screen: TestClient) -> None:
     with transaction(hub.dsn) as db:
         row = db.execute("SELECT id FROM question WHERE state = 'open'").fetchone()
     assert row and screen.get(f"/code/{row['id']}").status_code == 404
 
 
-def test_a_figure_comes_from_the_graph(hub: ScanHub) -> None:
+def test_a_figure_comes_from_the_graph(hub: KnowledgeHub) -> None:
     with transaction(hub.dsn) as db:
         spec = neighbourhood(db, first(hub, "2"))
     assert spec["title"] == "1 known links" and len(spec["nodes"]) == 2
@@ -109,7 +109,7 @@ def test_the_chooser_speaks_two_languages() -> None:
     assert pick("quem é dono de quê")[0]["id"] == "matrix"
 
 
-def test_no_rule_means_nobody_knows(hub: ScanHub) -> None:
+def test_no_rule_means_nobody_knows(hub: KnowledgeHub) -> None:
     hub.scan(Actor("ana"), "shop", full=True)
     with transaction(hub.dsn) as db:
         tile = numbers(db)["items"][-1]

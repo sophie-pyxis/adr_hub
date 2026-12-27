@@ -13,8 +13,10 @@ from pathlib import Path
 from .db import Actor, LocalServer, broken_event, transaction
 from .hub import Refused
 from .keys import create, find
+from .knowledge import KnowledgeHub
+from .personas import PERSONAS
 from .report import markdown, sarif
-from .scans import ScanHub, pipeline
+from .scans import pipeline
 from .scope import DISCIPLINES
 
 
@@ -64,6 +66,15 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--sarif", help="also write the result for code scanning")
     key = sub.add_parser("key", help="create the key of one agent")
     key.add_argument("name")
+    key.add_argument(
+        "--as",
+        dest="persona",
+        required=True,
+        choices=list(PERSONAS),
+        help="the kind of principal architect that this agent is",
+    )
+    learn = sub.add_parser("knowledge", help="load the common knowledge, or search it")
+    learn.add_argument("question", nargs="*")
     sub.add_parser("screen-key", help="create your own key for the screens")
     screens = sub.add_parser("screens", help="open the read-only screens on this computer")
     screens.add_argument("--port", type=int, default=8020)
@@ -73,7 +84,7 @@ def _parser() -> argparse.ArgumentParser:
     return top
 
 
-def _names(hub: ScanHub, chosen: str) -> list[str]:
+def _names(hub: KnowledgeHub, chosen: str) -> list[str]:
     with transaction(hub.dsn) as db:
         return [chosen] if chosen else [r["name"] for r in db.execute("SELECT name FROM source ORDER BY name")]
 
@@ -89,7 +100,7 @@ def run(arguments: list[str] | None = None) -> int:
         if o.sarif:
             Path(o.sarif).write_text(sarif(found), encoding="utf-8")
         return 1 if found else 0
-    hub = ScanHub(_dsn())
+    hub = KnowledgeHub(_dsn())
     me = Actor(o.person)
     if o.command == "connect":
         for folder in o.folder:
@@ -155,7 +166,13 @@ def run(arguments: list[str] | None = None) -> int:
     elif o.command == "code":
         print(hub.code(o.person, o.question))
     elif o.command == "key":
-        print(create(hub.dsn, o.name, o.person, "agent"))
+        print(create(hub.dsn, o.name, o.person, "agent", o.persona))
+    elif o.command == "knowledge":
+        if not o.question:
+            print(hub.load_pack(me))
+        else:
+            with transaction(hub.dsn) as db:
+                print("\n".join(hub.knowledge_lines(hub.learn(db, " ".join(o.question)))) or "nothing found")
     elif o.command == "screen-key":
         print(create(hub.dsn, f"{o.person} screen", o.person, "person"))
     elif o.command == "screens":
@@ -182,7 +199,7 @@ def run(arguments: list[str] | None = None) -> int:
         if not agent:
             print("ADR_HUB_KEY is missing or unknown: create one with `adr-hub key <agent name>`", file=sys.stderr)
             return 2
-        make_server(hub, Actor(agent.person, agent.agent, os.environ.get("ADR_HUB_MODEL"))).run()
+        make_server(hub, Actor(agent.person, agent.agent, os.environ.get("ADR_HUB_MODEL"), persona=agent.persona)).run()
     return 0
 
 

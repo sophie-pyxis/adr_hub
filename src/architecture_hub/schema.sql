@@ -127,7 +127,9 @@ CREATE TABLE access_key (
     hash   text PRIMARY KEY,
     name   text NOT NULL UNIQUE,
     person text NOT NULL,
-    kind   text NOT NULL CHECK (kind IN ('person', 'agent'))
+    kind   text NOT NULL CHECK (kind IN ('person', 'agent')),
+    persona text,
+    CHECK (kind = 'person' OR persona IS NOT NULL)
 );
 
 -- One-time codes: only a hash, for one question and one person.
@@ -185,6 +187,38 @@ CREATE TABLE suspicion (
     state     text NOT NULL DEFAULT 'suspected' CHECK (state IN ('suspected', 'confirmed', 'dismissed')),
     UNIQUE (decision, source, path, found)
 );
+
+-- What is known in general. It is never a decision: it informs one. Laws and products change, so every version has a day of review.
+CREATE TABLE knowledge (
+    id          text NOT NULL CHECK (id ~ '^K-[0-9a-f]{12}$'),
+    version     integer NOT NULL DEFAULT 1,
+    pack        text NOT NULL,
+    key         text NOT NULL,
+    kind        text NOT NULL CHECK (kind IN ('topic', 'concept', 'practice', 'rule of law')),
+    title       text NOT NULL,
+    title_pt    text NOT NULL DEFAULT '',
+    says        text NOT NULL DEFAULT '',
+    says_pt     text NOT NULL DEFAULT '',
+    disciplines text[] NOT NULL DEFAULT '{}',
+    jurisdiction text,
+    checked_on  date NOT NULL,
+    review_by   date,
+    state       text NOT NULL DEFAULT 'current' CHECK (state IN ('proposed', 'current', 'replaced', 'withdrawn')),
+    made_by     text NOT NULL,
+    sources     jsonb NOT NULL DEFAULT '[]',
+    PRIMARY KEY (id, version)
+);
+CREATE UNIQUE INDEX knowledge_current ON knowledge (id) WHERE state = 'current';
+
+-- The common ontology: topics, what is broader, and what must be understood first.
+CREATE TABLE knowledge_link (
+    origin   text NOT NULL,
+    relation text NOT NULL CHECK (relation IN ('broader', 'requires', 'related')),
+    target   text NOT NULL,
+    PRIMARY KEY (origin, relation, target),
+    CHECK (origin <> target)
+);
+CREATE INDEX knowledge_link_target ON knowledge_link (target, relation);
 
 CREATE FUNCTION refuse_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

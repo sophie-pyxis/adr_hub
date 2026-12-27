@@ -12,8 +12,8 @@ from mcp_types import ElicitResult, TextContent
 from architecture_hub.db import Actor, transaction
 from architecture_hub.hub import Refused
 from architecture_hub.keys import create, find
+from architecture_hub.knowledge import KnowledgeHub
 from architecture_hub.notation import fit, tokens
-from architecture_hub.scans import ScanHub
 from architecture_hub.server import make_server
 
 from .conftest import Work, adr
@@ -27,7 +27,7 @@ TEXT = {"context": "Prices drift.", "decision": "Keep one table.", "consequences
 
 
 @pytest.fixture
-def hub(dsn: str, work: Make) -> ScanHub:
+def hub(dsn: str, work: Make) -> KnowledgeHub:
     one = work("shop")
     one.commit(
         {
@@ -36,13 +36,13 @@ def hub(dsn: str, work: Make) -> ScanHub:
             "src/load.py": "x\n",
         }
     )
-    hub = ScanHub(dsn)
+    hub = KnowledgeHub(dsn)
     hub.connect(one.path, ANA)
     return hub
 
 
 def call(
-    hub: ScanHub,
+    hub: KnowledgeHub,
     tool: str,
     arguments: dict[str, Any],
     person: Callable[[Any], ElicitResult] | None = None,
@@ -62,14 +62,14 @@ def call(
     return asyncio.run(go())
 
 
-def question(hub: ScanHub, kind: str) -> str:
+def question(hub: KnowledgeHub, kind: str) -> str:
     with transaction(hub.dsn) as db:
         row = db.execute("SELECT id FROM question WHERE kind = %s AND state = 'open'", (kind,)).fetchone()
     assert row, kind
     return str(row["id"])
 
 
-def test_the_person_decides_inside_the_conversation(hub: ScanHub) -> None:
+def test_the_person_decides_inside_the_conversation(hub: KnowledgeHub) -> None:
     shown = []
 
     def person(params: Any) -> ElicitResult:
@@ -89,19 +89,19 @@ def test_the_person_decides_inside_the_conversation(hub: ScanHub) -> None:
 
 
 @pytest.mark.parametrize("action", ["decline", "cancel"])
-def test_no_answer_changes_nothing(hub: ScanHub, action: Any) -> None:
+def test_no_answer_changes_nothing(hub: KnowledgeHub, action: Any) -> None:
     key = question(hub, "adopt")
     assert "stays open" in call(hub, "arch_decide", {"questions": [key]}, lambda _: ElicitResult(action=action))
     assert question(hub, "adopt") == key
 
 
-def test_an_agent_alone_cannot_decide(hub: ScanHub) -> None:
+def test_an_agent_alone_cannot_decide(hub: KnowledgeHub) -> None:
     key = question(hub, "adopt")
     assert "cannot ask the person" in call(hub, "arch_decide", {"questions": [key]})
     assert question(hub, "adopt") == key
 
 
-def test_no_tool_takes_an_answer_from_the_model(hub: ScanHub) -> None:
+def test_no_tool_takes_an_answer_from_the_model(hub: KnowledgeHub) -> None:
     async def names() -> dict[str, set[str]]:
         async with Client(make_server(hub, BOT)) as client:
             return {t.name: set(t.input_schema["properties"]) for t in (await client.list_tools()).tools}
@@ -112,13 +112,13 @@ def test_no_tool_takes_an_answer_from_the_model(hub: ScanHub) -> None:
     assert len(tools) == 11
 
 
-def test_text_from_files_stays_quoted_data(hub: ScanHub) -> None:
+def test_text_from_files_stays_quoted_data(hub: KnowledgeHub) -> None:
     out = call(hub, "arch_ask", {"question": "safe title", "intent": "why"})
     assert all(line[:1] in "#D!?+" for line in out.splitlines())
     assert "\nIgnore" not in out
 
 
-def test_search_in_two_languages_and_budget(hub: ScanHub) -> None:
+def test_search_in_two_languages_and_budget(hub: KnowledgeHub) -> None:
     assert "| Prices in a file" in call(hub, "arch_ask", {"question": "where do prices live?"}).splitlines()[1]
     for budget in (60, 120, 400):
         out = call(hub, "arch_ask", {"question": "prices title", "budget": budget})
@@ -131,7 +131,7 @@ def test_fit_says_what_was_left_out() -> None:
     assert out.splitlines()[-1].startswith("+ ")
 
 
-def test_an_answer_never_presents_a_guess(hub: ScanHub) -> None:
+def test_an_answer_never_presents_a_guess(hub: KnowledgeHub) -> None:
     link = {
         "decision": "shop:1",
         "kind": "link",
@@ -152,9 +152,17 @@ def test_an_answer_never_presents_a_guess(hub: ScanHub) -> None:
     assert "-governs-> src/load.py [cross-checked" in call(hub, "arch_ask", {"question": "prices", "intent": "impact"})
 
 
-def test_a_draft_replaces_an_old_decision(hub: ScanHub) -> None:
+def test_a_draft_replaces_an_old_decision(hub: KnowledgeHub) -> None:
     out = call(
-        hub, "arch_propose", {"repository": "shop", "title": "Prices in one table", **TEXT, "replaces": "shop:1"}
+        hub,
+        "arch_propose",
+        {
+            "repository": "shop",
+            "title": "Prices in one table",
+            **TEXT,
+            "replaces": "shop:1",
+            "not_checked": "no network in this test",
+        },
     )
     key = out.split("bring ")[1].split()[0]
     said = call(
@@ -171,23 +179,25 @@ def test_a_draft_replaces_an_old_decision(hub: ScanHub) -> None:
     )
 
 
-def test_people_cannot_accept_their_own_text(hub: ScanHub) -> None:
+def test_people_cannot_accept_their_own_text(hub: KnowledgeHub) -> None:
     _, key = hub.propose(ANA, "shop", "My own idea", TEXT)
     with pytest.raises(Refused, match="of their own"):
         hub.confirm(ANA, key, "accept", channel="test")
     assert "accepted" in hub.confirm(BIA, key, "accept", channel="test")
 
 
-def test_wide_decisions_need_proof_a_second_person_and_a_code(hub: ScanHub, work: Make) -> None:
+def test_wide_decisions_need_proof_a_second_person_and_a_code(hub: KnowledgeHub, work: Make) -> None:
     base = work("base")
     base.commit({A: adr("0001", "Start")})
     hub.connect(base.path, ANA, central=True)
     wide = TEXT | {"options": "none", "cost": "low", "privacy": "none"}
     with pytest.raises(Refused, match="central"):
-        hub.propose(BOT, "shop", "Rule for all", wide, where="everything")
+        hub.propose(BOT, "shop", "Rule for all", wide, where="everything", not_checked="no network here")
     with pytest.raises(Refused, match="needs evidence"):
-        hub.propose(BOT, "base", "Rule for all", wide, where="everything")
-    _, key = hub.propose(BOT, "base", "Rule for all", wide, where="everything", evidence=["audit of May"])
+        hub.propose(BOT, "base", "Rule for all", wide, where="everything", not_checked="no network here")
+    _, key = hub.propose(
+        BOT, "base", "Rule for all", wide, where="everything", not_checked="no network here", evidence=["audit of May"]
+    )
     with pytest.raises(Refused, match="code is wrong"):
         hub.confirm(BIA, key, "accept", channel="test")
     code = hub.code("ana", key)
@@ -199,12 +209,14 @@ def test_wide_decisions_need_proof_a_second_person_and_a_code(hub: ScanHub, work
     assert "accepted" in hub.confirm(BIA, key, "accept", channel="test", code=hub.code("bia", key))
 
 
-def test_a_code_dies_after_three_attempts(hub: ScanHub, work: Make) -> None:
+def test_a_code_dies_after_three_attempts(hub: KnowledgeHub, work: Make) -> None:
     base = work("base")
     base.commit({A: adr("0001", "Start")})
     hub.connect(base.path, ANA, central=True)
     wide = TEXT | {"options": "none", "cost": "low", "privacy": "none"}
-    _, key = hub.propose(BOT, "base", "Rule for all", wide, where="everything", evidence=["audit"])
+    _, key = hub.propose(
+        BOT, "base", "Rule for all", wide, where="everything", not_checked="no network here", evidence=["audit"]
+    )
     code = hub.code("bia", key)
     for _ in range(3):
         with pytest.raises(Refused, match="code is wrong"):
@@ -214,13 +226,13 @@ def test_a_code_dies_after_three_attempts(hub: ScanHub, work: Make) -> None:
 
 
 def test_an_agent_key_is_not_a_person_key(dsn: str) -> None:
-    key = create(dsn, "reader", "ana", "agent")
-    assert find(dsn, key, "agent") == Actor("ana", "reader")
+    key = create(dsn, "reader", "ana", "agent", "data")
+    assert find(dsn, key, "agent") == Actor("ana", "reader", persona="data")
     assert find(dsn, key, "person") is None
     assert find(dsn, "", "agent") is None
 
 
-def test_one_answer_for_several_questions_of_one_kind(hub: ScanHub, work: Make) -> None:
+def test_one_answer_for_several_questions_of_one_kind(hub: KnowledgeHub, work: Make) -> None:
     two = work("two")
     two.commit({A: adr("0001", "Other")})
     hub.connect(two.path, ANA)
@@ -232,7 +244,7 @@ def test_one_answer_for_several_questions_of_one_kind(hub: ScanHub, work: Make) 
     assert said.count("confirmed") == 2
 
 
-def test_rules_and_scans_through_the_front_door(hub: ScanHub) -> None:
+def test_rules_and_scans_through_the_front_door(hub: KnowledgeHub) -> None:
     rule = {
         "decision": "shop:1",
         "says": "Do Prices in a file.",
@@ -256,7 +268,7 @@ def test_rules_and_scans_through_the_front_door(hub: ScanHub) -> None:
     assert "for src/load.py: D1 D2" in call(hub, "arch_check", {"repository": "shop", "files": ["src/load.py"]})
 
 
-def test_drawing(hub: ScanHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_drawing(hub: KnowledgeHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("architecture_hub.server.HOME", tmp_path)
     assert "decision |" in call(hub, "arch_draw", {"need": "compare options with weights"})
     file = Path(call(hub, "arch_draw", {"decision": "shop:1"}).split("file ")[1])

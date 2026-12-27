@@ -16,7 +16,7 @@ from .adrfile import parse
 from .db import Actor, Db, transaction
 from .hub import Refused, twin_state
 from .keys import find
-from .scans import ScanHub
+from .knowledge import KnowledgeHub, due
 
 e = html.escape
 COLOURS = {
@@ -49,6 +49,7 @@ PAGES = (
     ("/", "Overview"),
     ("/pulse", "Pulse"),
     ("/decisions", "Decisions"),
+    ("/knowledge", "Knowledge"),
     ("/sources", "Sources"),
     ("/activity", "Activity"),
 )
@@ -83,7 +84,7 @@ def prose(text: str) -> str:
     return "".join(out)
 
 
-def make_app(hub: ScanHub) -> FastAPI:
+def make_app(hub: KnowledgeHub) -> FastAPI:
     app = FastAPI(title="Architecture hub", docs_url=None, redoc_url=None, openapi_url=None)
     sessions: dict[str, Actor] = {}
     Session = Annotated[str | None, Cookie(alias="ah_session")]
@@ -284,6 +285,53 @@ def make_app(hub: ScanHub) -> FastAPI:
                 f"<tr><td>{e(way)}{' (' + e(r['part']) + ')' if r['part'] else ''}</td><td>{name}</td><td>{chip(r['origin'])}</td></tr>"
             )
         return f"<table>{''.join(out)}</table>" if out else '<p class="empty">No links yet.</p>'
+
+    @app.get("/knowledge")
+    def knowledge(q: str = "") -> HTMLResponse:
+        with transaction(hub.dsn) as db:
+            rows = hub.learn(db, q, 30) if q else []
+            one = db.execute(
+                "SELECT count(*) FILTER (WHERE kind <> 'topic') AS n, count(*) FILTER (WHERE kind = 'rule of law') AS law, count(*) FILTER (WHERE review_by < current_date) AS late, "
+                "min(review_by) AS next FROM knowledge WHERE state = 'current'"
+            ).fetchone()
+            topics = db.execute(
+                "SELECT k.title, count(l.origin) AS n FROM knowledge k JOIN knowledge_link l ON l.target = k.id AND l.relation = 'broader' WHERE k.kind = 'topic' AND k.state = 'current' AND k.key LIKE 'block/%' GROUP BY k.id, k.version, k.title ORDER BY k.key"
+            ).fetchall()
+        assert one
+        cards = []
+        for r in rows:
+            sources = "".join(
+                f'<li>{chip(s["kind"])} <a href="{e(s["url"])}" rel="noopener noreferrer">{e(s["title"])}</a>{": " + e(s["supports"]) if s["supports"] else ""}</li>'
+                for s in r["sources"]
+            )
+            late = f"<p>{chip('look again before use')} its review was due on {r['review_by']}</p>" if due(r) else ""
+            law = (
+                '<p class="sub">Law as read on that day. This is not legal advice.</p>'
+                if r["kind"] == "rule of law"
+                else ""
+            )
+            cards.append(
+                f'<div class="card"><b>{e(r["title"])}</b> {chip(r["kind"])} {chip(f"checked {r['checked_on']}")} {chip(f"review by {r['review_by']}")}<p>{e(r["says"] or r["says_pt"])}</p>{late}{law}<ul>{sources}</ul></div>'
+            )
+        form = f'<form class="find"><input name="q" value="{e(q)}" placeholder="Search in English or Portuguese" aria-label="Search"><button>Search</button></form>'
+        empty = (
+            '<p class="empty">Nothing here yet. Load the common pack: <code>adr-hub knowledge</code></p>'
+            if not one["n"]
+            else '<p class="empty">No item uses these words.</p>'
+            if q
+            else ""
+        )
+        listed = (
+            ""
+            if q
+            else "<p>"
+            + " ".join(
+                f'<a class="chip" href="/knowledge?q={e(t["title"])}">{e(t["title"])} {t["n"]}</a>' for t in topics
+            )
+            + "</p>"
+        )
+        sub = f"{one['n']} items that inform and bind nobody. {one['law']} rest on law, {one['late']} are past their review, and the next review is on {one['next'] or '-'}."
+        return page("Common knowledge", sub, form + ("".join(cards) or empty) + listed, "/knowledge")
 
     @app.get("/sources")
     def sources() -> HTMLResponse:

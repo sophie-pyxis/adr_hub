@@ -33,6 +33,7 @@ class Actor:
     agent: str | None = None
     model: str | None = None
     client: str | None = None
+    persona: str | None = None
 
     @property
     def name(self) -> str:
