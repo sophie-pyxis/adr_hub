@@ -217,6 +217,8 @@ def render(page: Page) -> str:
         # Limits close the page, in plain sight.
         ("limits", "Limits", f'<ul class="list">{limits}</ul>'),
     ]
+    # Without a next version the opening says nothing about it.
+    news = ""
     # A next version is announced before the limits, so nobody takes it for the released one.
     if page.following[2]:
         # Title for the menu, then the sentence that says how far it is.
@@ -225,6 +227,10 @@ def render(page: Page) -> str:
         table = _table(title, ["Part", "What it does"], rows)
         # The sentence comes first, because it says that this is not finished.
         announced = f"<p>{_t(sentence)}</p>{table}"
+        # The guide exists in both languages.
+        guide = f"{page.repo}/blob/main/docs/{'pt-BR/' if portuguese else ''}architecture-hub.md"
+        # The opening names it too, with the way to its section and to its guide.
+        news = f'<p><a href="#next">{_t(title)}</a> · <a href="{escape(guide, quote=True)}">{_t("Install it")}</a></p>'
         # The limits stay last.
         sections.insert(-1, ("next", "What is new", announced))
     # The menu is built from the same list, so it cannot go out of date.
@@ -259,7 +265,7 @@ def render(page: Page) -> str:
                 # Everything that must stay in reach while reading.
                 f'<nav aria-label="{_t("Sections")}">{bar}</nav>',
                 # Title, lead and scene.
-                f'<header><h1>{_t(page.title)}</h1><p>{_t(page.lead)}</p><a href="{escape(page.repo, quote=True)}">{_t("Open the repository")}</a>{scene}</header>',
+                f'<header><h1>{_t(page.title)}</h1><p>{_t(page.lead)}</p><a href="{escape(page.repo, quote=True)}">{_t("Open the repository")}</a>{news}{scene}</header>',
                 # The sections, in the order of the menu.
                 f"<main>{body}</main>",
                 # The notice that these are study cases.
