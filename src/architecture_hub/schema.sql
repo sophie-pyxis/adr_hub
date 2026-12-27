@@ -129,6 +129,15 @@ CREATE TABLE access_key (
     kind   text NOT NULL CHECK (kind IN ('person', 'agent'))
 );
 
+-- One-time codes: only a hash, for one question and one person.
+CREATE TABLE code (
+    question text PRIMARY KEY REFERENCES question,
+    person   text NOT NULL,
+    secret   text NOT NULL,
+    until    timestamptz NOT NULL,
+    tries    integer NOT NULL
+);
+
 CREATE FUNCTION refuse_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION '% is append-only', TG_TABLE_NAME USING ERRCODE = 'raise_exception';

@@ -35,6 +35,11 @@ dependencies = [
     "psycopg[binary]>=3.2",
 ]
 
+# The command of version 4.
+[project.scripts]
+# Prepare, connect, see and answer.
+adr-hub = "architecture_hub.cli:main"
+
 # Tools for people who change the code.
 [project.optional-dependencies]
 # httpx2 is the client that the test tool of Starlette asks for.

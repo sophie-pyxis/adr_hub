@@ -27,6 +27,7 @@ class Version:
 class GitRepo:
     def __init__(self, path: Path | str) -> None:
         self.path = Path(path).expanduser().resolve()
+        self._root = ""
         if not self.path.is_dir():
             raise GitError(f"{self.path} is not a folder")
         self.path = Path(self._git("rev-parse", "--show-toplevel").strip())
@@ -41,11 +42,14 @@ class GitRepo:
 
     def root_commit(self) -> str:
         """The first commit of the main line; the same in every full clone."""
+        if self._root:
+            return self._root
         if self._git("rev-parse", "--is-shallow-repository").strip() == "true":
             raise GitError(
                 "this clone is shallow, so its first commit is not the real one: run `git fetch --unshallow`"
             )
-        return self._git("rev-list", "--first-parent", "--max-parents=0", "HEAD").split()[-1]
+        self._root = self._git("rev-list", "--first-parent", "--max-parents=0", "HEAD").split()[-1]
+        return self._root
 
     def head(self) -> str:
         return self._git("rev-parse", "HEAD").strip()
@@ -144,19 +148,30 @@ class GitRepo:
         self._git("commit", "-q", "-m", message, "--", *files, at=folder)
         return self._git("rev-parse", "HEAD", at=folder).strip()
 
+    @staticmethod
+    def _branch(topic: str) -> str:
+        return "adr-hub/" + re.sub(r"[^a-z0-9-]+", "-", topic.lower()).strip("-")
+
+    def pending(self, topic: str) -> str | None:
+        """Our branch, while it holds work that the current branch does not have yet."""
+        branch = self._branch(topic)
+        if not self._git("branch", "--list", branch).strip():
+            return None
+        return branch if int(self._git("rev-list", "--count", f"HEAD..{branch}")) else None
+
     def commit_on_branch(self, topic: str, files: dict[str, str], message: str) -> tuple[str, str]:
         """Commit on `adr-hub/<topic>` through a separate worktree. The person's folder is not touched."""
-        branch = "adr-hub/" + re.sub(r"[^a-z0-9-]+", "-", topic.lower()).strip("-")
-        exists = bool(self._git("branch", "--list", branch).strip())
+        branch = self._branch(topic)
+        # A branch that was merged starts again from here; one with open work continues.
+        start = [branch] if self.pending(topic) else ["-B", branch]
         with tempfile.TemporaryDirectory(prefix="adr-hub-") as holder:
-            folder = Path(holder) / "tree"
-            self._git(
-                "worktree", "add", "-q", *([str(folder), branch] if exists else ["-b", branch, str(folder), "HEAD"])
-            )
+            folder = str(Path(holder) / "tree")
+            words = [folder, *start] if len(start) == 1 else [*start, folder, "HEAD"]
+            self._git("worktree", "add", "-q", *words)
             try:
-                return branch, self._commit(folder, files, message)
+                return branch, self._commit(Path(folder), files, message)
             finally:
-                self._git("worktree", "remove", "--force", str(folder))
+                self._git("worktree", "remove", "--force", folder)
 
     def commit_direct(self, files: dict[str, str], message: str) -> tuple[str, str]:
         if not self.is_clean():

@@ -83,12 +83,24 @@ def server() -> Iterator[str]:
 
 
 @pytest.fixture
-def dsn(server: str) -> Iterator[str]:
-    """One empty schema for each test."""
-    name = f"t_{uuid.uuid4().hex[:12]}"
-    with psycopg.connect(server, autocommit=True) as db:
-        db.execute(f"CREATE SCHEMA {name}")
-        inner = f"{server} options='-c search_path={name}'"
+def fresh(server: str) -> Iterator[Callable[[], str]]:
+    """Empty databases on demand: one schema for each call."""
+    names = []
+
+    def make() -> str:
+        names.append(f"t_{uuid.uuid4().hex[:12]}")
+        with psycopg.connect(server, autocommit=True) as db:
+            db.execute(f"CREATE SCHEMA {names[-1]}")
+        inner = f"{server} options='-c search_path={names[-1]}'"
         prepare(inner)
-        yield inner
-        db.execute(f"DROP SCHEMA {name} CASCADE")
+        return inner
+
+    yield make
+    with psycopg.connect(server, autocommit=True) as db:
+        for name in names:
+            db.execute(f"DROP SCHEMA {name} CASCADE")
+
+
+@pytest.fixture
+def dsn(fresh: Callable[[], str]) -> str:
+    return fresh()
