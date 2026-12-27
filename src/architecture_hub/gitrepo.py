@@ -28,6 +28,7 @@ class GitRepo:
     def __init__(self, path: Path | str) -> None:
         self.path = Path(path).expanduser().resolve()
         self._root = ""
+        self._known: dict[str, list[Version]] = {}
         if not self.path.is_dir():
             raise GitError(f"{self.path} is not a folder")
         self.path = Path(self._git("rev-parse", "--show-toplevel").strip())
@@ -50,6 +51,30 @@ class GitRepo:
             )
         self._root = self._git("rev-list", "--first-parent", "--max-parents=0", "HEAD").split()[-1]
         return self._root
+
+    def origin(self) -> str:
+        """The address of the shared copy, in one form for https and ssh; empty when there is none."""
+        done = self._git("config", "--default", "", "--get", "remote.origin.url").strip()
+        done = re.sub(r"^(?:\w+://)?(?:[^@/]+@)?", "", done).replace(":", "/") if not done.startswith("/") else done
+        return done.removesuffix("/").removesuffix(".git")
+
+    def is_copy_of(self, other: GitRepo) -> bool:
+        """Two folders of one repository, and not a repository that grew out of another one."""
+        if (
+            self.path == other.path
+            or self.origin() in (str(other.path), other.origin() or "-")
+            or other.origin() == str(self.path)
+        ):
+            return True
+        if self.origin() and other.origin():
+            return False
+        return self._holds(other.head()) or other._holds(self.head())
+
+    def _holds(self, commit: str) -> bool:
+        with contextlib.suppress(GitError):
+            self._git("merge-base", "--is-ancestor", commit, "HEAD")
+            return True
+        return False
 
     def head(self) -> str:
         return self._git("rev-parse", "HEAD").strip()
@@ -92,6 +117,11 @@ class GitRepo:
         return texts
 
     def _versions(self, path: str) -> list[Version]:
+        if path not in self._known:
+            self._known[path] = self._read_versions(path)
+        return self._known[path]
+
+    def _read_versions(self, path: str) -> list[Version]:
         """Newest first. A move without a change is followed; a copy is where a new file begins."""
         words = (
             "log",

@@ -85,9 +85,11 @@ class Hub:
         if actor.agent:
             raise Refused("only a person registers a repository; bring the request with arch_decide")
         repo = GitRepo(path)
-        source = f"S-{repo.root_commit()[:12]}"
+        root = self._root_for(repo)
+        source = f"S-{root[:12]}"
         row = {
             "id": source,
+            "root": root,
             "name": name or repo.path.name,
             "path": str(repo.path),
             "mode": mode,
@@ -99,7 +101,7 @@ class Hub:
         }
         with transaction(self.dsn) as db:
             db.execute(
-                "INSERT INTO source (id, name, path, mode, private, area, project, disciplines, central) VALUES (%(id)s, %(name)s, %(path)s, "
+                "INSERT INTO source (id, root, name, path, mode, private, area, project, disciplines, central) VALUES (%(id)s, %(root)s, %(name)s, %(path)s, "
                 "%(mode)s, %(private)s, %(area)s, %(project)s, %(disciplines)s, %(central)s) ON CONFLICT (id) DO UPDATE SET path = EXCLUDED.path, "
                 "mode = EXCLUDED.mode, private = EXCLUDED.private, area = coalesce(EXCLUDED.area, source.area), "
                 "project = coalesce(EXCLUDED.project, source.project), "
@@ -107,9 +109,22 @@ class Hub:
                 row,
             )
             record(
-                db, actor, "repository connected", source, **{k: v for k, v in row.items() if k not in ("id", "path")}
+                db,
+                actor,
+                "repository connected",
+                source,
+                **{k: v for k, v in row.items() if k not in ("id", "root", "path")},
             )
         return self.sync(source, actor)
+
+    def _root_for(self, repo: GitRepo) -> str:
+        """The first commit names a repository, unless a registered one has the same first commit and another life."""
+        root = repo.root_commit()
+        with transaction(self.dsn) as db:
+            row = db.execute("SELECT * FROM source WHERE root = %s", (root,)).fetchone()
+        if not row or not Path(row["path"]).is_dir() or repo.is_copy_of(GitRepo(row["path"])):
+            return root
+        return hashlib.sha256(f"adr-hub derived 1\n{root}\n{repo.origin() or repo.path.name}".encode()).hexdigest()
 
     def source(self, db: Db, name: str) -> Row:
         found = db.execute("SELECT * FROM source WHERE id = %s OR name = %s", (name, name)).fetchone()
@@ -125,7 +140,7 @@ class Hub:
             db.execute("SELECT pg_advisory_xact_lock(4712, hashtext(%s))", (source["id"],))
             source = self.source(db, name)
             repo = GitRepo(source["path"])
-            if f"S-{repo.root_commit()[:12]}" != source["id"]:
+            if source["root"] not in (repo.root_commit(), self._root_for(repo)):
                 raise Refused(f"{source['path']} is now another repository: its first commit changed")
             report = SyncReport(source["id"])
             head = repo.head()
@@ -182,7 +197,7 @@ class Hub:
                 row = db.execute("SELECT id, fingerprint FROM decision WHERE id = %s", (owner,)).fetchone()
                 assert row
                 return row["id"], row["fingerprint"], False
-        root = repo.root_commit()
+        root = source["root"]
         born = repo.first_path(item.main.path)
         marks = {e.adr.marker.id for e in item.editions if e.adr.marker}
         copied = False
@@ -1087,7 +1102,14 @@ class Hub:
             # The commit in the first line moves with every commit, so it alone is no reason to write.
             if old_map is None or plan or old_map.split("\n", 1)[1:] != new_map.split("\n", 1)[1:]:
                 plan[mapfile.PATH] = new_map
+        for path, text in self._more_files(db, source).items():
+            if repo.read([path], base).get(path) != text:
+                plan[path] = text
         return plan
+
+    def _more_files(self, db: Db, source: Row) -> dict[str, str]:
+        """Other files that travel with the map. The scanning hub adds the rules."""
+        return {}
 
     @staticmethod
     def _answered(db: Db, kind: str, subject: str, answer: str) -> bool:

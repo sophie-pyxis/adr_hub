@@ -2,6 +2,7 @@
 
 CREATE TABLE source (
     id          text PRIMARY KEY,            -- S- and the start of the first commit
+    root        text NOT NULL,               -- the first commit, or the mix that sets a derived repository apart
     name        text NOT NULL UNIQUE,
     path        text NOT NULL,
     mode        text NOT NULL DEFAULT 'branch' CHECK (mode IN ('branch', 'direct')),
@@ -138,6 +139,53 @@ CREATE TABLE code (
     tries    integer NOT NULL
 );
 
+CREATE TABLE rule (
+    id        text PRIMARY KEY,
+    decision  text NOT NULL REFERENCES decision,
+    says      text NOT NULL,                 -- the passage that the rule checks
+    body      jsonb NOT NULL,
+    state     text NOT NULL DEFAULT 'proposed' CHECK (state IN ('proposed', 'accepted', 'ended')),
+    made_by   text NOT NULL
+);
+
+CREATE TABLE exception (
+    id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    rule      text NOT NULL REFERENCES rule,
+    source    text NOT NULL REFERENCES source,
+    path      text NOT NULL,
+    reason    text NOT NULL,
+    until     date NOT NULL,
+    state     text NOT NULL DEFAULT 'proposed' CHECK (state IN ('proposed', 'accepted', 'refused')),
+    person    text
+);
+
+-- What was seen outside, by lane: carried by an agent, read from a file, or taken from a live inventory.
+CREATE TABLE observation (
+    id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    lane      text NOT NULL CHECK (lane IN ('agent', 'file', 'live')),
+    scope     text NOT NULL,                 -- what the reading covered
+    complete  boolean NOT NULL,
+    seen_at   timestamptz NOT NULL,
+    made_by   text NOT NULL,
+    resources jsonb NOT NULL,
+    CHECK (NOT (complete AND lane = 'agent')) -- an agent can show that something exists, never that nothing else does
+);
+CREATE INDEX observation_scope ON observation (scope, seen_at DESC);
+
+-- Differences that an agent suspects. A person confirms or dismisses them.
+CREATE TABLE suspicion (
+    id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    decision  text NOT NULL REFERENCES decision,
+    source    text NOT NULL REFERENCES source,
+    path      text NOT NULL,
+    found     text NOT NULL,
+    instead   text,
+    why       text NOT NULL,
+    made_by   text NOT NULL,
+    state     text NOT NULL DEFAULT 'suspected' CHECK (state IN ('suspected', 'confirmed', 'dismissed')),
+    UNIQUE (decision, source, path, found)
+);
+
 CREATE FUNCTION refuse_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION '% is append-only', TG_TABLE_NAME USING ERRCODE = 'raise_exception';
@@ -145,6 +193,7 @@ END $$;
 CREATE TRIGGER revision_grows BEFORE UPDATE OR DELETE ON revision FOR EACH ROW EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER confirmation_grows BEFORE UPDATE OR DELETE ON confirmation FOR EACH ROW EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER event_grows BEFORE UPDATE OR DELETE ON event FOR EACH ROW EXECUTE FUNCTION refuse_change();
+CREATE TRIGGER observation_grows BEFORE UPDATE OR DELETE ON observation FOR EACH ROW EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER revision_stays BEFORE TRUNCATE ON revision EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER confirmation_stays BEFORE TRUNCATE ON confirmation EXECUTE FUNCTION refuse_change();
 CREATE TRIGGER event_stays BEFORE TRUNCATE ON event EXECUTE FUNCTION refuse_change();

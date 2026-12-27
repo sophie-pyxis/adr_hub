@@ -305,8 +305,9 @@ def path(db: Db, start: str, end: str) -> list[str]:
         lines.name(end)
         return [*lines.out, "no known path between them"]
     chain, here = [], end
-    while row := came[here]:
-        chain.append(row)
+    while step := came[here]:
+        chain.append(step)
+        row = step
         here = row["target_node"] if row["origin_node"] == here else row["origin_node"]
     for row in reversed(chain):
         lines.link(row)

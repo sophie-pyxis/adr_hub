@@ -336,3 +336,27 @@ def test_the_decisions_of_a_file(hub: Hub, repo: Work, work: Make) -> None:
     hub.infer(BOT, [{"decision": "base:1", "kind": "scope", "where": "everything", "disciplines": ["data"]}])
     assert [d["title"] for d in hub.applying("shop", "src/load.py", ["data"])] == ["Everywhere", "Two copies"]
     assert [d["title"] for d in hub.applying("shop", "src/load.py", ["mobile"])] == ["Two copies"]
+
+
+def test_a_repository_that_grew_out_of_another_is_its_own(hub: Hub, repo: Work, tmp_path: Path) -> None:
+    hub.connect(repo.path, ANA)
+    before = ids(hub)
+    grown = tmp_path / "grown"
+    subprocess.run(["git", "clone", "-q", str(repo.path), str(grown)], check=True)
+    for words in (
+        ["remote", "set-url", "origin", "git@example.invalid:x/grown.git"],
+        ["config", "user.name", "T"],
+        ["config", "user.email", "t@example.invalid"],
+    ):
+        subprocess.run(["git", "-C", str(grown), *words], check=True)
+    repo.git("remote", "add", "origin", "https://example.invalid/x/shop")
+    report = hub.connect(grown, ANA)
+    assert len(report.new) == 2 and not set(report.new) & set(before.values())
+    assert hub.sync("shop", ANA, full=True).quiet and hub.sync("grown", ANA, full=True).quiet
+    # Another folder of the same shared copy is the same repository.
+    again = tmp_path / "again"
+    subprocess.run(["git", "clone", "-q", str(grown), str(again)], check=True)
+    subprocess.run(
+        ["git", "-C", str(again), "remote", "set-url", "origin", "https://example.invalid/x/grown"], check=True
+    )
+    assert hub.connect(again, ANA, name="again").quiet

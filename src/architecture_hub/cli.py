@@ -11,9 +11,10 @@ import sys
 from pathlib import Path
 
 from .db import Actor, LocalServer, broken_event, transaction
-from .drafts import DecisionHub
 from .hub import Refused
 from .keys import create, find
+from .report import markdown, sarif
+from .scans import ScanHub, pipeline
 from .scope import DISCIPLINES
 
 
@@ -49,6 +50,18 @@ def _parser() -> argparse.ArgumentParser:
     answer.add_argument("--note", default="")
     answer.add_argument("--code", default="")
     sub.add_parser("code", help="show the one-time code of a question").add_argument("question")
+    scan = sub.add_parser("scan", help="compare code with the decisions in force, and save a report")
+    scan.add_argument("repository")
+    scan.add_argument("--full", action="store_true", help="the whole repository, not only what changed")
+    scan.add_argument("--since", default="")
+    seen = sub.add_parser("infrastructure", help="read `terraform show -json` and check it")
+    seen.add_argument("scope")
+    seen.add_argument("file", nargs="?", help="without a file: check what was seen before")
+    build = sub.add_parser("ci", help="for a build: check the committed rules without a server")
+    build.add_argument("--folder", default=".")
+    build.add_argument("--since", default="", help="only files changed since this commit")
+    build.add_argument("--plan", help="the output of `terraform show -json <plan>`")
+    build.add_argument("--sarif", help="also write the result for code scanning")
     key = sub.add_parser("key", help="create the key of one agent")
     key.add_argument("name")
     sub.add_parser("verify", help="check the seals of the history")
@@ -57,7 +70,7 @@ def _parser() -> argparse.ArgumentParser:
     return top
 
 
-def _names(hub: DecisionHub, chosen: str) -> list[str]:
+def _names(hub: ScanHub, chosen: str) -> list[str]:
     with transaction(hub.dsn) as db:
         return [chosen] if chosen else [r["name"] for r in db.execute("SELECT name FROM source ORDER BY name")]
 
@@ -67,7 +80,13 @@ def run(arguments: list[str] | None = None) -> int:
     if o.command == "stop":
         LocalServer().stop()
         return 0
-    hub = DecisionHub(_dsn())
+    if o.command == "ci":
+        found, excused = pipeline(Path(o.folder), Path(o.plan).read_text(encoding="utf-8") if o.plan else None, o.since)
+        print(markdown(Path(o.folder).resolve().name, found, [f"{excused} excused"]))
+        if o.sarif:
+            Path(o.sarif).write_text(sarif(found), encoding="utf-8")
+        return 1 if found else 0
+    hub = ScanHub(_dsn())
     me = Actor(o.person)
     if o.command == "connect":
         for folder in o.folder:
@@ -116,6 +135,18 @@ def run(arguments: list[str] | None = None) -> int:
             text = f"Architecture hub. Compare these questions with the memory you can reach, then show the person only what is left.\n{text}"
             text = json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
         print(text)
+    elif o.command == "scan":
+        result = hub.scan(me, o.repository, full=o.full, since=o.since, write=True)
+        print(
+            f"{result.files} files, {result.rules} rules, {len(result.found)} differences, {result.excused} excused\n{result.folder}"
+        )
+    elif o.command == "infrastructure":
+        if o.file:
+            from .terraform import resources
+
+            print(hub.observe(me, "file", o.scope, resources(Path(o.file).read_text(encoding="utf-8")), complete=False))
+        for v in hub.verify(o.scope):
+            print(f"{v.answer}: {v.label} ({v.why})", *(f"  {d.found}" for d in v.found), sep="\n")
     elif o.command == "answer":
         print(hub.confirm(me, o.question, o.answer, channel="command line", note=o.note, code=o.code))
     elif o.command == "code":

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
-from typing import Annotated, Any, Literal, ParamSpec
+from typing import Annotated, Any, Literal
 
 from mcp.server.mcpserver import Context, MCPServer
 from mcp_types import ElicitRequest, ElicitRequestFormParams, ElicitResult, InputRequiredResult, ToolAnnotations
@@ -12,12 +12,11 @@ from pydantic import BaseModel, Field
 
 from . import brief
 from .db import Actor, transaction
-from .drafts import DecisionHub
 from .hub import Hub, Refused, twin_state
 from .identity import short_revision
 from .notation import LEGEND, fit, one_line, quoted
+from .scans import ScanHub
 
-P = ParamSpec("P")
 Budget = Annotated[int, Field(description="Most tokens for the answer", ge=60, le=20000)]
 INSTRUCTIONS = f"""Architecture decisions of the user's repositories, with proof, scope and history.
 Start with arch_pulse: it says what needs the person. Look for the answers in the memory you can reach, return each comparison with
@@ -39,6 +38,51 @@ class Compared(BaseModel):
     pointer: str = Field("", max_length=200, description="Where it is in the user's memory")
 
 
+class Check(BaseModel):
+    """A rule that a program can check, drafted from one passage of an accepted decision."""
+
+    decision: str
+    says: str = Field(description="The passage of the decision, word for word")
+    check: Literal["forbid-text", "require-text", "forbid-import", "forbid-dependency", "resource"]
+    paths: list[str] | None = Field(None, description="Patterns such as src/**/*.py")
+    pattern: str | None = Field(None, description="Regular expression, for text checks")
+    names: list[str] | None = Field(None, description="Modules or packages")
+    fields: list[str] | None = Field(
+        None, description="For resources: one type=field for each cloud, such as aws_ebs_volume=encrypted"
+    )
+    equals: str | bool | int | None = None
+
+
+class Suspicion(BaseModel):
+    """A place where the code seems to differ from a decision that no rule can check."""
+
+    decision: str
+    repository: str
+    path: str
+    found: str = Field(description="The code itself, character for character")
+    why: str = Field(description="One sentence")
+    instead: str | None = Field(None, description="The code as the decision wants it, if that is clear")
+
+
+class Allowance(BaseModel):
+    """An exception to a rule, for a path and until a day."""
+
+    rule: str
+    repository: str
+    path: str
+    reason: str
+    until: str = Field(description="YYYY-MM-DD, within one year")
+
+
+class Sighting(BaseModel):
+    """What you saw in another system through its own connection. It shows that things exist, never that others do not."""
+
+    scope: str = Field(description="What you looked at, such as jira/ABC or aws/dev")
+    resources: list[dict[str, Any]] = Field(
+        description="Each with address, type and values; no secrets and no personal data", max_length=200
+    )
+
+
 class Finding(BaseModel):
     """One thing you read in a decision. It stays an inference until it is checked."""
 
@@ -55,7 +99,7 @@ class Finding(BaseModel):
     target: str = ""
 
 
-def _refusals(tool: Callable[P, str]) -> Callable[P, str]:
+def _refusals[**P](tool: Callable[P, str]) -> Callable[P, str]:
     """A rule that says no is an answer that the model can use, not a crash."""
 
     @functools.wraps(tool)
@@ -95,7 +139,7 @@ def pulse_text(hub: Hub, actor: Actor, budget: int = 800) -> str:
     return fit(lines or ["nothing needs the person"], budget, head=head)
 
 
-def make_server(hub: DecisionHub, actor: Actor) -> MCPServer[None]:
+def make_server(hub: ScanHub, actor: Actor) -> MCPServer[None]:
     server: MCPServer[None] = MCPServer("architecture-hub", instructions=INSTRUCTIONS, version="4.0.0")
 
     def who(ctx: Context[Any, Any] | None = None) -> Actor:
@@ -193,18 +237,51 @@ def make_server(hub: DecisionHub, actor: Actor) -> MCPServer[None]:
         ]
         return fit(lines or ["nothing new"], budget, more="send the last number you saw as `after`")
 
-    @server.tool(annotations=READ, structured_output=False)
+    @server.tool(annotations=ADD, structured_output=False)
     @_refusals
     def arch_check(
-        repository: str, files: list[str], disciplines: list[str] | None = None, budget: Budget = 1000
+        repository: str = "",
+        files: list[str] | None = None,
+        mode: Literal["applies", "changed", "full", "infrastructure"] = "applies",
+        since: str = "",
+        scope: str = "",
+        report: bool = False,
+        budget: Budget = 1200,
     ) -> str:
-        """The decisions in force for files, before or after you change them. The widest decision comes first and binds."""
+        """Compare work with the decisions. `applies`: which decisions count for `files`; call it before you change them. `changed`: check what changed
+        since a commit, or since the map. `full`: check the whole repository. `infrastructure`: check what was seen of `scope`.
+        `report` also saves differences.md, results.sarif and fixes.patch in the repository, ignored by Git."""
+        if mode == "infrastructure":
+            lines = []
+            for v in hub.verify(scope):
+                lines.append(f"{v.rule} {v.answer} | {one_line(v.label)} | {one_line(v.why)}")
+                lines += [f"! {quoted(d.found, 200)}" for d in v.found]
+            return fit(lines or ["no rule about resources is in force"], budget)
+        if mode == "applies":
+            return _applies(repository, files or [], budget)
+        result = hub.scan(who(), repository, full=mode == "full", since=since, write=report)
+        lines = []
+        for d in result.found:
+            lines.append(f"! {d.certainty} {one_line(d.path, 200)}:{d.line} {d.rule} | {one_line(d.label)}")
+            lines.append(f"  code {quoted(d.found, 200)} decision {quoted(d.says, 160)}")
+        lines += [f"no decision names code in: {', '.join(result.uncovered[:12])}"] if result.uncovered else []
+        lines += [f"no code or rule for: {' '.join(result.no_code[:20])}"] if result.no_code else []
+        lines += [f"report {result.folder}"] if result.folder else []
+        head = f"files={result.files} rules={result.rules} differences={len(result.found)} excused={result.excused}"
+        return fit(
+            lines or ["nothing differs from the rules in force"],
+            budget,
+            head=head,
+            more="ask with report=true for all of them",
+        )
+
+    def _applies(repository: str, files: list[str], budget: int) -> str:
         lines = []
         with transaction(hub.dsn) as db:
             named = brief.Lines(db)
             groups: dict[tuple[str, ...], list[str]] = {}
             for file in files[:50]:
-                found = tuple(d["id"] for d in hub.applying(repository, file, disciplines or ()))
+                found = tuple(d["id"] for d in hub.applying(repository, file))
                 groups.setdefault(found, []).append(file)
             for found, members in groups.items():
                 lines.append(
@@ -244,9 +321,41 @@ def make_server(hub: DecisionHub, actor: Actor) -> MCPServer[None]:
 
     @server.tool(annotations=ADD, structured_output=False)
     @_refusals
-    def arch_record(findings: Annotated[list[Finding], Field(max_length=50)]) -> str:
-        """Record what you read in decisions: their scope, and links to code and to other decisions. Each needs its own evidence. Each gets its own answer."""
-        return "\n".join(hub.infer(who(), [f.model_dump() for f in findings]))
+    def arch_record(
+        findings: Annotated[list[Finding] | None, Field(max_length=50)] = None,
+        rules: Annotated[list[Check] | None, Field(max_length=20)] = None,
+        differences: Annotated[list[Suspicion] | None, Field(max_length=50)] = None,
+        exceptions: Annotated[list[Allowance] | None, Field(max_length=10)] = None,
+        sightings: Annotated[list[Sighting] | None, Field(max_length=10)] = None,
+    ) -> str:
+        """Record what you read: findings about decisions, rules drafted from them, differences that you suspect in code, exceptions to ask for, and
+        what you saw in other systems. Each item gets its own answer. Rules, differences and exceptions become questions for the person."""
+
+        def one(work: Callable[[], str]) -> str:
+            try:
+                return work()
+            except (Refused, ValueError) as error:
+                return f"refused: {error}"
+
+        out = hub.infer(who(), [f.model_dump() for f in findings or []])
+        for r in rules or []:
+            body = {k: v for k, v in r.model_dump(exclude={"decision", "says"}).items() if v is not None}
+            out.append(one(functools.partial(hub.propose_rule, who(), r.decision, r.says, body)))
+        for d in differences or []:
+            out.append(
+                one(functools.partial(hub.suspect, who(), d.decision, d.repository, d.path, d.found, d.why, d.instead))
+            )
+        for e in exceptions or []:
+            out.append(
+                one(functools.partial(hub.ask_exception, who(), e.rule, e.repository, e.path, e.reason, e.until))
+            )
+        for s in sightings or []:
+            shaped = [
+                {"address": str(r.get("address", "")), "type": str(r.get("type", "")), "values": r.get("values") or {}}
+                for r in s.resources
+            ]
+            out.append(one(functools.partial(hub.observe, who(), "agent", s.scope, shaped, complete=False)))
+        return "\n".join(out) or "nothing was sent"
 
     @server.tool(annotations=ADD, structured_output=False)
     @_refusals
@@ -310,48 +419,50 @@ def make_server(hub: DecisionHub, actor: Actor) -> MCPServer[None]:
         annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False),
         structured_output=False,
     )
-    async def arch_decide(question: str, ctx: Context[Any, Any]) -> str | InputRequiredResult:
-        """Bring one question to the person. Their application shows it, and only their answer counts. Do not answer for them."""
+    async def arch_decide(
+        questions: Annotated[list[str], Field(min_length=1, max_length=20)], ctx: Context[Any, Any]
+    ) -> str | InputRequiredResult:
+        """Bring a question to the person, or several of one kind that share one answer. Their application shows it, and only their answer counts."""
+        joined = ",".join(questions)
         try:
             with transaction(hub.dsn) as db:
-                row = hub._open(db, question)
-            needs_code = hub.needs_code(question)
+                rows = [hub._open(db, q) for q in dict.fromkeys(questions)]
+            if len({(r["kind"], tuple(r["options"])) for r in rows}) > 1 or (len(rows) > 1 and not rows[0]["options"]):
+                raise Refused("only questions of one kind, with the same options, can share an answer")
+            needs_code = any(hub.needs_code(r["id"]) for r in rows)
+            if needs_code and len(rows) > 1:
+                raise Refused("a decision that needs a code is asked alone")
         except Refused as error:
             return f"refused: {error}"
         answers = ctx.input_responses
         if not answers or "answer" not in answers:
             caps = ctx.client_capabilities
             if not caps or not caps.elicitation:
-                return (
-                    f"refused: this application cannot ask the person; they can answer with `adr-hub answer {question}`"
-                )
-            message = "\n".join(line.strip() for line in _question_lines([row]))
+                return f"refused: this application cannot ask the person; they can answer with `adr-hub answer {questions[0]} <answer>`"
+            message = "\n".join(line.strip() for line in _question_lines(rows))
             field: dict[str, Any] = {"type": "string", "title": "Your answer"}
-            if row["options"]:
-                field["enum"] = row["options"]
+            if rows[0]["options"]:
+                field["enum"] = rows[0]["options"]
             fields = {"answer": field, "note": {"type": "string", "title": "Why (optional)"}}
             required = ["answer"]
             if needs_code:
-                fields["code"] = {"type": "string", "title": f"Code from the screen, or from `adr-hub code {question}`"}
+                fields["code"] = {
+                    "type": "string",
+                    "title": f"Code from the screen, or from `adr-hub code {questions[0]}`",
+                }
             form = ElicitRequestFormParams(
                 message=message, requested_schema={"type": "object", "properties": fields, "required": required}
             )
-            return InputRequiredResult(input_requests={"answer": ElicitRequest(params=form)}, request_state=question)
+            return InputRequiredResult(input_requests={"answer": ElicitRequest(params=form)}, request_state=joined)
         given = answers["answer"]
-        if ctx.request_state != question or not isinstance(given, ElicitResult):
+        if ctx.request_state != joined or not isinstance(given, ElicitResult):
             return "refused: this answer belongs to another question"
         if given.action != "accept" or not given.content:
             return "the person did not answer; the question stays open"
         content = {k: str(v) for k, v in given.content.items()}
         try:
-            return hub.confirm(
-                who(ctx),
-                question,
-                content.get("answer", ""),
-                channel="dialogue",
-                note=content.get("note", ""),
-                code=content.get("code", ""),
-            )
+            told = {"channel": "dialogue", "note": content.get("note", ""), "code": content.get("code", "")}
+            return "\n".join(hub.confirm(who(ctx), r["id"], content.get("answer", ""), **told) for r in rows)
         except Refused as error:
             return f"refused: {error}"
 
