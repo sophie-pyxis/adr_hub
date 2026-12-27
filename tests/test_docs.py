@@ -180,6 +180,8 @@ def test_links_between_documents_work() -> None:
     translated = {file.relative_to(DOCS / "pt-BR") for file in (DOCS / "pt-BR").rglob("*.md")}
     # The English files, without the Portuguese folder.
     english = {file.relative_to(DOCS) for file in DOCS.rglob("*.md") if "pt-BR" not in file.parts}
+    # Working papers of version 4 have one language.
+    english = {name for name in english if name.parts[0] != "superpowers"}
     # The same names on both sides.
     assert translated == english
 

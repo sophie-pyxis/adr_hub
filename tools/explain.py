@@ -197,6 +197,8 @@ def source_files(root: Path) -> list[Path]:
     listed = subprocess.run(command, cwd=root, check=True, capture_output=True, text=True)
     # Make each name a full path.
     names = [root / name for name in listed.stdout.splitlines()]
+    # Version 4 is a product, not a study case: its comments give reasons only, not one per line.
+    names = [p for p in names if not {"architecture_hub", "suite"} & set(p.relative_to(root).parts)]
     # Keep the languages we know, plus the Makefile, and skip deleted files.
     return [p for p in names if (p.suffix in MARKS or p.name == "Makefile") and p.is_file()]
 

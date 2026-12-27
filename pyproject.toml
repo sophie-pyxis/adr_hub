@@ -22,7 +22,18 @@ license = "MIT"
 # Authorship stays with the person who wrote it.
 authors = [{ name = "Sophie Pyxis" }]
 # Web framework, web server and input checks; the database is in the standard library.
-dependencies = ["fastapi>=0.115", "uvicorn>=0.32", "pydantic>=2.9"]
+dependencies = [
+    # Version 3: web framework, web server and input checks.
+    "fastapi>=0.115",
+    # The server that runs the web framework.
+    "uvicorn>=0.32",
+    # Checks what comes in from outside.
+    "pydantic>=2.9",
+    # Version 4 speaks MCP, revision 2026-07-28.
+    "mcp>=2.4,<3",
+    # Version 4 keeps its data in Postgres.
+    "psycopg[binary]>=3.2",
+]
 
 # Tools for people who change the code.
 [project.optional-dependencies]
@@ -38,6 +49,8 @@ where = ["src"]
 [tool.setuptools.package-data]
 # Without this line a normal install would have no web page and no sample.
 adr_hub = ["web/*", "sample.json"]
+# The tables of version 4 are created from this file.
+architecture_hub = ["schema.sql"]
 
 # How the tests are found and run.
 [tool.pytest.ini_options]
@@ -64,6 +77,10 @@ select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RET"]
 "tasks.py" = ["UP036"]
 # Pieces of SVG and HTML are easier to read on one line than cut in the middle.
 "tools/*.py" = ["E501"]
+# Version 4: the formatter keeps the length, except for text and patterns that must stay whole.
+"src/architecture_hub/*.py" = ["E501"]
+# Tables of expected values are easier to compare in one line each.
+"tests/suite/*.py" = ["E501"]
 # The tools folder is added to the path before the import.
 "tests/test_tools.py" = ["E402"]
 
