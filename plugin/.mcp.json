@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "architecture-hub": {
+      "command": "adr-hub",
+      "args": ["mcp"],
+      "env": { "ADR_HUB_KEY": "${ADR_HUB_KEY}" }
+    }
+  }
+}

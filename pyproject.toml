@@ -55,7 +55,7 @@ where = ["src"]
 # Without this line a normal install would have no web page and no sample.
 adr_hub = ["web/*", "sample.json"]
 # The tables of version 4 are created from this file.
-architecture_hub = ["schema.sql"]
+architecture_hub = ["schema.sql", "visuals/*.js", "visuals/icons/*.json"]
 
 # How the tests are found and run.
 [tool.pytest.ini_options]
@@ -70,6 +70,8 @@ filterwarnings = ["error"]
 line-length = 120
 # Folders whose imports count as our own.
 src = ["src", "tests", "tools"]
+# The visual engine came in whole from another project of the author and keeps its own style.
+extend-exclude = ["src/architecture_hub/visuals/diagram*.py"]
 
 # Families of mistakes that the tool looks for.
 [tool.ruff.lint]
@@ -97,3 +99,19 @@ strict = true
 files = ["src", "tools", "tests"]
 # A list works on every system; a colon would break on Windows.
 mypy_path = ["src", "tools", "tests"]
+# The visual engine has no types; its results are checked in a browser instead.
+exclude = ["src/architecture_hub/visuals/diagram"]
+
+# Imports of that engine are not followed.
+[[tool.mypy.overrides]]
+# All of its modules.
+module = [
+    # The engine itself.
+    "architecture_hub.visuals.diagram",
+    # The chooser of figures.
+    "architecture_hub.visuals.diagram_catalog",
+]
+# Their types are unknown, and that is accepted here only.
+follow_imports = "skip"
+# The skipped modules give untyped names.
+ignore_missing_imports = true

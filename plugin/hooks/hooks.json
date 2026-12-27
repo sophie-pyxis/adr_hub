@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|clear", "hooks": [{ "type": "command", "command": "adr-hub pulse --hook", "timeout": 20 }] }
+    ]
+  }
+}

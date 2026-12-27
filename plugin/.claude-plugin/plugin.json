@@ -1,0 +1,7 @@
+{
+  "name": "architecture-hub",
+  "version": "4.0.0",
+  "description": "Architecture decisions as digital twins: the pulse at the start of a session, answers with their proof, and checks of code against decisions.",
+  "author": { "name": "Sophie Pyxis" },
+  "license": "MIT"
+}
