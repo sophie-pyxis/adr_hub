@@ -143,4 +143,4 @@ O código e os comentários estão em inglês. A página mostra as explicações
 
 ## Licença e créditos
 
-[MIT](LICENSE). Escrito por Sophie Pyxis. O banco, as pessoas e as decisões do exemplo são inventados.
+[MIT](LICENSE). Os ícones têm [avisos próprios](THIRD-PARTY-NOTICES.md). Escrito por Sophie Pyxis. O banco, as pessoas e as decisões do exemplo são inventados.

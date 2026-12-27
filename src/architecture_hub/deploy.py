@@ -15,7 +15,7 @@ SETTINGS = Path(os.environ.get("ADR_HUB_SETTINGS", "~/.config/adr-hub/environmen
 DOCKERFILE = """# The hub without repositories: it answers and shows. Reading and writing Git stays where the folders are.
 FROM python:3.12-slim
 WORKDIR /app
-COPY pyproject.toml requirements.lock README.md LICENSE ./
+COPY pyproject.toml requirements.lock README.md LICENSE THIRD-PARTY-NOTICES.md ./
 COPY src ./src
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock && pip install --no-cache-dir --no-deps . \\
  && useradd --create-home --uid 10001 hub

@@ -141,4 +141,4 @@ Start here: [Architecture hub](docs/architecture-hub.md). What it does not do ye
 
 ## Licence and credits
 
-[MIT](LICENSE). Written by Sophie Pyxis. The bank, the people and the decisions of the sample are invented.
+[MIT](LICENSE). The icons have [their own notices](THIRD-PARTY-NOTICES.md). Written by Sophie Pyxis. The bank, the people and the decisions of the sample are invented.

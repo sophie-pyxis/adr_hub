@@ -19,6 +19,8 @@ readme = "README.md"
 requires-python = ">=3.12"
 # The permission to reuse, in the SPDX short form.
 license = "MIT"
+# The icons have their own notices, and they travel in the package.
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
 # Authorship stays with the person who wrote it.
 authors = [{ name = "Sophie Pyxis" }]
 # Web framework, web server and input checks; the database is in the standard library.
