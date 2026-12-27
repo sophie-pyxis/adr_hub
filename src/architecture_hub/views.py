@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from .adrfile import parse
 from .brief import SHOWN
 from .db import Db, Row
 from .notation import one_line
@@ -33,13 +34,23 @@ def pick(need: str, how_many: int = 3) -> list[dict[str, Any]]:
     return list(diagram_catalog.pick(need, how_many))
 
 
-def _node(db: Db, name: str, col: int, focus: bool = False, say: Say = english) -> Spec:
+def _title(db: Db, decision: Row, language: str | None) -> str:
+    """The title in the edition of the reader, when there is one."""
+    row = db.execute(
+        "SELECT r.content FROM edition e JOIN revision r ON (r.decision, r.language, r.hash) = (e.decision, e.language, e.hub_revision) "
+        "WHERE e.decision = %s AND starts_with(lower(e.language), %s)",
+        (decision["id"], (language or "en").split("-")[0].lower()),
+    ).fetchone()
+    return (parse(row["content"]).title if row else "") or str(decision["title"])
+
+
+def _node(db: Db, name: str, col: int, focus: bool = False, say: Say = english, language: str | None = None) -> Spec:
     if name.startswith("D-"):
         row = db.execute(
             "SELECT d.*, s.name AS home FROM decision d JOIN source s ON s.id = d.source WHERE d.id = %s", (name,)
         ).fetchone()
         assert row
-        label = one_line(row["title"], 72)
+        label = one_line(_title(db, row, language), 72)
         return {
             "id": name,
             "label": label,
@@ -77,17 +88,17 @@ def _part(part: str | None) -> str:
     return "" if not part else " in part" if part in ("a share of it", "?") else f": {one_line(part, 22)}"
 
 
-def neighbourhood(db: Db, node: str, say: Say = english) -> Spec:
+def neighbourhood(db: Db, node: str, say: Say = english, language: str | None = None) -> Spec:
     """One decision, with what points to it on the left and what it points to on the right."""
     rows = db.execute(
         "SELECT * FROM link WHERE valid_to IS NULL AND origin = ANY(%s) AND (origin_node = %s OR target_node = %s) ORDER BY id LIMIT 14",
         (list(SHOWN), node, node),
     ).fetchall()
-    nodes = {node: _node(db, node, 1, True, say)}
+    nodes = {node: _node(db, node, 1, True, say, language)}
     edges = []
     for r in rows:
         other, col = (r["target_node"], 2) if r["origin_node"] == node else (r["origin_node"], 0)
-        nodes.setdefault(other, _node(db, other, col, say=say))
+        nodes.setdefault(other, _node(db, other, col, say=say, language=language))
         label = say(r["relation"].replace("_", " ")) + (
             say(" in part")
             if r["part"] in ("a share of it", "?")
@@ -103,6 +114,10 @@ def neighbourhood(db: Db, node: str, say: Say = english) -> Spec:
                 "kind": "was" if r["relation"] == "supersedes" else "data",
             }
         )
+    # No empty row before the first box.
+    first = min(n["col"] for n in nodes.values())
+    for item in nodes.values():
+        item["col"] -= first
     title = (
         say("No known links yet")
         if not rows

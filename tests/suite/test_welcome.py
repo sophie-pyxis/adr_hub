@@ -273,3 +273,17 @@ def test_the_cookie_stays_on_https_when_the_address_is_public(hub: ArchitectureH
     token = cookie.split("ah_session=")[1].split(";")[0]
     with transaction(hub.dsn) as db:
         assert token not in str(db.execute("SELECT * FROM session").fetchall()).lower()
+
+
+def test_a_decision_opens_in_the_edition_of_the_reader(dsn: str, work: Callable[[str], Work]) -> None:
+    one = work("two-tongues")
+    one.commit({A: adr("0001", "One table"), "docs/pt-BR/adr/0001-a.md": adr("0001", "Uma tabela só")})
+    hub = ArchitectureHub(dsn)
+    hub.connect(one.path, ANA)
+    client = TestClient(make_site(hub, ["testserver"]))
+    key = create(hub.dsn, "ana screen", "ana", "person")
+    with transaction(hub.dsn) as db:
+        page = f"/decisions/{hub.decision(db, 'two-tongues:1')['id']}"
+    for language, title in (("pt-BR", "Uma tabela só"), ("en", "One table"), ("de", "One table")):
+        client.post("/login", data={"key": key, "language": language})
+        assert f"<h1>{title}</h1>" in client.get(page).text

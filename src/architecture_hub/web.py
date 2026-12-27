@@ -76,7 +76,12 @@ def say(sentence: str) -> str:
 
 
 def figure(spec: dict[str, Any]) -> str:
-    return f'<div class="card fig" tabindex="0" role="region" aria-label="{e(str(spec["title"]))}">{views.render(spec, language=TONGUE.get())}</div>'
+    """A figure is never drawn larger than its own size, so a small graph keeps small letters."""
+    drawn = views.render(spec, language=TONGUE.get())
+    if size := re.search(r'viewBox="0 0 ([\d.]+)', drawn):
+        drawn = drawn.replace("<svg ", f'<svg data-own="{size[1]}" ', 1)
+        drawn = f'<div style="max-width:{float(size[1]):.0f}px">{drawn}</div>'
+    return f'<div class="card fig" tabindex="0" role="region" aria-label="{e(str(spec["title"]))}">{drawn}</div>'
 
 
 def when(moment: datetime | None) -> str:
@@ -304,8 +309,14 @@ def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool 
             editions = db.execute(
                 "SELECT * FROM edition WHERE decision = %s ORDER BY language = 'base' DESC, language", (d["id"],)
             ).fetchall()
-            text = hub._current_text(db, d["id"]).split("\n# ", 2)
-            adr = parse("\n# ".join(text[:2]) if len(text) > 1 else text[0])
+            # The edition in the language of the person, when the repository has one.
+            near = db.execute(
+                "SELECT r.content FROM edition e JOIN revision r ON (r.decision, r.language, r.hash) = (e.decision, e.language, e.hub_revision) WHERE e.decision = %s "
+                "ORDER BY starts_with(lower(e.language), %s) DESC, e.language = 'base' DESC LIMIT 1",
+                (d["id"], (TONGUE.get() or "en").split("-")[0].lower()),
+            ).fetchone()
+            assert near
+            adr = parse(near["content"])
             sections = "".join(f"<h2>{e(t(k.capitalize()))}</h2>{prose(v)}" for k, v in adr.sections.items())
             replaced = db.execute(
                 "SELECT l.part, d.id, d.title FROM link l JOIN decision d ON d.id = l.origin_node WHERE l.target_node = %s AND l.relation = 'supersedes' AND l.valid_to IS NULL AND l.origin = ANY(%s)",
@@ -315,7 +326,7 @@ def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool 
                 f'<div class="card">{_which(r["part"])} <a href="/decisions/{r["id"]}">{e(r["title"])}</a>.</div>'
                 for r in replaced
             )
-            drawing = figure(views.neighbourhood(db, d["id"], t))
+            drawing = figure(views.neighbourhood(db, d["id"], t, TONGUE.get()))
             links = _links(db, d["id"])
             history = db.execute(
                 "SELECT * FROM event WHERE subject = %s ORDER BY id DESC LIMIT 20", (d["id"],)
@@ -340,7 +351,7 @@ def make_app(hub: ArchitectureHub, hosts: list[str] | None = None, secure: bool 
         top = f"<p>{chip(d['status'])} {chip(sure)} {chip(scope)}</p>{note}"
         ask = say(t("What would change if we replaced {name}?", name=f"{source['name']}:{d['number']}"))
         return page(
-            d["title"],
+            adr.title or d["title"],
             f"{source['name']}:{d['number']} · {d['id']} · {t('first recorded')} {when(d['born_at'])}",
             f'{top}{drawing}{ask}<div class="grid"><div>{sections}</div><div>{side}</div></div>',
         )
