@@ -12,6 +12,8 @@ Find the architecture decision that was in force on a given day, with a history 
 
 **[Open the interactive page](https://sophie-pyxis.github.io/adr_hub/)**: pick a day, replace a decision, and search with and without the accent bug.
 
+> **New: version 4, used by LLMs first.** Decisions live in your repositories and have twins in the hub. It runs on your computer (Windows, macOS or Linux), in any cloud on a free or cheap plan, or in the cloud of a company. [Install it](docs/architecture-hub.md). It is in development, and the text below describes version 3.
+
 ## In one minute
 
 A customer reports a wrong screen. The ticket says which version was running. The archive holds three decisions about that screen. Which one should the app have followed?
@@ -118,7 +120,7 @@ Start here: [Architecture hub](docs/architecture-hub.md). What it does not do ye
 - History cannot be erased, so keep personal data out of the texts.
 - The bank, the people and the decisions are invented. The counts show the mechanism, not a market average.
 - This version does not read a file from version 2. It refuses the file and leaves it untouched.
-- The workflow file asks for Linux, macOS and Windows. The author ran the suite on macOS only.
+- Each push runs the tests on Linux, macOS and Windows. Alpine and Windows on ARM were not tried.
 
 ## Reading order of the code
 

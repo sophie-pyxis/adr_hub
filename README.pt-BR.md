@@ -12,6 +12,8 @@ Encontre a decisão de arquitetura que estava em vigor em um dia, com um histór
 
 **[Abra a página interativa](https://sophie-pyxis.github.io/adr_hub/pt/)**: escolha um dia, substitua uma decisão e busque com e sem o defeito dos acentos.
 
+> **Novo: versão 4, usada primeiro por LLMs.** As decisões moram nos seus repositórios e têm gêmeas no hub. Roda no seu computador (Windows, macOS ou Linux), em qualquer nuvem em plano grátis ou barato, ou na nuvem de uma empresa. [Instale](docs/pt-BR/architecture-hub.md). Ela está em desenvolvimento, e o texto abaixo descreve a versão 3.
+
 ## Em um minuto
 
 Um cliente relata uma tela errada. O chamado diz qual versão estava no ar. O acervo guarda três decisões sobre essa tela. Qual delas o app deveria ter seguido?
@@ -118,7 +120,7 @@ Comece aqui: [Hub de arquitetura](docs/pt-BR/architecture-hub.md). O que ele ain
 - O histórico não pode ser apagado, então deixe dados pessoais fora dos textos.
 - O banco, as pessoas e as decisões são inventados. As contagens mostram o mecanismo, não uma média de mercado.
 - Esta versão não lê um arquivo da versão 2. Ela recusa o arquivo e o deixa intacto.
-- O arquivo de workflow pede Linux, macOS e Windows. A autora rodou os testes só no macOS.
+- Cada push roda os testes em Linux, macOS e Windows. Alpine e Windows em ARM não foram testados.
 
 ## Ordem de leitura do código
 
