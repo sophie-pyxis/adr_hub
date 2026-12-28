@@ -6,6 +6,13 @@
 
 Encontre a decisão de arquitetura que estava em vigor em um dia, com um histórico que a API não pode editar.
 
+<!-- portfolio:top -->
+[![Página interativa](https://img.shields.io/badge/P%C3%A1gina%20interativa-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/adr_hub/pt/)
+[![In English](https://img.shields.io/badge/In%20English-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/adr_hub/)
+[![Testes](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/adr_hub/ci.yml?branch=main&style=for-the-badge&label=testes&labelColor=14181b)](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml)
+[![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a%20MIT-14181b?style=for-the-badge)](LICENSE)
+<!-- /portfolio:top -->
+
 > **Projeto de código aberto** de Sophie Pyxis, escrito para a minha própria prática e para mentoria de arquitetos. Tenho mais de 12 anos em dados, incluindo pesquisa, e já liderei e contratei times de dados.
 
 > **Por que este repositório foi refeito.** Ele substitui uma versão anterior minha. Em 2026, refiz a arquitetura, o código, os testes e a documentação com os padrões que aprendi na prática e que hoje ensino em mentorias. O resultado é um case para estudar, apresentar e discutir.
@@ -142,6 +149,18 @@ O código e os comentários estão em inglês. A página mostra as explicações
 | [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para sênior, principal engineer e principal architect |
 | [Fontes](docs/pt-BR/references.md) | Artigos, uma tese, normas e documentação oficial |
 | [Artigo no DEV](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | A pergunta por trás deste projeto, em um banco fictício |
+
+<!-- portfolio:bottom -->
+## Mais deste portfólio
+
+<table><tr>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/sophie-pyxis/sopa-ontology-graph/main/docs/img/pt/hero.svg" width="100%" alt="À noite, à beira de um porto, papéis caem numa panela acesa de sopa de letrinhas, e o vapor vira uma constelação de fatos ligados"></a><br><b><a href="https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/README.pt-BR.md">SOPA Ontology Graph</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/sophie-pyxis/azure-architecture-reference/main/docs/img/pt/hero.svg" width="100%" alt="Quatro ilhas flutuantes, uma por arquitetura; o porto se apaga e volta"></a><br><b><a href="https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/README.pt-BR.md">Arquiteturas de referência na Azure</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/sopa-architecture-formation/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/sophie-pyxis/sopa-architecture-formation/main/assets/img/trilha.svg" width="100%" alt="A trilha do curso, do primeiro print à arquitetura"></a><br><b><a href="https://github.com/sophie-pyxis/sopa-architecture-formation/blob/main/README.pt-BR.md">Sopa Architecture Formation</a></b></td>
+</tr></table>
+
+[Todos os projetos](https://github.com/sophie-pyxis/sophie-pyxis/blob/main/README.pt-BR.md#projetos-em-destaque) · [Site](https://sophie-pyxis.github.io/?lang=pt) · [LinkedIn](https://www.linkedin.com/in/sophie-pyxis/) · [Artigos](https://dev.to/sophie-pyxis)
+<!-- /portfolio:bottom -->
 
 ## Licença e créditos
 

@@ -6,6 +6,13 @@
 
 Find the architecture decision that was in force on a given day, with a history that the API cannot edit.
 
+<!-- portfolio:top -->
+[![Interactive page](https://img.shields.io/badge/Interactive%20page-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/adr_hub/)
+[![Em português](https://img.shields.io/badge/Em%20portugu%C3%AAs-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/adr_hub/pt/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/adr_hub/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=14181b)](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml)
+[![MIT licence](https://img.shields.io/badge/MIT%20licence-14181b?style=for-the-badge)](LICENSE)
+<!-- /portfolio:top -->
+
 > **Open-source project** by Sophie Pyxis, written for my own practice and for mentoring architects. I have 12+ years in data, including research, and have led and hired data teams.
 
 > **Why this repository was rebuilt.** It replaces an earlier version of mine. In 2026 I rebuilt the architecture, code, tests and documentation with the standards I learned in practice and now teach as a mentor. The result is a case to study, present and discuss.
@@ -140,6 +147,18 @@ Start here: [Architecture hub](docs/architecture-hub.md). What it does not do ye
 | [Mentoring guide](docs/mentoring.md) | Questions for senior, principal engineer and principal architect |
 | [Sources](docs/references.md) | Papers, a thesis, standards and official documentation |
 | [Article in Portuguese](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | The question behind this project, on an invented bank |
+
+<!-- portfolio:bottom -->
+## More from this portfolio
+
+<table><tr>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/sopa-ontology-graph"><img src="https://raw.githubusercontent.com/sophie-pyxis/sopa-ontology-graph/main/docs/img/hero.svg" width="100%" alt="At night by a harbour, papers fall into a glowing pot of letter soup, and the steam becomes a constellation of linked facts"></a><br><b><a href="https://github.com/sophie-pyxis/sopa-ontology-graph">SOPA Ontology Graph</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/azure-architecture-reference"><img src="https://raw.githubusercontent.com/sophie-pyxis/azure-architecture-reference/main/docs/img/hero.svg" width="100%" alt="Four floating islands, one per architecture; the harbour goes dark and comes back"></a><br><b><a href="https://github.com/sophie-pyxis/azure-architecture-reference">Azure reference architectures</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/sopa-architecture-formation"><img src="https://raw.githubusercontent.com/sophie-pyxis/sopa-architecture-formation/main/assets/img/trilha.svg" width="100%" alt="The course path, from first print to architecture"></a><br><b><a href="https://github.com/sophie-pyxis/sopa-architecture-formation">Sopa Architecture Formation</a></b></td>
+</tr></table>
+
+[All projects](https://github.com/sophie-pyxis#featured-projects) · [Website](https://sophie-pyxis.github.io/) · [LinkedIn](https://www.linkedin.com/in/sophie-pyxis/) · [Articles](https://dev.to/sophie-pyxis)
+<!-- /portfolio:bottom -->
 
 ## Licence and credits
 
