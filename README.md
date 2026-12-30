@@ -155,7 +155,7 @@ Start here: [Architecture hub](docs/architecture-hub.md). What it does not do ye
 | [Base books](docs/books.md) | Eight books: which pages for which question, and where the hub disagrees |
 | [Architecture](docs/architecture.md) | Views by reader, quality attributes with evidence |
 | [Decisions](docs/adr) | Context, options refused and the sign that it is time to change |
-| [Mentoring guide](docs/mentoring.md) | Questions for senior, principal engineer and principal architect |
+| [Mentoring guide](docs/mentoring.md) | Questions for senior, principal engineer and principal architect, and the same ideas in other repositories |
 | [Sources](docs/references.md) | Papers, a thesis, books, standards and official documentation |
 | [Article in Portuguese](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | The question behind this project, on an invented bank |
 

@@ -157,7 +157,7 @@ O código e os comentários estão em inglês. A página mostra as explicações
 | [Livros de base](docs/pt-BR/books.md) | Oito livros: que páginas para que pergunta, e onde o hub discorda |
 | [Arquitetura](docs/pt-BR/architecture.md) | Visões por leitor, atributos de qualidade com evidência |
 | [Decisões](docs/pt-BR/adr) | Contexto, opções recusadas e o sinal de que é hora de mudar |
-| [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para sênior, principal engineer e principal architect |
+| [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para sênior, principal engineer e principal architect, e as mesmas ideias em outros repositórios |
 | [Fontes](docs/pt-BR/references.md) | Artigos, uma tese, livros, normas e documentação oficial |
 | [Artigo no DEV](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | A pergunta por trás deste projeto, em um banco fictício |
 

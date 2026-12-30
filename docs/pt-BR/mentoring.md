@@ -52,3 +52,18 @@ Abra a [página](https://sophie-pyxis.github.io/adr_hub/pt/), escolha a versão 
 ## Depois das perguntas
 
 Leia as páginas por trás da sua resposta mais fraca: [Livros de base](books.md) diz quais são. Depois pratique com uma decisão real e o [guia da decisão](decision-guide.md), ou conduza uma revisão com o [guia da revisão](review-guide.md).
+
+## A mesma ideia em outros repositórios
+
+Leia as duas decisões lado a lado. A ideia é a mesma, e os motivos não.
+
+| Ideia | Aqui | Lá |
+|---|---|---|
+| Quando valeu não é quando foi escrito | [0008](adr/0008-two-dates.md) | [SOPA: dois relógios para cada fato](https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/docs/pt/data-schema.md#dois-relógios) |
+| A máquina propõe, a pessoa decide | [0013](adr/0013-the-person-decides.md) | [Estrelas da avaliação: textos em dúvida vão para uma pessoa](https://github.com/sophie-pyxis/case-review-rating-nlp/blob/main/docs/pt-BR/adr/0008-abstain-when-in-doubt.md) |
+| Uma decisão substituída continua legível | [0005](adr/0005-status-from-history.md) | [Teste de desconto: uma regra substituída por outras duas](https://github.com/sophie-pyxis/case-promotion-experiment/blob/main/docs/pt-BR/adr/0003-full-price-by-default.md) |
+| Uma checagem do registro, sem servidor | [Guia de decisão](decision-guide.md) | [SOPA: o guia para arquitetura](https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/docs/pt/architect-practice.md) |
+
+**Compare.** Pegue uma decisão de outro repositório, como as de cima, e dê a ela um nível com o guia de decisão. Quem aprovaria na sua empresa?
+
+O curso gratuito [Sopa Architecture Formation](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#casos) mostra as aulas que usam este repositório.
