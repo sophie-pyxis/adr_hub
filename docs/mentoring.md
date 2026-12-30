@@ -39,3 +39,16 @@ Open the [page](https://sophie-pyxis.github.io/adr_hub/), choose release 1.5.0 a
 
 4. **When does an exception need its own record?**
    Look for: When it has another group, another period or another owner. Explains that this version has no scope field, and what adding it would force on other teams.
+
+5. **A team asks for level 1, and you see level 3. How do you say it?**
+   Look for: Asks which other teams will notice, and lets the answer pick the level. Explains that the level shares the decision and does not grade it. Offers help with the options section.
+
+6. **Two directors want opposite solutions and both ask for your support. What do you write?**
+   Look for: One record with both options, described with the same care, and a criterion agreed before the winner. Says who decides and by when. Speaks to both with the same words.
+
+7. **Teams stopped bringing decisions to the review. What do you change first?**
+   Look for: Counts how long a decision takes and sends levels 1 and 2 back to the teams. Turns the most common answer into a template. Does not add a rule that forces people to come.
+
+## After the questions
+
+Read the pages behind your weakest answer: [Base books](books.md) says which ones. Then practise with a real decision and the [decision guide](decision-guide.md), or lead a review with the [review guide](review-guide.md).

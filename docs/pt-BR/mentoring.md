@@ -39,3 +39,16 @@ Abra a [página](https://sophie-pyxis.github.io/adr_hub/pt/), escolha a versão 
 
 4. **Quando uma exceção precisa de um registro próprio?**
    Espere: Quando tem outro grupo, outro período ou outro dono. Explica que esta versão não tem campo de escopo, e o que criá-lo exigiria dos outros times.
+
+5. **Um time pede nível 1, e você vê nível 3. Como você diz isso?**
+   Espere: Pergunta que outros times vão perceber, e deixa a resposta escolher o nível. Explica que o nível divide a decisão, não dá nota a ela. Oferece ajuda com a seção de opções.
+
+6. **Dois diretores querem soluções opostas, e os dois pedem o seu apoio. O que você escreve?**
+   Espere: Um registro com as duas opções, descritas com o mesmo cuidado, e um critério combinado antes do vencedor. Diz quem decide e até quando. Fala com os dois com as mesmas palavras.
+
+7. **Os times pararam de trazer decisões para a revisão. O que você muda primeiro?**
+   Espere: Mede quanto tempo uma decisão leva e devolve os níveis 1 e 2 aos times. Transforma a resposta mais comum em um modelo. Não cria uma regra que obriga as pessoas a vir.
+
+## Depois das perguntas
+
+Leia as páginas por trás da sua resposta mais fraca: [Livros de base](books.md) diz quais são. Depois pratique com uma decisão real e o [guia da decisão](decision-guide.md), ou conduza uma revisão com o [guia da revisão](review-guide.md).

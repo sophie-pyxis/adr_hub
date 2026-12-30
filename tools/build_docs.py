@@ -29,6 +29,9 @@ from typing import Any
 # The language of the page that is being built.
 import words
 
+# The rules of the hub, so the figure of the levels cannot promise something else.
+from adr_hub.domain import EVIDENCE_FROM_LEVEL, LEVELS, Kind, required_sections
+
 # The drawing engine and its fixed colours.
 from figures import BACKGROUND, INK, INK_SOFT, KINDS, Figure, sequence, text_width
 
@@ -445,6 +448,94 @@ def acceptance(_: Any) -> Figure:
     return figure
 
 
+# People ask first how much they have to write.
+def levels(_: Any) -> Figure:
+    """Draw the reach of each level and what it adds, read from the rules."""
+    # How many sections the narrowest and the widest decision need.
+    few, many = (len(required_sections(Kind.ADR, level)) for level in (LEVELS[0], LEVELS[-1]))
+    # The finding with its numbers.
+    title = f"A wider reach asks for more proof: from {few} sections to {many}, and evidence"
+    # How to read the two columns.
+    how = "Left: how far the decision reaches. Right: what the hub asks for at that level."
+    # The description for people who do not see it.
+    alt = "Levels 1 and 2 need context, decision and consequences. Level 3 adds options. Levels 4 and 5 add cost, privacy and evidence."
+    # One row per level.
+    figure = Figure("levels", title, "Two columns", how, alt, height=440)
+    # Reach and colour of each level, from the narrowest to the widest.
+    reach = [
+        ("one team, one part", "external"),  # the everyday choices
+        ("one repository or system", "external"),  # still inside one team
+        ("several teams", "data"),  # the first level that others notice
+        ("a business area", "app"),  # money and privacy come in
+        ("the whole organisation", "gold"),  # a principle for all
+    ]
+    # What the level below asked for; nothing, before the first one.
+    before: tuple[str, ...] = ()
+    # Level, reach and colour belong together.
+    for level, (words_of_reach, kind) in zip(LEVELS, reach, strict=True):
+        # A steady distance between the rows.
+        y = 6 + (level - 1) * 86
+        # The widest level is the one to notice.
+        wide = level == LEVELS[-1]
+        # The reach is on the left.
+        figure.box(f"l{level}", 24, y, 300, 70, kind, f"Level {level}", words_of_reach, icon="layers", focus=wide)
+        # All sections of this level.
+        now = required_sections(Kind.ADR, level)
+        # What the level below did not ask for.
+        added = [name for name in now if name not in before]
+        # Evidence is a rule of its own, beside the sections.
+        added += ["evidence"] if level == EVIDENCE_FROM_LEVEL else []
+        # Nothing new is worth saying too.
+        ask = ", ".join(added) if added else f"the same as level {level - 1}"
+        # From the second level on, the list only adds to the one before.
+        ask = f"also {ask}" if added and before else ask
+        # The next level compares itself with this one.
+        before = now
+        # The demand is on the right.
+        figure.box(f"a{level}", 424, y, 312, 70, kind, ask, icon="file" if added else "", focus=wide)
+        # One short arrow joins reach and demand.
+        figure.arrow(f"l{level}", f"a{level}", out="right", into="left", kind=kind)
+    # The caller writes the file.
+    return figure
+
+
+# A meeting without a rhythm becomes a queue.
+def review(_: Any) -> Figure:
+    """Draw the five steps of a review and what the hub gives to each."""
+    # The finding as a sentence.
+    title = "A review in five steps, and nobody reads a record for the first time in the room"
+    # How to read the two columns.
+    how = "Top to bottom: the steps for people. On the right, what the hub gives to each step."
+    # The description for people who do not see it.
+    alt = "Agenda, recap, options, decision and notes. The hub gives proposals, rules in force, sections, a start date and history."
+    # Five rows with room for the arrows.
+    figure = Figure("review", title, "Process", how, alt, height=560)
+    # Step, when it happens, what the hub gives, and its picture.
+    steps = [
+        ("Agenda", "one week before", "Open proposals", "the list to send", "source", "file"),  # people can prepare
+        ("Recap", "the first 10 minutes", "Decisions in force", "what counts today", "data", "clock"),  # the last promises
+        ("Options", "15 minutes for each record", "Options and cost", "the price of each one", "app", "chart"),  # the real work
+        ("Decision", "read aloud, by a second person", "A start date", "approval is not effect", "core", "tick"),  # what people came for
+        ("Notes", "within 24 hours", "The history", "who, when and why", "gold", "layers"),  # what remains afterwards
+    ]  # fmt: skip
+    # One row per step.
+    for row, (step, when, gives, detail, kind, icon) in enumerate(steps):
+        # The arrows need the space between the rows.
+        y = 6 + row * 112
+        # What people do.
+        figure.box(f"s{row}", 24, y, 330, 74, kind, step, when, icon=icon, focus=step == "Decision")
+        # What the hub answers.
+        figure.box(f"h{row}", 444, y, 292, 74, "external", gives, detail, icon="database")
+        # The hub helps the step, so the arrow points to it.
+        figure.arrow(f"h{row}", f"s{row}", out="left", into="right", dashed=True)
+        # The first step has nothing above it.
+        if row:
+            # From one step to the next.
+            figure.arrow(f"s{row - 1}", f"s{row}", kind=kind)
+    # The caller writes the file.
+    return figure
+
+
 # What happens when somebody edits the file.
 def tampering(results: Any) -> Figure:
     """Draw the path from an edited file to the repair."""
@@ -532,7 +623,7 @@ FIGURES: list[Callable[[Any], Figure]] = [
     # The two dates, the outer view and the inner view come first.
     *(timeline, context, containers),
     # Then what may happen to a decision, and what happens when two requests meet.
-    *(states, acceptance, overlap),
+    *(levels, states, acceptance, review, overlap),
     # Then the reported defect, the storage, the audit and the measures.
     *(accents, data_model, tampering, measures),
 ]

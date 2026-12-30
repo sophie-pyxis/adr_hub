@@ -2,7 +2,7 @@
 
 # Fontes
 
-Conferidas em 26 de dezembro de 2026. Para os artigos, a tese e a norma ISO, a conferência cobriu o registro oficial (título, autores, ano e local de publicação), e não o texto completo. As outras páginas foram abertas e lidas no ponto citado aqui.
+Conferidas em 26 de dezembro de 2026; os livros, em 30 de dezembro de 2026. Para os artigos, a tese e a norma ISO, a conferência cobriu o registro oficial (título, autores, ano e local de publicação), e não o texto completo. As outras páginas foram abertas e lidas no ponto citado aqui. De cada livro, só as páginas citadas foram lidas para este projeto; [Livros de base](books.md) diz o que aproveitei e onde discordo.
 
 | Fonte | Tipo | O que sustenta aqui | Link |
 |---|---|---|---|
@@ -26,3 +26,10 @@ Conferidas em 26 de dezembro de 2026. Para os artigos, a tese e a norma ISO, a c
 | FastAPI. *Custom Docs UI Static Assets*. | Documentação oficial | A página padrão de documentação carrega arquivos de outro site, por isso está desligada aqui | [abrir](https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/) |
 | Nygard, M. (2011). Documenting Architecture Decisions. *Cognitect*. | Artigo técnico assinado | A forma dos registros; uma decisão revertida fica e é marcada | [abrir](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) |
 | Brown, S. *The C4 model for visualising software architecture*. | Método, pelo autor | Os níveis das figuras de contexto e de módulos | [abrir](https://c4model.com) |
+| Richards, M. and Ford, N. (2020). *Fundamentals of Software Architecture*. O'Reilly. | Livro, p. 281-291 | O guia da decisão: seções, limites para decidir sozinho, maus hábitos | [abrir](https://fundamentalsofsoftwarearchitecture.com/) |
+| Ford, N., Richards, M., Sadalage, P. and Dehghani, Z. (2022). *Software Architecture: The Hard Parts*. O'Reilly. | Livro, p. 2, 410-413 | O guia da revisão: comparar desvantagens e mostrar poucos cenários | [abrir](https://nealford.com/books/) |
+| Kleppmann, M. (2017). *Designing Data-Intensive Applications*. O'Reilly. | Livro, p. 460-464 | Estado lido dos eventos (decisão 0005), e os limites de um histórico que nunca esquece | [abrir](https://dataintensive.net/) |
+| Hohpe, G. and Woolf, B. (2004). *Enterprise Integration Patterns*. Addison-Wesley. | Livro, p. 528-529 | Um pedido repetido cria um só registro | [abrir](https://www.enterpriseintegrationpatterns.com/books1.html) |
+| Ross, J. W., Weill, P. and Robertson, D. C. (2006). *Enterprise Architecture as Strategy*. Harvard Business School Press. | Livro, p. 50-51, 102-105 | Exceção como caminho formal, e uma página para gestores | [abrir](https://store.hbr.org/product/enterprise-architecture-as-strategy-creating-a-foundation-for-business-execution/8398) |
+| Larson, W. (2020). *Staff Engineer: Leadership beyond the management track*. | Livro, capítulos “Learn to never be wrong” e “Writing engineering strategy” | Perguntas antes de opiniões em uma revisão | [abrir](https://staffeng.com/book) |
+| Skelton, M. and Pais, M. (2019). *Team Topologies*. IT Revolution. | Livro, capítulo 5 | Um golden path pode começar como uma página | [abrir](https://teamtopologies.com/book) |

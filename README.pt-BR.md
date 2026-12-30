@@ -62,6 +62,14 @@ curl http://127.0.0.1:8000/records -H "x-api-key: $KEY" -H "content-type: applic
 
 ![Proposta, aprovada, em vigor e substituída, com a data entre aprovação e vigência](docs/img/pt/states.svg)
 
+## Quanto escrever
+
+O nível é o alcance da decisão. Maior alcance exige mais prova.
+
+![Cinco níveis: de três seções dentro de um time a seis seções e evidência ligada para toda a organização](docs/img/pt/levels.svg)
+
+É a sua primeira vez com registros de decisão? O [guia da decisão](docs/pt-BR/decision-guide.md) ajuda a escolher o nível, quem aprova e as palavras, e tem uma página para copiar. O [guia da revisão](docs/pt-BR/review-guide.md) é para quem prepara a reunião.
+
 ## Resultados
 
 Todos os números vêm de `python tasks.py demo`, que grava [docs/results.json](docs/results.json). Um teste compara esta tabela com esse arquivo.
@@ -144,10 +152,13 @@ O código e os comentários estão em inglês. A página mostra as explicações
 
 | Documento | Para |
 |---|---|
+| [Guia da decisão](docs/pt-BR/decision-guide.md) | Que nível, quem aprova, o que escrever |
+| [Guia da revisão](docs/pt-BR/review-guide.md) | Pauta, discordância, exceções e o que medir |
+| [Livros de base](docs/pt-BR/books.md) | Oito livros: que páginas para que pergunta, e onde o hub discorda |
 | [Arquitetura](docs/pt-BR/architecture.md) | Visões por leitor, atributos de qualidade com evidência |
 | [Decisões](docs/pt-BR/adr) | Contexto, opções recusadas e o sinal de que é hora de mudar |
 | [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para sênior, principal engineer e principal architect |
-| [Fontes](docs/pt-BR/references.md) | Artigos, uma tese, normas e documentação oficial |
+| [Fontes](docs/pt-BR/references.md) | Artigos, uma tese, livros, normas e documentação oficial |
 | [Artigo no DEV](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | A pergunta por trás deste projeto, em um banco fictício |
 
 <!-- portfolio:bottom -->

@@ -12,7 +12,9 @@ Organised as ISO/IEC/IEEE 42010 suggests: a reader, their concern and the view t
 | Sponsor | Who uses it, and what leaves the computer? | [Context](img/context.svg) |
 | Developer | Where do I change a rule? | [Modules](img/containers.svg) |
 | Author | What happens to my proposal? | [States](img/states.svg) |
+| Author | How much must I write? | [Levels](img/levels.svg) |
 | Approver | When can I say yes? | [Decision tree](img/acceptance.svg) |
+| Facilitator | What do I bring to the review? | [Review](img/review.svg) |
 | Data architect | What is stored, and what is calculated? | [Data model](img/data-model.svg) |
 | Auditor | Can somebody change the past? | [Failure and recovery](img/tampering.svg) |
 

@@ -62,6 +62,14 @@ curl http://127.0.0.1:8000/records -H "x-api-key: $KEY" -H "content-type: applic
 
 ![Proposed, approved, in force and superseded, with the date between approval and effect](docs/img/states.svg)
 
+## How much to write
+
+The level is the reach of a decision. A wider reach asks for more proof.
+
+![Five levels: from three sections inside one team to six sections and linked evidence for the whole organisation](docs/img/levels.svg)
+
+New to decision records? The [decision guide](docs/decision-guide.md) helps you pick the level, the approver and the words, and has one page to copy. The [review guide](docs/review-guide.md) is for the person who prepares the meeting.
+
 ## Results
 
 Every number comes from `python tasks.py demo`, which writes [docs/results.json](docs/results.json). A test compares this table with that file.
@@ -142,10 +150,13 @@ Start here: [Architecture hub](docs/architecture-hub.md). What it does not do ye
 
 | Document | For |
 |---|---|
+| [Decision guide](docs/decision-guide.md) | Which level, who approves, what to write |
+| [Review guide](docs/review-guide.md) | Agenda, disagreement, exceptions and what to measure |
+| [Base books](docs/books.md) | Eight books: which pages for which question, and where the hub disagrees |
 | [Architecture](docs/architecture.md) | Views by reader, quality attributes with evidence |
 | [Decisions](docs/adr) | Context, options refused and the sign that it is time to change |
 | [Mentoring guide](docs/mentoring.md) | Questions for senior, principal engineer and principal architect |
-| [Sources](docs/references.md) | Papers, a thesis, standards and official documentation |
+| [Sources](docs/references.md) | Papers, a thesis, books, standards and official documentation |
 | [Article in Portuguese](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | The question behind this project, on an invented bank |
 
 <!-- portfolio:bottom -->

@@ -12,7 +12,9 @@ Organizada como sugere a ISO/IEC/IEEE 42010: um leitor, sua preocupação e a vi
 | Patrocinador | Quem usa, e o que sai do computador? | [Contexto](../img/pt/context.svg) |
 | Desenvolvedor | Onde mudo uma regra? | [Módulos](../img/pt/containers.svg) |
 | Autor | O que acontece com a minha proposta? | [Estados](../img/pt/states.svg) |
+| Autor | Quanto preciso escrever? | [Níveis](../img/pt/levels.svg) |
 | Aprovador | Quando posso dizer sim? | [Árvore de decisão](../img/pt/acceptance.svg) |
+| Facilitador | O que levo para a revisão? | [Revisão](../img/pt/review.svg) |
 | Arquiteto de dados | O que é guardado, e o que é calculado? | [Modelo de dados](../img/pt/data-model.svg) |
 | Auditor | Alguém consegue mudar o passado? | [Falha e recuperação](../img/pt/tampering.svg) |
 

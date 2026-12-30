@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 664" width="760" role="img" aria-labelledby="review-t review-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="review-t">A review in five steps, and nobody reads a record for the first time in the room</title>
+<desc id="review-d">Agenda, recap, options, decision and notes. The hub gives proposals, rules in force, sections, a start date and history.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="664" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">A review in five steps, and nobody reads a record for the first time in the room</text>
+<g transform="translate(0 54)">
+<path d="M444 43L354 43" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(354 43) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M444 43L354 43"/></circle>
+<path d="M444 155L354 155" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(354 155) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M444 155L354 155"/></circle>
+<path d="M189 80L189 118" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(189 118) rotate(90)" fill="#38bdf8"/>
+<circle class="dot" r="4.2" fill="#38bdf8" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M189 80L189 118"/></circle>
+<path d="M444 267L354 267" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(354 267) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M444 267L354 267"/></circle>
+<path d="M189 192L189 230" fill="none" stroke="#c084fc" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(189 230) rotate(90)" fill="#c084fc"/>
+<circle class="dot" r="4.2" fill="#c084fc" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M189 192L189 230"/></circle>
+<path d="M444 379L354 379" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(354 379) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.00s" repeatCount="indefinite" path="M444 379L354 379"/></circle>
+<path d="M189 304L189 342" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(189 342) rotate(90)" fill="#6ee7b7"/>
+<circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.40s" repeatCount="indefinite" path="M189 304L189 342"/></circle>
+<path d="M444 491L354 491" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(354 491) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-2.80s" repeatCount="indefinite" path="M444 491L354 491"/></circle>
+<path d="M189 416L189 454" fill="none" stroke="#facc15" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(189 454) rotate(90)" fill="#facc15"/>
+<circle class="dot" r="4.2" fill="#facc15" aria-hidden="true"><animateMotion dur="1.80s" begin="-3.20s" repeatCount="indefinite" path="M189 416L189 454"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="24" y="6" width="330" height="74" rx="12" fill="#14181b"/>
+<rect x="24" y="6" width="330" height="74" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="30" y="16" width="4" height="54" rx="2" fill="#fb923c"/>
+</g>
+<text x="44" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Agenda</text>
+<text x="44" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">one week before</text>
+<path transform="translate(323 16) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="444" y="6" width="292" height="74" rx="12" fill="#14181b"/>
+<rect x="444" y="6" width="292" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="450" y="16" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="464" y="39" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Open proposals</text>
+<text x="464" y="58" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">the list to send</text>
+<path transform="translate(705 16) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="24" y="118" width="330" height="74" rx="12" fill="#14181b"/>
+<rect x="24" y="118" width="330" height="74" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="30" y="128" width="4" height="54" rx="2" fill="#38bdf8"/>
+</g>
+<text x="44" y="151" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Recap</text>
+<text x="44" y="170" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">the first 10 minutes</text>
+<path transform="translate(323 128) scale(.85)" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 3" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="444" y="118" width="292" height="74" rx="12" fill="#14181b"/>
+<rect x="444" y="118" width="292" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="450" y="128" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="464" y="151" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Decisions in force</text>
+<text x="464" y="170" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">what counts today</text>
+<path transform="translate(705 128) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="24" y="230" width="330" height="74" rx="12" fill="#14181b"/>
+<rect x="24" y="230" width="330" height="74" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="30" y="240" width="4" height="54" rx="2" fill="#c084fc"/>
+</g>
+<text x="44" y="263" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Options</text>
+<text x="44" y="282" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">15 minutes for each record</text>
+<path transform="translate(323 240) scale(.85)" d="M3 21h18M6 21v-7M11 21V9M16 21v-9M20 21V4" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="444" y="230" width="292" height="74" rx="12" fill="#14181b"/>
+<rect x="444" y="230" width="292" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="450" y="240" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="464" y="263" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Options and cost</text>
+<text x="464" y="282" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">the price of each one</text>
+<path transform="translate(705 240) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="24" y="342" width="330" height="74" rx="12" fill="#14181b"/>
+<rect x="24" y="342" width="330" height="74" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="30" y="352" width="4" height="54" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="44" y="375" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Decision</text>
+<text x="44" y="394" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">read aloud, by a second person</text>
+<path transform="translate(323 352) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.6s">
+<rect x="444" y="342" width="292" height="74" rx="12" fill="#14181b"/>
+<rect x="444" y="342" width="292" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="450" y="352" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="464" y="375" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">A start date</text>
+<text x="464" y="394" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">approval is not effect</text>
+<path transform="translate(705 352) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:4.05s">
+<rect x="24" y="454" width="330" height="74" rx="12" fill="#14181b"/>
+<rect x="24" y="454" width="330" height="74" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="1.4"/>
+<rect x="30" y="464" width="4" height="54" rx="2" fill="#facc15"/>
+</g>
+<text x="44" y="487" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Notes</text>
+<text x="44" y="506" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">within 24 hours</text>
+<path transform="translate(323 464) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:4.5s">
+<rect x="444" y="454" width="292" height="74" rx="12" fill="#14181b"/>
+<rect x="444" y="454" width="292" height="74" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="450" y="464" width="4" height="54" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="464" y="487" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">The history</text>
+<text x="464" y="506" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">who, when and why</text>
+<path transform="translate(705 464) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<line x1="20" y1="628" x2="740" y2="628" stroke="#2a3036"/>
+<text x="20" y="648" font-size="13" fill="#b9c3ca">Process. Top to bottom: the steps for people. On the right, what the hub gives to each step.</text>
+</svg>

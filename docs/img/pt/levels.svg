@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 544" width="760" role="img" aria-labelledby="levels-t levels-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="levels-t">Maior alcance exige mais prova: de 3 seções a 6, e evidência</title>
+<desc id="levels-d">Os níveis 1 e 2 pedem contexto, decisão e consequências. O nível 3 soma opções. Os níveis 4 e 5 somam custo, privacidade e evidência.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="544" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Maior alcance exige mais prova: de 3 seções a 6, e evidência</text>
+<g transform="translate(0 54)">
+<path d="M324 41L424 41" fill="none" stroke="#a1a1aa" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(424 41) rotate(0)" fill="#a1a1aa"/>
+<circle class="dot" r="4.2" fill="#a1a1aa" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.00s" repeatCount="indefinite" path="M324 41L424 41"/></circle>
+<path d="M324 127L424 127" fill="none" stroke="#a1a1aa" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(424 127) rotate(0)" fill="#a1a1aa"/>
+<circle class="dot" r="4.2" fill="#a1a1aa" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M324 127L424 127"/></circle>
+<path d="M324 213L424 213" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(424 213) rotate(0)" fill="#38bdf8"/>
+<circle class="dot" r="4.2" fill="#38bdf8" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M324 213L424 213"/></circle>
+<path d="M324 299L424 299" fill="none" stroke="#c084fc" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(424 299) rotate(0)" fill="#c084fc"/>
+<circle class="dot" r="4.2" fill="#c084fc" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M324 299L424 299"/></circle>
+<path d="M324 385L424 385" fill="none" stroke="#facc15" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(424 385) rotate(0)" fill="#facc15"/>
+<circle class="dot" r="4.2" fill="#facc15" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.60s" repeatCount="indefinite" path="M324 385L424 385"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="24" y="6" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="24" y="6" width="300" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="30" y="16" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="44" y="37" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Nível 1</text>
+<text x="44" y="56" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um time, uma parte</text>
+<path transform="translate(293 16) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="424" y="6" width="312" height="70" rx="12" fill="#14181b"/>
+<rect x="424" y="6" width="312" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="430" y="16" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="444" y="36" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">contexto, decisão,</text>
+<text x="444" y="55" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">consequências</text>
+<path transform="translate(705 16) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="24" y="92" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="24" y="92" width="300" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="30" y="102" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="44" y="123" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Nível 2</text>
+<text x="44" y="142" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um repositório ou sistema</text>
+<path transform="translate(293 102) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="424" y="92" width="312" height="70" rx="12" fill="#14181b"/>
+<rect x="424" y="92" width="312" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="430" y="102" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="444" y="131.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">o mesmo do nível 1</text>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="24" y="178" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="24" y="178" width="300" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="30" y="188" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="44" y="209" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Nível 3</text>
+<text x="44" y="228" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">vários times</text>
+<path transform="translate(293 188) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="424" y="178" width="312" height="70" rx="12" fill="#14181b"/>
+<rect x="424" y="178" width="312" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="430" y="188" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="444" y="217.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">e também opções</text>
+<path transform="translate(705 188) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.15s">
+<rect x="24" y="264" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="24" y="264" width="300" height="70" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="30" y="274" width="4" height="50" rx="2" fill="#c084fc"/>
+</g>
+<text x="44" y="295" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Nível 4</text>
+<text x="44" y="314" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">uma área de negócio</text>
+<path transform="translate(293 274) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:3.6s">
+<rect x="424" y="264" width="312" height="70" rx="12" fill="#14181b"/>
+<rect x="424" y="264" width="312" height="70" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="430" y="274" width="4" height="50" rx="2" fill="#c084fc"/>
+</g>
+<text x="444" y="294" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">e também custo, privacidade,</text>
+<text x="444" y="313" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">evidência</text>
+<path transform="translate(705 274) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:4.05s">
+<rect x="24" y="350" width="300" height="70" rx="12" fill="#14181b"/>
+<rect x="24" y="350" width="300" height="70" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="2.6"/>
+<rect x="30" y="360" width="4" height="50" rx="2" fill="#facc15"/>
+</g>
+<text x="44" y="381" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Nível 5</text>
+<text x="44" y="400" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">a organização inteira</text>
+<path transform="translate(293 360) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:4.5s">
+<rect x="424" y="350" width="312" height="70" rx="12" fill="#14181b"/>
+<rect x="424" y="350" width="312" height="70" rx="12" fill="#facc15" fill-opacity="0.13" stroke="#facc15" stroke-width="2.6"/>
+<rect x="430" y="360" width="4" height="50" rx="2" fill="#facc15"/>
+</g>
+<text x="444" y="389.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">o mesmo do nível 4</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Duas colunas. À esquerda: até onde a decisão vai. À direita: o que o hub pede naquele nível.</text>
+</svg>
