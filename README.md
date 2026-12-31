@@ -7,10 +7,12 @@
 Find the architecture decision that was in force on a given day, with a history that the API cannot edit.
 
 <!-- portfolio:top -->
-[![Interactive page](https://img.shields.io/badge/Interactive%20page-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/adr_hub/)
-[![Em português](https://img.shields.io/badge/Em%20portugu%C3%AAs-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/adr_hub/pt/)
-[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/adr_hub/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=14181b)](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml)
-[![MIT licence](https://img.shields.io/badge/MIT%20licence-14181b?style=for-the-badge)](LICENSE)
+[![Interactive page](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/interactive-page.svg)](https://sophie-pyxis.github.io/adr_hub/)
+[![Em português](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/em-portugues.svg)](https://sophie-pyxis.github.io/adr_hub/pt/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/adr_hub/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=0b0a09)](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml)
+[![MIT licence](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/mit-licence.svg)](LICENSE)
+
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
 <!-- /portfolio:top -->
 
 > **Open-source project** by Sophie Pyxis, written for my own practice and for mentoring architects. I have 12+ years in data, including research, and have led and hired data teams.
@@ -160,6 +162,8 @@ Start here: [Architecture hub](docs/architecture-hub.md). What it does not do ye
 | [Article in Portuguese](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | The question behind this project, on an invented bank |
 
 <!-- portfolio:bottom -->
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
+
 ## More from this portfolio
 
 <table><tr>

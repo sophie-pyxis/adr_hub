@@ -30,12 +30,24 @@ import words
 # The same reader that guards the comments also feeds the page.
 from explain import read
 
+# The page has the fonts, so the copies inside the figures are left out.
+from plate import key_text, page_style, without_font
+
 # The repository is the folder above tools/.
 ROOT = Path(__file__).resolve().parents[1]
 # Styles live in their own file, so an editor can colour them.
 STYLE = Path(__file__).with_name("page.css")
 # Behaviour of the page, in plain JavaScript.
 SCRIPT = Path(__file__).with_name("page.js")
+
+
+# The mark of the house: a circle, a star and the horizon.
+MARK = (
+    # Two rings, as on the plates.
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.6"/>'
+    # The star stands and the horizon lies.
+    '<path d="M12 5.6l2 6.4-2 6.4-2-6.4zM5.6 12H10M14 12h4.4"/></svg>'
+)
 
 
 # The content of the page is data, so all repositories share one template.
@@ -115,7 +127,7 @@ def _figure(name: str, caption: str) -> str:
     # The file was written by tools/figures.py a moment ago.
     drawing = (words.figures_folder() / f"{name}.svg").read_text(encoding="utf-8")
     # tabindex lets a keyboard user scroll a wide figure on a small screen.
-    frame = f'<div class="scroll" tabindex="0" role="group" aria-label="{_t(caption)}">{drawing}</div>'
+    frame = f'<div class="scroll" tabindex="0" role="group" aria-label="{_t(caption)}">{without_font(drawing)}</div>'
     # The caption says what to take from the figure.
     return f"<figure>{frame}<figcaption>{_t(caption)}</figcaption></figure>"
 
@@ -245,7 +257,19 @@ def render(page: Page) -> str:
     # The words of the motion switch travel with the button, because page.js speaks no language.
     motion = f'data-stop="{_t("Stop motion")}" data-start="{_t("Start motion")}"'
     # The menu, the language and the switch that stops all motion.
-    bar = f'{menu}{switch}<button type="button" id="motion" {motion} aria-pressed="false">{_t("Stop motion")}</button>'
+    bar = f'<nav aria-label="{_t("Sections")}">{menu}</nav>{switch}<button type="button" id="motion" {motion} aria-pressed="false">{_t("Stop motion")}</button>'
+    # The name in the bar leads to the site with all projects, in the same language.
+    home = f'<a class="brand" href="https://sophie-pyxis.github.io/{"?lang=pt" if portuguese else ""}">{MARK}<span>Sophie Pyxis</span></a>'
+    # The name of the repository is the label over the title.
+    label = f'<p class="label">{escape(page.repo.rsplit("/", 1)[1])}</p>'
+    # The first action leads to the code.
+    actions = f'<a class="button main" href="{escape(page.repo, quote=True)}">{_t("Open the repository")}</a>'
+    # The second one leads to the part to play with.
+    actions += f'<a class="button" href="#simulator">{_t(page.simulator_title)}</a>'
+    # The key of the scene is repeated as text for small screens; a scene without a key has none.
+    key = f"<figcaption>{key_text(scene)}</figcaption>" if key_text(scene) else ""
+    # The scene stands beside the text, or under it on a narrow screen.
+    cover = f'<figure class="cover">{without_font(scene)}{key}</figure>'
     # The final page, in blocks.
     return (
         # New lines between the blocks keep the file readable.
@@ -259,13 +283,13 @@ def render(page: Page) -> str:
                 # The description is used by search engines and link previews.
                 f'<title>{_t(page.title)}</title><meta name="description" content="{_t(page.lead)}">',
                 # Styles are inside the page, so it opens with no internet.
-                f"<style>{STYLE.read_text(encoding='utf-8')}</style></head><body>",
+                f"<style>{page_style(STYLE)}</style></head><body>",
                 # Keyboard users can jump over the menu.
                 f'<a class="skip" href="#summary">{_t("Skip to the content")}</a><div class="progress" aria-hidden="true"></div>',
                 # Everything that must stay in reach while reading.
-                f'<nav aria-label="{_t("Sections")}">{bar}</nav>',
+                f'<div class="top">{home}{bar}</div>',
                 # Title, lead and scene.
-                f'<header><h1>{_t(page.title)}</h1><p>{_t(page.lead)}</p><a href="{escape(page.repo, quote=True)}">{_t("Open the repository")}</a>{news}{scene}</header>',
+                f'<header><div>{label}<h1>{_t(page.title)}</h1><p class="lead">{_t(page.lead)}</p>{news}<div class="actions">{actions}</div></div>{cover}</header>',
                 # The sections, in the order of the menu.
                 f"<main>{body}</main>",
                 # The notice that these are study cases.

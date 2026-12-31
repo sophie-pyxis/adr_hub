@@ -21,6 +21,9 @@ from dataclasses import dataclass, field
 # Text that reaches the SVG must be escaped, or an ampersand would break the file.
 from html import escape
 
+# The frame, the title and the key around each drawing.
+from plate import Plate
+
 # Every visible text can appear in two languages.
 from words import say
 
@@ -46,13 +49,13 @@ KINDS: dict[str, str] = {
     "external": "#a1a1aa",
 }
 # The page background; labels use it as a plate so no line shows through the text.
-BACKGROUND = "#0b0d0e"
+BACKGROUND = "#0b0a09"
 # Main text colour, far above the 4.5:1 contrast that WCAG AA asks for.
-INK = "#f2f4f3"
+INK = "#faf6f1"
 # Secondary text, still above 4.5:1 on the background.
-INK_SOFT = "#b9c3ca"
+INK_SOFT = "#d3c8bf"
 # Lines that only separate things stay quiet.
-LINE = "#2a3036"
+LINE = "#3a302a"
 # System fonts only: an SVG inside a README cannot download a font.
 FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif"
 # Below this size the text is not readable on a laptop README.
@@ -401,7 +404,7 @@ class Figure:
         # The group carries the animation.
         self.front.append(f'<g class="wave" style="animation-delay:{delay:g}s">')
         # An opaque plate hides anything behind the box.
-        self.front.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="12" fill="#14181b"/>')
+        self.front.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="12" fill="#1a1714"/>')
         # The tinted face and the border show the kind.
         self.front.append(
             # Same place as the plate.
@@ -628,7 +631,7 @@ class Figure:
         # The body of the table.
         self.front.append(
             # An opaque body hides grid lines behind it.
-            f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{height:g}" rx="12" fill="#14181b" '
+            f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{height:g}" rx="12" fill="#1a1714" '
             # The border or line takes the colour of its meaning.
             f'stroke="{colour}" stroke-width="1.4"/>'
         )
@@ -895,31 +898,12 @@ class Figure:
         if faults:
             # One fault per line reads well in a terminal.
             raise FigureError(f"{self.name}:\n  " + "\n  ".join(faults))
-        # The title may need two lines.
-        titles = wrap(self.title, 18, self.width - 40, bold=True)
         # The key explains how to read the figure; a scene has no kind and needs no key.
         keys = wrap(f"{self.kind}. {self.how}", 13, self.width - 40) if self.kind else []
-        # The drawing starts under the title.
-        top = 30 + 24 * len(titles)
-        # Total height with title and key.
-        total = top + self.height + 24 + 18 * len(keys) + 8
-        # The parts of the file in drawing order.
-        parts = [
-            # role and labels make the figure readable without seeing it.
-            (
-                # The canvas size comes from the drawing and its title.
-                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width:g} {total:g}" '
-                # A fixed width stops GitHub from stretching a small figure.
-                f'width="{self.width:g}" role="img" '
-                # The labels point to the title and the description below.
-                f'aria-labelledby="{self.name}-t {self.name}-d" font-family="{FONT}">'
-            ),
-            # Screen readers announce the title.
-            f'<title id="{self.name}-t">{escape(self.title)}</title>',
-            # And then the description.
-            f'<desc id="{self.name}-d">{escape(self.alt)}</desc>',
-            # Styles are inside the file, because a README cannot load a style sheet.
-            "<style>",
+        # The frame, the title and the key are the same in every figure.
+        sheet = Plate(self.name, self.title, self.alt, self.width, self.height, keys, cover=self.name == "hero")
+        # How the parts of a drawing move.
+        motion = [
             # Boxes pass a slow wave.
             ".wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}",
             # Bars breathe without changing length.
@@ -932,22 +916,9 @@ class Figure:
             ".still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}",
             # The system setting has the same effect.
             "@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}",
-            # End of the styles.
-            "</style>",
-            # The dark background.
-            f'<rect width="{self.width:g}" height="{total:g}" rx="18" fill="{BACKGROUND}"/>',
         ]
-        # The title states the finding.
-        for index, line in enumerate(titles):
-            # Each line has its own baseline.
-            parts.append(
-                # Large and bold, because readers look at the title first.
-                f'<text x="20" y="{34 + 24 * index}" font-size="18" font-weight="700" '
-                # The colour comes from the palette above.
-                f'fill="{INK}">{escape(line)}</text>'
-            )
-        # The drawing is moved under the title.
-        parts.append(f'<g transform="translate(0 {top:g})">')
+        # The start of the file, down to the place of the drawing.
+        parts = sheet.opening(motion, FONT)
         # Frames and grids first.
         parts.extend(self.back)
         # Then the arrows.
@@ -993,23 +964,8 @@ class Figure:
                     # The colour comes from the palette above.
                     f'fill="{INK}" text-anchor="middle">{escape(arrow.label)}</text>'
                 )
-        # End of the moved group.
-        parts.append("</g>")
-        # The reading key starts under a thin line.
-        key_y = top + self.height + 14
-        # A line without a key under it would look like a fault.
-        if keys:
-            # The thin line.
-            parts.append(f'<line x1="20" y1="{key_y:g}" x2="{self.width - 20:g}" y2="{key_y:g}" stroke="{LINE}"/>')
-        # The key wraps like any sentence.
-        for index, line in enumerate(keys):
-            # Soft colour: help, not content.
-            parts.append(
-                # Eighteen units per line keep the key easy to read.
-                f'<text x="20" y="{key_y + 20 + 18 * index:g}" font-size="13" fill="{INK_SOFT}">{escape(line)}</text>'
-            )
-        # Close the file with a final newline, as text files should end.
-        return "\n".join([*parts, "</svg>"]) + "\n"
+        # The key and the end of the file, with a final newline, as text files should end.
+        return "\n".join([*parts, *sheet.closing(LINE, INK_SOFT)]) + "\n"
 
 
 # Sequences have one shape everywhere, so one function draws them all.
@@ -1064,7 +1020,7 @@ def sequence(
                 # It breathes to show that work happens here.
                 f'<rect class="breathe" x="{left:g}" y="{level - 20:g}" width="{size:g}" height="28" '
                 # Round corners match the rest of the site.
-                f'rx="8" fill="#14181b" stroke="{KINDS[style or "control"]}"/>'
+                f'rx="8" fill="#1a1714" stroke="{KINDS[style or "control"]}"/>'
             )
             # The words of the note.
             figure.text(left + size / 2, level - 1.5, words, 13, INK, anchor="middle", guard=False)

@@ -7,10 +7,12 @@
 Encontre a decisão de arquitetura que estava em vigor em um dia, com um histórico que a API não pode editar.
 
 <!-- portfolio:top -->
-[![Página interativa](https://img.shields.io/badge/P%C3%A1gina%20interativa-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/adr_hub/pt/)
-[![In English](https://img.shields.io/badge/In%20English-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/adr_hub/)
-[![Testes](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/adr_hub/ci.yml?branch=main&style=for-the-badge&label=testes&labelColor=14181b)](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml)
-[![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a%20MIT-14181b?style=for-the-badge)](LICENSE)
+[![Página interativa](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/pagina-interativa.svg)](https://sophie-pyxis.github.io/adr_hub/pt/)
+[![In English](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/in-english.svg)](https://sophie-pyxis.github.io/adr_hub/)
+[![Testes](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/adr_hub/ci.yml?branch=main&style=for-the-badge&label=testes&labelColor=0b0a09)](https://github.com/sophie-pyxis/adr_hub/actions/workflows/ci.yml)
+[![Licença MIT](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/licenca-mit.svg)](LICENSE)
+
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
 <!-- /portfolio:top -->
 
 > **Projeto de código aberto** de Sophie Pyxis, escrito para a minha própria prática e para mentoria de arquitetos. Tenho mais de 12 anos em dados, incluindo pesquisa, e já liderei e contratei times de dados.
@@ -162,6 +164,8 @@ O código e os comentários estão em inglês. A página mostra as explicações
 | [Artigo no DEV](https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m) | A pergunta por trás deste projeto, em um banco fictício |
 
 <!-- portfolio:bottom -->
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
+
 ## Mais deste portfólio
 
 <table><tr>

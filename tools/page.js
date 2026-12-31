@@ -33,6 +33,8 @@
   const bar = document.querySelector(".progress");
   // Menu links, paired with their sections below.
   const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  // The row of links, which scrolls sideways when they do not fit.
+  const menu = document.querySelector("nav");
   // The link to the other language.
   const language = document.getElementById("language");
   // Update both reading aids together.
@@ -45,6 +47,11 @@
     const current = links.filter((link) => document.querySelector(link.hash).getBoundingClientRect().top < 140).pop();
     // A change of language keeps the place in the text.
     language.hash = current?.hash ?? "";
+    // Bring a new current link into view, without touching the scroll of the page.
+    if (current && !current.hasAttribute("aria-current")) {
+      // Distance between the left edges of the link and of the row.
+      menu.scrollLeft += current.getBoundingClientRect().left - menu.getBoundingClientRect().left - 24;
+    }
     // Mark one link and clear the others.
     for (const link of links) {
       // The attribute is read by screen readers and by the style sheet.

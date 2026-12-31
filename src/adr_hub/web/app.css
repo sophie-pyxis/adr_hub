@@ -2,7 +2,7 @@
 /*   variables -> page -> panels -> drawing -> small screens */
 
 /* The same palette as the documentation. */
-:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; }
+:root { --bg: #0b0a09; --panel: #1a1714; --line: #3a302a; --ink: #faf6f1; --soft: #d3c8bf; --mint: #6ee7b7; }
 /* Widths include the borders, so nothing sticks out. */
 * { box-sizing: border-box; }
 /* System fonts only, because the page loads nothing from outside. */
@@ -22,7 +22,7 @@ h2 { font-size: 1.2rem; }
 /* Columns that become one on a phone. */
 .columns { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 /* Fields and buttons share one look. */
-input, select, button { font: inherit; color: var(--ink); background: #0f1315; border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .8rem; max-width: 100%; }
+input, select, button { font: inherit; color: var(--ink); background: #12100e; border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .8rem; max-width: 100%; }
 /* The hand shows that it can be pressed. */
 button { cursor: pointer; text-align: left; }
 /* Light calendar signs on a dark field. */
@@ -47,3 +47,34 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: .95rem/1.
 #message { color: #facc15; min-height: 1.6rem; }
 /* Help text is quieter than content. */
 .soft { color: var(--soft); }
+
+/* The house style of Sophie Pyxis, the same as on the documentation page: these rules come last, so they win. */
+/* Titles use the serif of the house where it is installed, and Georgia elsewhere: the page may load only its own files. */
+/* The ground is as high as the window, so the lights at the top have no edge. */
+html { min-height: 100%; }
+/* Two faint copper lights at the top keep the dark ground warm. */
+body { background: radial-gradient(68rem 38rem at 84% -8rem, rgb(249 115 22 / .1), transparent 60%), radial-gradient(56rem 32rem at -12% 9rem, rgb(194 65 12 / .12), transparent 58%), var(--bg); background-repeat: no-repeat; }
+/* The big letters fade from paper to copper. */
+h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: -.015em; font-variant-numeric: lining-nums; padding-bottom: .08em; background: linear-gradient(180deg, #fff7ed, #fcc093 62%, #ee7a35 104%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* The serif is smaller to the eye, so the title grows a little. */
+h1 { font-size: clamp(2.4rem, 1.6rem + 3vw, 3.6rem); }
+/* Titles inside the page follow the same step. */
+h2 { font-size: 1.7rem; }
+/* Names of groups are copper, like the labels of a plate. */
+legend { color: #fdba74; }
+/* Boxes have a copper hairline and a little light at the top. */
+.panel { border-color: rgb(249 115 22 / .22); border-radius: 10px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); }
+/* Links are copper, told apart by the underline too. */
+a { color: #fdba74; }
+/* Buttons have a copper hairline and are high enough for a thumb. */
+button { background: #14110e; border-color: rgb(249 115 22 / .45); border-radius: 4px; min-height: 44px; transition: background .2s; }
+/* A light answer to the pointer. */
+button:hover { background: #2a1d14; }
+/* The main action is the only filled button. */
+button.main { background: #c2410c; border-color: #c2410c; color: #fff; }
+/* It gets darker under the pointer, so the letters keep their contrast. */
+button.main:hover { background: #9a330a; }
+/* The focus ring has the colour of the house. */
+:focus-visible { outline: 2px solid #fdba74; }
+/* Readers who ask for less motion get no transition on buttons. */
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

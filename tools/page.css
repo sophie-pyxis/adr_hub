@@ -1,98 +1,199 @@
-/* Colours, once, with the same names as tools/figures.py. */
-:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; --sky: #8fd3ff; }
+/* The house style of Sophie Pyxis: an atlas plate, ivory on warm black, copper only in lines and letters. */
+/* Titles: a serif with long strokes. plate.py puts the four fonts inside the page. Licence: tools/fonts/OFL.txt. */
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-display: swap; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); }
+/* Reading text: a calm sans serif in normal weight. */
+@font-face { font-family: Manrope; font-weight: 400; font-display: swap; src: url(fonts/manrope-latin-400-normal.woff2) format("woff2"); }
+/* The same sans serif for what must stand out. */
+@font-face { font-family: Manrope; font-weight: 700; font-display: swap; src: url(fonts/manrope-latin-700-normal.woff2) format("woff2"); }
+/* Labels, code and table headers have letters of equal width. */
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+/* Colours, once; green and blue keep their names, because the simulators use them for meaning. */
+:root { color-scheme: dark; --bg: #0b0a09; --panel: #1a1714; --line: #3a302a; --ink: #faf6f1; --soft: #d3c8bf; --quiet: #a89d94; --mint: #6ee7b7; --sky: #8fd3ff; --copper: #f97316; --light: #fdba74; --act: #c2410c; --hair: rgb(249 115 22 / .22); --edge: rgb(249 115 22 / .45); --serif: "Cormorant Garamond", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
 /* Padding stays inside the width, so nothing grows by surprise. */
 * { box-sizing: border-box; }
 /* Smooth jumps from the menu, with room for the sticky bar. */
-html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; background: var(--bg); }
-/* Light text on dark needs a generous size and line height. */
-body { margin: 0; color: var(--ink); font: 1.0625rem/1.65 Inter, "Segoe UI", Helvetica, Arial, sans-serif; overflow-wrap: anywhere; }
-/* One readable column for all parts of the page. */
-header, main, footer { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; background: var(--bg); -webkit-text-size-adjust: 100%; }
+/* Two faint copper lights at the top keep the dark ground warm. */
+body { margin: 0; color: var(--soft); font: 1.0625rem/1.75 Manrope, system-ui, sans-serif; overflow-wrap: anywhere; background: radial-gradient(68rem 38rem at 84% -8rem, rgb(249 115 22 / .1), transparent 60%), radial-gradient(56rem 32rem at -12% 9rem, rgb(194 65 12 / .12), transparent 58%), var(--bg); background-repeat: no-repeat; }
+/* One wide column holds all parts of the page. */
+header, main { width: min(100% - 2.25rem, 76rem); margin-inline: auto; }
+/* Long lines are tiring, so running text stays narrow. */
+main p, main li, figcaption { max-width: 46rem; }
 /* Links are told apart by colour and by the underline. */
-a { color: var(--sky); }
+a { color: var(--light); text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: rgb(253 186 116 / .45); }
+/* The pointer makes a link lighter. */
+a:hover { color: #fff7ed; text-decoration-color: currentColor; }
+/* Strong words use the brightest ink. */
+strong, b { color: var(--ink); font-weight: 700; }
 /* A visible focus ring for keyboard users. */
-:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: .4rem; }
+:focus-visible { outline: 2px solid var(--light); outline-offset: 3px; border-radius: 3px; }
+/* Selected text keeps its contrast. */
+::selection { background: rgb(249 115 22 / .34); }
 /* The skip link is off the screen until it takes the focus. */
 .skip { position: absolute; left: -99rem; }
 /* When focused it comes back over everything else. */
-.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--panel); padding: .6rem 1rem; }
-/* The bar at the top shows how much of the page was read. */
-.progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--mint); z-index: 8; }
-/* The menu stays in sight and scrolls sideways on a phone. */
-nav { position: sticky; top: 0; z-index: 7; display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: .7rem 1rem; background: rgb(11 13 14 / .94); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--act); color: #fff; padding: .6rem 1rem; }
+/* The thin line at the top shows how much of the page was read. */
+.progress { position: fixed; inset: 0 auto auto 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--light); z-index: 8; }
+/* The bar stays in sight: name, sections, language and motion. */
+.top { position: sticky; top: 0; z-index: 7; display: flex; align-items: center; gap: .4rem .6rem; padding: .5rem clamp(1.1rem, 3vw, 1.9rem); background: rgb(11 10 9 / .92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--hair); }
+/* The name leads to the site with all projects. */
+.brand { flex: none; display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; margin-right: auto; font: 600 1.35rem/1 var(--serif); color: var(--ink); text-decoration: none; white-space: nowrap; }
+/* The mark is a wind rose, drawn with lines. */
+.brand svg { width: 1.75rem; height: 1.75rem; flex: none; fill: none; stroke: #fb8b3c; stroke-width: 1.3; stroke-linejoin: round; }
+/* The sections scroll sideways when they do not fit, and fade at the end to show that there is more. */
+nav { display: flex; min-width: 0; padding-right: 1.5rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent); }
 /* Menu links are quiet until they are current. */
-nav a { color: var(--soft); text-decoration: none; padding: .3rem 0; border-bottom: 2px solid transparent; }
+nav a, #language { display: inline-flex; align-items: center; min-height: 44px; padding: .3rem .7rem; color: var(--soft); font-size: .9375rem; text-decoration: none; white-space: nowrap; }
 /* The current section has a line as well as a colour. */
-nav a[aria-current] { color: var(--ink); border-color: var(--mint); }
-/* Buttons and fields share one look. */
-button, input, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .9rem; }
+nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px var(--copper); }
+/* Buttons and fields share one look: a hairline and a dark ground. */
+button, input, select, .button { font: inherit; color: var(--ink); background: rgb(249 115 22 / .04); border: 1px solid var(--edge); border-radius: 4px; padding: .55rem 1.1rem; min-height: 44px; }
+/* A long choice must not push a field out of its card. */
+select, input, textarea { max-width: 100%; }
+/* The list of a select opens on a solid ground. */
+select, option { background: var(--panel); }
 /* The pointer says that it can be pressed. */
-button { cursor: pointer; }
-/* Language and motion move to the end of the menu. */
-#language { margin-left: auto; color: var(--ink); border: 1px solid #5a6b78; border-radius: .6rem; padding: .35rem .8rem; }
+button, .button { cursor: pointer; font-weight: 700; transition: background .2s, border-color .2s; }
+/* A light answer to the pointer. */
+button:hover, .button:hover { background: rgb(249 115 22 / .12); border-color: rgb(249 115 22 / .7); color: #fff7ed; }
+/* A long title must fit inside a button on a phone. */
+.button { display: inline-flex; align-items: center; text-decoration: none; line-height: 1.35; }
+/* The one filled button is the main action. */
+.button.main { background: var(--act); border-color: var(--act); color: #fff; box-shadow: 0 16px 36px -20px var(--act), inset 0 1px 0 rgb(255 255 255 / .14); }
+/* It gets darker under the pointer, so the white letters keep their contrast. */
+.button.main:hover { background: #9a330a; border-color: #9a330a; color: #fff; }
 /* The motion switch is as quiet as the link beside it. */
-#motion { font-size: .95rem; }
+#motion { font-size: .9375rem; font-weight: 400; white-space: nowrap; }
 /* A colour for sliders and check boxes that fits the theme. */
-input { accent-color: var(--mint); }
+input { accent-color: var(--copper); }
 /* A slider needs the whole width to be precise. */
-input[type="range"] { width: 100%; padding: 0; }
+input[type="range"] { width: 100%; padding: 0; border: 0; background: none; }
+/* Check boxes and radio buttons keep their own size. */
+input[type="checkbox"], input[type="radio"] { min-height: 0; width: 1.25rem; height: 1.25rem; vertical-align: -.2em; }
+/* All titles use the serif, with numerals as tall as the capitals. */
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; color: #fff7ed; text-wrap: balance; letter-spacing: -.015em; font-variant-numeric: lining-nums; }
 /* The title scales with the screen. */
-h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.1; margin: 2.5rem 0 1rem; text-wrap: balance; }
-/* Section titles carry a mint rule. */
-h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 4rem 0 1.2rem; padding-left: .9rem; border-left: 4px solid var(--mint); }
+h1 { font-size: clamp(2.6rem, 1.6rem + 3vw, 3.9rem); line-height: 1.02; margin: 1rem 0 1.4rem; padding-bottom: .08em; }
+/* Section titles are smaller and stay close to their text. */
+h2 { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.6rem); line-height: 1.08; margin: 0 0 1.8rem; padding-bottom: .08em; }
+/* Smaller titles inside a section. */
+h3 { font-size: 1.5rem; line-height: 1.2; margin: 2rem 0 .6rem; }
+/* The big letters fade from paper to copper, as on the plates. */
+h1, h2, .cards strong { background: linear-gradient(180deg, #fff7ed, #fcc093 62%, #ee7a35 104%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* A short copper line closes each section title. */
+h2::after { content: ""; display: block; width: 3.5rem; height: 1px; margin-top: 1.1rem; background: linear-gradient(90deg, var(--copper), transparent); }
+/* The opening puts text and plate side by side when there is room. */
+header { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; padding: clamp(2rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 5rem); }
+/* The name of the repository is the label over the title. */
+.label { display: flex; align-items: center; gap: .7rem; margin: 0; font: .875rem/1.5 var(--mono); letter-spacing: .06em; color: #fb8b3c; }
+/* A line leads into the label. */
+.label::before { content: ""; flex: none; width: 1.4rem; height: 1px; background: linear-gradient(90deg, transparent, var(--copper)); }
 /* The lead is larger, because many readers stop there. */
-header p { font-size: 1.2rem; color: var(--soft); max-width: 44rem; }
-/* Drawings never grow past the column. */
-header svg, img { display: block; width: 100%; height: auto; margin-top: 1.5rem; border-radius: 1.1rem; }
-/* Figures share one frame. */
-figure { margin: 0 0 2.5rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
+.lead { font-size: 1.14rem; line-height: 1.7; margin: 0 0 1rem; }
+/* The two ways on: the code and the simulator. */
+.actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.8rem 0 0; }
+/* Drawings and pictures never grow past their column. */
+.cover svg, .scroll > svg, img { display: block; width: 100%; height: auto; border-radius: 6px; }
+/* Numbers in the titles of the figures are as tall as the capitals. */
+svg text { font-variant-numeric: lining-nums; }
+/* The plate stands in a warm light. */
+.cover svg { box-shadow: 0 44px 96px -44px #000, 0 0 70px -20px rgb(249 115 22 / .36); }
+/* On a wide screen the key inside the plate is large enough. */
+.cover figcaption { display: none; }
+/* Figures have a frame of their own, so the page adds none. */
+figure { margin: 0 0 3.2rem; }
+/* The plate of the opening needs no space below. */
+.cover { margin: 0; }
 /* Captions are softer than the figure. */
-figcaption, caption { color: var(--soft); padding: .8rem .2rem 0; text-align: left; }
+figcaption, caption { color: var(--quiet); font-size: 1rem; line-height: 1.6; padding: .9rem .1rem 0; text-align: left; }
+/* The caption of a table comes before the table. */
+caption { padding: 0 0 .8rem; color: var(--soft); }
+/* Pictures get the same double line as the plates. */
+figure img { border: 1px solid var(--edge); outline: 1px solid rgb(249 115 22 / .28); outline-offset: -8px; }
 /* Wide content scrolls inside its own box, never the page. */
 .scroll { overflow-x: auto; }
 /* Under this width the text in a figure would be too small to read. */
-.scroll > svg { display: block; width: 100%; min-width: 40rem; height: auto; margin-inline: auto; }
+.scroll > svg { min-width: 44rem; max-width: 60rem; }
+/* A thin line and a rhombus stand between two sections. */
+section { position: relative; padding: clamp(3.2rem, 6vw, 5rem) 0; border-top: 1px solid var(--hair); }
+/* The rhombus sits on the line and marks where the menu lands. */
+section::before { content: ""; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; background: var(--bg); border: 1px solid var(--copper); rotate: 45deg; translate: -50% 0; }
+/* The first text of a section starts at the same height as its title. */
+section > :nth-child(2) { margin-top: 0; }
+/* On a wide screen the title stays in the margin, as in an atlas, while its section scrolls. */
+@media (min-width: 75rem) { section { display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 4rem; } section > * { grid-column: 2; min-width: 0; } section > h2 { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 6.5rem; align-self: start; } }
 /* Lists that are not sentences lose their bullets. */
 .cards, .list { list-style: none; padding: 0; margin: 0; }
-/* Cards fill the row and wrap when there is no room. */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
-/* Each card has the same frame as a figure. */
-.cards li, .list li, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; }
+/* The numbers stand in a row, with a line between them. */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 2.2rem 0; }
+/* Each number has a line on its left and air on both sides. */
+.cards li { display: flex; flex-direction: column; border-left: 1px solid var(--edge); padding: 0 .6rem 0 1.1rem; }
 /* The number is the first thing to see. */
-.cards strong { display: block; font-size: 1.9rem; line-height: 1.2; color: var(--mint); }
+.cards strong { font: 600 clamp(2.1rem, 1.7rem + .7vw, 2.35rem)/1.15 var(--serif); font-variant-numeric: lining-nums; padding-bottom: .1em; }
 /* The meaning goes on its own line. */
-.cards span { display: block; }
+.cards span { color: var(--ink); line-height: 1.5; margin: .3rem 0 .6rem; }
 /* The source is small but still readable. */
-small { color: var(--soft); font-size: .875rem; }
-/* Air between the items of a list. */
-.list li { margin-bottom: .7rem; }
-/* Tables use the full column. */
-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-variant-numeric: tabular-nums; }
-/* A thin line between rows guides the eye. */
-th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
-/* A number must never break in the middle; a wide table scrolls instead. */
-th, td { overflow-wrap: normal; }
-/* Header cells are softer than the data. */
-th { color: var(--soft); font-weight: 600; }
-/* One closed block per file. */
-details { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; margin-bottom: .8rem; }
-/* The whole row of the file name can be pressed. */
-summary { cursor: pointer; padding: .9rem 1.1rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
-/* Code scrolls inside its block; the left space holds the line numbers. */
-.code { margin: 0; padding: .5rem 1rem 1rem 3.6rem; overflow: auto; max-height: 32rem; color: var(--soft); }
-/* Code keeps its spaces and does not wrap. */
-.code code { white-space: pre; font: .92rem/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
-/* The selected line is lit, for the mouse and for the keyboard. */
-.code li:hover, .code li:focus { background: #22303a; outline: none; }
-/* The explanation stays in sight while the code scrolls. */
-.why { position: sticky; top: 4rem; z-index: 5; margin: 0 0 1rem; padding: .9rem 1.1rem; min-height: 5.2rem; background: #12241d; border: 1px solid var(--mint); border-radius: 1rem; }
+small { color: var(--quiet); font-size: .875rem; line-height: 1.5; }
+/* A list is a set of rows with a thin line between them. */
+.list li { max-width: none; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+/* The first row needs no air above it. */
+.list li:first-child { padding-top: 0; }
+/* The last row needs no line below it. */
+.list li:last-child { border-bottom: 0; }
+/* The number of a decision is a label. */
+.list li > a:first-child { font-family: var(--mono); margin-right: .5rem; }
+/* The simulator is a card with a marked corner. */
+.panel { position: relative; background: linear-gradient(180deg, rgb(255 255 255 / .045), rgb(255 255 255 / .012)), var(--panel); border: 1px solid var(--hair); border-radius: 10px; padding: 1.9rem 1.6rem 1.6rem; box-shadow: 0 18px 40px -30px #000, inset 0 1px 0 rgb(255 255 255 / .05); }
+/* Two thin lines mark the corner of the card. */
+.panel::before { content: ""; position: absolute; top: 10px; left: 10px; width: 16px; height: 16px; border: solid rgb(249 115 22 / .55); border-width: 1px 0 0 1px; pointer-events: none; }
 /* The simulator puts controls and result side by side when there is room. */
 .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
 /* A label sits over its field, so both fit on a phone. */
 .panel label { display: block; margin-bottom: 1rem; }
+/* Buttons side by side, or below each other, never touch. */
+.panel button { margin: .25rem .3rem .25rem 0; }
+/* A table inside the card has less room, so its cells stand closer. */
+.panel th, .panel td { padding-block: .5rem; padding-right: .6rem; }
 /* The value of a slider is easy to find. */
-output { font-weight: 700; color: var(--mint); font-variant-numeric: tabular-nums; }
-/* The footer is quiet. */
-footer { margin-block: 5rem 3rem; color: var(--soft); border-top: 1px solid var(--line); padding-top: 1.5rem; }
-/* Readers who ask for less motion get no smooth scrolling either. */
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+output { font-weight: 700; color: var(--light); font-variant-numeric: tabular-nums; }
+/* Tables use the full column. */
+table { width: 100%; border-collapse: collapse; margin-bottom: 2.6rem; font-variant-numeric: tabular-nums; }
+/* The space below a section is enough after its last table. */
+section > .scroll:last-child > table { margin-bottom: 0; }
+/* A thin line between rows guides the eye; a number never breaks in the middle. */
+th, td { text-align: left; vertical-align: top; padding: .75rem 1rem .75rem 0; border-bottom: 1px solid var(--line); overflow-wrap: normal; }
+/* Header cells are labels, with a copper line below. */
+th { color: var(--quiet); font: .875rem/1.5 var(--mono); border-color: var(--edge); }
+/* The first column says what the row is about. */
+td:first-child { color: var(--ink); }
+/* One closed row per file. */
+details { border-bottom: 1px solid var(--line); }
+/* The whole row of the file name can be pressed. */
+summary { cursor: pointer; padding: .8rem .2rem; font: .9375rem/1.6 var(--mono); color: var(--ink); }
+/* The pointer shows that the row opens. */
+summary:hover { color: var(--light); }
+/* Code scrolls inside its block; the left space holds the line numbers. */
+.code { margin: 0 0 1.2rem; padding: .8rem 1rem 1rem 3.8rem; overflow: auto; max-height: 32rem; color: var(--quiet); font: .9375rem/1.65 var(--mono); background: #12100e; border: 1px solid var(--hair); border-radius: 6px; }
+/* A line of code is as long as it needs to be. */
+.code li { max-width: none; }
+/* Code keeps its spaces and does not wrap. */
+.code code { white-space: pre; font: .9375rem/1.65 var(--mono); color: var(--ink); }
+/* Code inside a sentence is a little smaller than the text. */
+code, pre { font-family: var(--mono); font-size: .92em; }
+/* The selected line is lit, for the mouse and for the keyboard. */
+.code li:hover, .code li:focus { background: #33241a; outline: none; }
+/* The explanation stays in sight while the code scrolls. */
+.why { position: sticky; top: 4.6rem; z-index: 5; max-width: none; margin: 0 0 1rem; padding: 1rem 1.2rem; min-height: 5.4rem; background: #1f1812; color: var(--ink); border: 1px solid var(--edge); border-left: 3px solid var(--copper); border-radius: 4px; }
+/* The footer is quiet and centred. */
+footer { margin-top: 2rem; padding: 2rem 1.25rem 3rem; text-align: center; color: var(--quiet); font-size: .9375rem; border-top: 1px solid var(--hair); background: rgb(0 0 0 / .18); }
+/* Without room for two columns the text comes first and the plate below it. */
+@media (max-width: 68rem) { header { grid-template-columns: minmax(0, 1fr); } header > div { max-width: 42rem; } }
+/* On a narrow screen the sections move to a second row of the bar. */
+@media (max-width: 80rem) { .top { flex-wrap: wrap; } nav { order: 9; flex: 1 0 100%; margin-inline: -.7rem; } html { scroll-padding-top: 9rem; } .why { top: 7.4rem; } section > h2 { top: 9rem; } }
+/* On a phone the key of the plate becomes text under it, large enough to read. */
+@media (max-width: 48rem) { .cover .key { display: none; } .cover figcaption { display: block; } #language, #motion { padding-inline: .7rem; } }
+/* On a narrow phone the mark stands for the name, so the bar keeps two rows. */
+@media (max-width: 27rem) { .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .brand { min-width: 44px; } }
+/* Readers who ask for less motion get no smooth scrolling and no transitions either. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
